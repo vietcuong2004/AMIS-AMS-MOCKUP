@@ -18,7 +18,7 @@ const port = Number(process.env.PORT || 3000)
 const development = process.argv.includes('--dev')
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
 
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' }
 
 try {
   await readBookings()
@@ -150,4 +150,4 @@ const vite = development ? await (await import('vite')).createServer({
   appType: 'spa',
 }) : null
 
-server.listen(port, host, () => console.log('Lịch đội xe · http://' + host + ':' + server.address().port))
+server.listen(port, host, () => console.log('amis-ams-mockup · http://' + host + ':' + server.address().port))

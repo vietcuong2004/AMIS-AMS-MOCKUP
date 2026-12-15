@@ -1,4 +1,6 @@
 {
+  "overview": "/ams/overview",
+  "selfStudy": "/ams/self-study",
   "calendar": "/ams/car-management/car-assignment",
   "fleet": "/ams/car-management/car-list",
   "dispatch": "/ams/car-management/car-assignment/dispatch",

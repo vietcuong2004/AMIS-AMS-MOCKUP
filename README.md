@@ -1,4 +1,4 @@
-# Lịch đội xe
+# amis-ams-mockup
 
 Ứng dụng quản lý ô tô nội bộ, dựng bằng React/TSX và Node.js dựa trên màn hình Phân xe của AMIS Tài sản.
 

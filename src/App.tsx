@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Archive, ArrowLeftRight, Bell, Bike, Box, Cable, CalendarDays, CarFront, ChartPie,
-  ChevronRight, CircleHelp, ClipboardCheck, ClipboardList, Ellipsis, Grid2X2,
+  Archive, ArrowLeftRight, Bell, Bike, Box, Building2, Cable, CalendarDays, CarFront, ChartPie,
+  ChevronDown, ChevronRight, CircleHelp, ClipboardCheck, ClipboardList, Ellipsis, Grid2X2,
   Grip, History, Inbox, Mail, MessageCircle, PanelLeftClose,
   Settings, ShoppingCart, Sparkles, SquareCheck, Trash2, TriangleAlert, UserRound, Wrench, X,
 } from 'lucide-react'
 import { CalendarPage, useCalendarState } from './pages/CalendarPage'
 import { FleetPage } from './pages/FleetPage'
+import { SelfStudyPage } from './pages/SelfStudyPage'
+import { OverviewPage } from './pages/OverviewPage'
 import { usePageRoute } from './pages/usePageRoute'
 import { DetailDialog } from './BookingDialog'
 import { WorkflowProcessListPage } from './pages/WorkflowProcessListPage'
@@ -17,13 +19,18 @@ import { api, message, todayKey } from './model'
 import type { Booking, Person, Role, Vehicle } from './model'
 
 const sections = [
-  ['Tổng quan', Grid2X2, false], ['Tài sản', Box, true], ['Quản lý ô tô', CarFront, true],
-  ['Tài sản chờ', Box, false], ['Vật tư - Linh kiện', Cable, true], ['Cấp phát - Thu hồi', UserRound, false],
-  ['Điều chuyển tài sản', ArrowLeftRight, false], ['Sửa chữa', Wrench, true], ['Bảo dưỡng', Bike, true],
-  ['Mất - Hủy - Thanh lý', TriangleAlert, false], ['Việc cần làm', SquareCheck, false], ['Kiểm kê', Inbox, false],
-  ['Kiểm đếm', Box, false], ['Kiểm tra hàng ngày', ClipboardCheck, false], ['Khấu hao - Phân bổ', History, true],
-  ['Báo cáo', ChartPie, false], ['Quá trình sử dụng', History, false], ['Hệ thống', Settings, true],
-  ['Thùng rác', Trash2, true],
+  ['Tổng quan', Grid2X2, false, 0], ['Tài sản', Box, true, 0], ['Quản lý ô tô', CarFront, true, 0],
+  ['Tài sản chờ', Box, false, 0], ['Vật tư - Linh kiện', Cable, true, 0], ['Cấp phát - Thu hồi', UserRound, false, 0],
+  ['Điều chuyển tài sản', ArrowLeftRight, true, 14], ['Sửa chữa', Wrench, true, 0], ['Bảo dưỡng', Bike, true, 0],
+  ['Mất - Hủy - Thanh lý', TriangleAlert, false, 0], ['Việc cần làm', SquareCheck, false, 27], ['Kiểm kê', Inbox, false, 0],
+  ['Kiểm đếm', Box, false, 0], ['Kiểm tra hàng ngày', ClipboardCheck, false, 0], ['Khấu hao - Phân bổ', History, true, 0],
+  ['Báo cáo', ChartPie, false, 0], ['Quá trình sử dụng', History, false, 0], ['Hệ thống', Settings, true, 0],
+  ['Thùng rác', Trash2, true, 0],
+] as const
+const organizations = [
+  'Công Ty Thương mại Dịch vụ Đông Phong (Test G1)',
+  'Chi nhánh Hà Nội - Đông Phong',
+  'Chi nhánh TP. Hồ Chí Minh - Đông Phong',
 ] as const
 const shortcuts = [MessageCircle, CalendarDays, Mail, Archive, ClipboardList, UserRound, History, Sparkles, MessageCircle] as const
 type DialogState = { start: string, end?: string } | { booking: Booking, role?: Role, actor?: string } | { history: Booking } | null
@@ -43,8 +50,29 @@ export function App() {
   const [dockCollapsed, setDockCollapsed] = useState(false)
   const [launcherOpen, setLauncherOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [organization, setOrganization] = useState<string>(organizations[0])
+  const [orgMenuOpen, setOrgMenuOpen] = useState(false)
+  const [avaChatTrigger, setAvaChatTrigger] = useState(0)
+  const [aiTabTrigger, setAiTabTrigger] = useState(0)
+  const orgPicker = useRef<HTMLDivElement>(null)
   const settings = useRef<HTMLDivElement>(null)
   const settingsTrigger = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!orgMenuOpen) return
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !orgPicker.current?.contains(event.target)) setOrgMenuOpen(false)
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOrgMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [orgMenuOpen])
 
   useEffect(() => {
     if (!settingsOpen) return
@@ -151,17 +179,50 @@ export function App() {
   return <div className={'amis-shell' + (navCollapsed ? ' nav-collapsed' : '') + (dockCollapsed ? ' dock-collapsed' : '')}>
     <header className="topbar">
       <div className="breadcrumbs">
-        <button className="top-action" aria-label="Menu ứng dụng" aria-expanded={launcherOpen} onClick={() => setLauncherOpen(value => !value)}><Grip size={23} /></button>
-        <span className="module-icon"><Box size={22} /></span><strong>Tài sản</strong>
+        <button className="top-action" aria-label="Menu ứng dụng" aria-expanded={launcherOpen} onClick={() => setLauncherOpen(value => !value)}><Grip size={22} /></button>
+        <img src="/assets/amis-ams-logo.svg" alt="" className="module-logo" />
+        <strong>Tài sản</strong>
+        <div className="org-picker" ref={orgPicker}>
+          <button type="button" className="org-trigger" aria-expanded={orgMenuOpen} title={organization}
+            onClick={() => { setOrgMenuOpen(value => !value); setLauncherOpen(false); setSettingsOpen(false) }}>
+            <Building2 size={14} className="org-prefix-icon" />
+            <span>{organization}</span>
+            <ChevronDown size={15} />
+          </button>
+          {orgMenuOpen && <div className="org-dropdown" role="listbox" aria-label="Chọn đơn vị">
+            {organizations.map(item => (
+              <button key={item} type="button" role="option" aria-selected={item === organization}
+                onClick={() => { setOrganization(item); setOrgMenuOpen(false) }}>
+                {item}
+              </button>
+            ))}
+          </div>}
+        </div>
       </div>
       {launcherOpen && <div className="launcher">
+        <button className="button" onClick={() => { navigate('overview'); setLauncherOpen(false) }}>Tổng quan</button>
         <button className="button" onClick={() => { navigate('calendar'); setLauncherOpen(false) }}>Lịch đội xe</button>
         <button className="button" onClick={() => { navigate('fleet'); setLauncherOpen(false) }}>Danh sách xe</button>
       </div>}
       <div className="top-tools">
-        <Wrench size={18} /><span className="top-tool-store"><ShoppingCart size={20} /></span>
-        <span className="avatar top-avatar">TS</span><button type="button" className="top-action dispatch-notification-trigger" aria-label="Thông báo chuyến xe"
-          onClick={() => openDispatch(true)}><Bell size={20} /></button><CircleHelp size={20} /><Ellipsis size={21} />
+        <Wrench size={18} />
+        <span className="top-badge-wrap" title="Chợ ứng dụng">
+          <span className="top-tool-store"><ShoppingCart size={17} /></span>
+          <em className="top-badge">2</em>
+        </span>
+        <button type="button" className="top-action top-ava-btn" aria-label="Trợ lý số AVA Tài sản" title="Trợ lý số AVA Tài sản"
+          onClick={() => {
+            if (page !== 'overview') navigate('overview')
+            setAvaChatTrigger(count => count + 1)
+          }}>
+          <img src="/assets/icon-agent-ams.webp" alt="AVA Tài sản" />
+        </button>
+        <button type="button" className="top-action dispatch-notification-trigger top-badge-wrap" aria-label="Thông báo chuyến xe"
+          onClick={() => openDispatch(true)}>
+          <Bell size={20} />
+          <em className="top-badge">1</em>
+        </button>
+        <CircleHelp size={20} /><Ellipsis size={21} />
         <div className="header-settings" ref={settings} onBlur={event => {
           if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setSettingsOpen(false)
         }}>
@@ -181,23 +242,33 @@ export function App() {
             }}>Tùy chỉnh luồng đặt xe</button>
           </div>}
         </div>
-        <span className="avatar team-avatar">HC</span>
+        <span className="avatar team-avatar" title="Nguyễn Vân Anh ADMIN" aria-label="Nguyễn Vân Anh ADMIN"><UserRound size={17} /></span>
       </div>
     </header>
     <aside className="rail">
       <nav aria-label="Tài sản" onScroll={() => setCarMenuTop(null)}>
-        {sections.map(([label, Icon, nested]) => {
+        {sections.map(([label, Icon, nested, badge]) => {
+          const isOverview = label === 'Tổng quan'
           const isCars = label === 'Quản lý ô tô'
+          const enabled = isOverview || isCars
+          const selected = isOverview ? (page === 'overview' || page === 'selfStudy') : isCars && (page === 'calendar' || page === 'fleet' || page === 'dispatch')
           return <button key={label} ref={isCars ? carMenuTrigger : undefined} type="button"
-            className={'rail-button' + (isCars ? ' selected' : '')} disabled={!isCars}
+            className={'rail-button' + (selected ? ' selected' : '')} disabled={!enabled}
+            aria-current={isOverview && selected ? 'page' : undefined}
             aria-expanded={isCars ? carMenuOpen : undefined} aria-controls={isCars && carMenuOpen ? 'car-management-menu' : undefined}
             aria-haspopup={isCars ? 'dialog' : undefined}
-            onClick={isCars ? event => {
+            onClick={isOverview ? () => {
+              navigate('overview')
+              setCarMenuTop(null)
+              setLauncherOpen(false)
+            } : isCars ? event => {
               const top = event.currentTarget.getBoundingClientRect().top
               setCarMenuTop(current => current === null ? top : null)
               setLauncherOpen(false)
             } : undefined} aria-label={label} title={label}>
-            <Icon size={17} /><span>{label}</span>{nested && <ChevronRight className="rail-chevron" size={14} />}
+            <Icon size={17} /><span className="rail-label">{label}</span>
+            {badge > 0 && <em className="rail-badge">{badge}</em>}
+            {nested && <ChevronRight className={'rail-chevron' + (badge > 0 ? ' after-badge' : '')} size={14} />}
           </button>
         })}
       </nav>
@@ -226,13 +297,30 @@ export function App() {
     </aside>
     <div className="app-shell">
       <main className={page !== 'fleet' ? 'calendar-page' : ''}>
-        {page === 'fleet'
+        {page === 'overview' || page === 'selfStudy'
+          ? <OverviewPage
+              organization={organization}
+              avaChatTrigger={avaChatTrigger}
+              aiTabTrigger={aiTabTrigger}
+              onStartGuide={() => navigate('selfStudy')}
+            />
+          : page === 'fleet'
           ? <FleetPage vehicles={vehicles} vehicleSearch={calendar.vehicleSearch} setVehicleSearch={calendar.setVehicleSearch} loadState={loadState}
               onCreate={create} onViewCalendar={vehicleId => { calendar.setSelected(vehicleId); navigate('calendar') }} />
           : <><h1 className="sr-only">Lịch đội xe</h1>
             {loadState || <CalendarPage today={today} vehicles={vehicles} bookings={bookings} state={calendar}
               onRefresh={() => void load(false)} onOpen={showTrip} onCreate={create} onDispatch={() => openDispatch()} />}
           </>}
+        {page === 'selfStudy' && (
+          <SelfStudyPage
+            onClose={closePage}
+            onNavigate={target => navigate(target)}
+            onOpenAi={() => {
+              setAiTabTrigger(count => count + 1)
+              navigate('overview')
+            }}
+          />
+        )}
         {!loading && !loadError && page === 'dispatch' &&
           <DispatchPage key={String(showNotifications)} bookings={bookings} today={today}
             requester={directory.requester} people={directory.people}

@@ -3,6 +3,8 @@ import paths from './paths.json'
 
 type Page = keyof typeof paths
 const titles: Record<Page, string> = {
+  overview: 'Tổng quan',
+  selfStudy: 'Bắt đầu sử dụng',
   calendar: 'Phân xe',
   fleet: 'Danh sách xe',
   dispatch: 'Chờ điều phối',
@@ -13,7 +15,7 @@ const titles: Record<Page, string> = {
 
 function readRoute() {
   const { pathname, search } = window.location
-  const page = (Object.keys(paths) as Page[]).find(key => paths[key] === pathname.replace(/\/$/, '')) || 'calendar'
+  const page = (Object.keys(paths) as Page[]).find(key => paths[key] === pathname.replace(/\/$/, '')) || 'overview'
   return { page, search }
 }
 
@@ -47,7 +49,7 @@ export function usePageRoute() {
   }, [])
 
   useEffect(() => {
-    document.title = 'AMIS Tài sản · ' + titles[route.page]
+    document.title = 'amis-ams-mockup · ' + titles[route.page]
   }, [route.page])
 
   function navigate(page: Page, options?: { notifications?: boolean, replace?: boolean }) {
@@ -69,8 +71,8 @@ export function usePageRoute() {
     },
     closePage() {
       const from = window.history.state?.from
-      if ((route.page === 'settings' && from) || (route.page === 'dispatch' && from === 'calendar')) window.history.back()
-      else navigate('calendar', { replace: true })
+      if ((route.page === 'settings' && from) || (route.page === 'selfStudy' && from) || (route.page === 'dispatch' && from === 'calendar')) window.history.back()
+      else navigate(route.page === 'selfStudy' ? 'overview' : 'calendar', { replace: true })
     },
   }
 }
