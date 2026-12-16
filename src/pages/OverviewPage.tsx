@@ -809,13 +809,23 @@ function ProcessCatalogDialog({ kind, items, onAdd, onClose }: ProcessCatalogDia
   )
 }
 
-function BusinessProcessView({ onStartGuide }: { onStartGuide: () => void }) {
+function BusinessProcessView({
+  onStartGuide,
+  initialModal,
+}: {
+  onStartGuide: () => void
+  initialModal?: { key: number, modal: 'group' | 'type' | 'location' | 'create' } | null
+}) {
   const [modalKind, setModalKind] = useState<ProcessModalKind>(null)
   const [catalogs, setCatalogs] = useState<Record<'group' | 'type' | 'location', string[]>>({
     group: [...initialCatalogs.group.items],
     type: [...initialCatalogs.type.items],
     location: [...initialCatalogs.location.items],
   })
+
+  useEffect(() => {
+    if (initialModal) setModalKind(initialModal.modal)
+  }, [initialModal])
 
   return (
     <div className="overview-page process-page">
@@ -976,10 +986,17 @@ interface OverviewPageProps {
   organization: string
   avaChatTrigger?: number
   aiTabTrigger?: number
+  processAction?: { key: number, modal: 'group' | 'type' | 'location' | 'create' } | null
   onStartGuide: () => void
 }
 
-export function OverviewPage({ organization, avaChatTrigger = 0, aiTabTrigger = 0, onStartGuide }: OverviewPageProps) {
+export function OverviewPage({
+  organization,
+  avaChatTrigger = 0,
+  aiTabTrigger = 0,
+  processAction = null,
+  onStartGuide,
+}: OverviewPageProps) {
   const [activeTab, setActiveTab] = useState<OverviewTab>('overview')
   const [bannerVisible, setBannerVisible] = useState(true)
   const [avaOpen, setAvaOpen] = useState(false)
@@ -1004,6 +1021,10 @@ export function OverviewPage({ organization, avaChatTrigger = 0, aiTabTrigger = 
   useEffect(() => {
     if (aiTabTrigger > 0) setActiveTab('ai')
   }, [aiTabTrigger])
+
+  useEffect(() => {
+    if (processAction) setActiveTab('process')
+  }, [processAction])
 
   function reloadCard(id: string) {
     setUpdatedAt(current => ({ ...current, [id]: formatTimeNow() }))
@@ -1486,7 +1507,7 @@ export function OverviewPage({ organization, avaChatTrigger = 0, aiTabTrigger = 
             </section>
         </div>
       ) : activeTab === 'process' ? (
-        <BusinessProcessView onStartGuide={onStartGuide} />
+        <BusinessProcessView onStartGuide={onStartGuide} initialModal={processAction} />
       ) : (
         <AiAssistantView organization={organization} />
       )}

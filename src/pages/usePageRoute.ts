@@ -5,6 +5,9 @@ type Page = keyof typeof paths
 const titles: Record<Page, string> = {
   overview: 'Tổng quan',
   selfStudy: 'Bắt đầu sử dụng',
+  asset: 'Tất cả tài sản',
+  assetType: 'Loại tài sản',
+  locationDictionary: 'Vị trí tài sản',
   calendar: 'Phân xe',
   fleet: 'Danh sách xe',
   dispatch: 'Chờ điều phối',

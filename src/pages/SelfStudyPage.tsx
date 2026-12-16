@@ -1,351 +1,280 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowRight, BarChart3, CheckCircle2, ChevronDown, ChevronUp, ClipboardList,
-  Headphones, Layers, MessageSquareText, Play, Settings2, Sparkles, Users, X,
+  ArrowRight, BookOpen, Box, Check, ChevronDown, ExternalLink,
+  Film, Folder, Headphones, MapPin, Maximize2, MessageSquareText, Minimize2,
+  Pause, Play, Settings, Sparkles, Tag, Users, Volume2, X,
 } from 'lucide-react'
+import {
+  introArticles,
+  isStepCompleted,
+  loadSelfStudyProgress,
+  onboardingSteps,
+  saveSelfStudyProgress,
+  supportChannels,
+  videoLibraryTopics,
+} from './self-study-data'
+import type { IntroArticle, RouteKey, SelfStudyLesson, SelfStudyProgress, SelfStudyStep, ThumbVariant } from './self-study-data'
 import './self-study.css'
 
-type TargetRoute = 'overview' | 'calendar' | 'fleet' | 'settings'
+const stepMeta: Record<string, { icon: typeof Folder, tone: string }> = {
+  'step-1': { icon: Folder, tone: 'green' },
+  'step-2': { icon: Tag, tone: 'teal' },
+  'step-3': { icon: MapPin, tone: 'amber' },
+  'step-4': { icon: Box, tone: 'emerald' },
+}
 
-interface LessonItem {
-  id: string
+function StatusCheckCircle({
+  checked,
+  size = 20,
+  title,
+  onClick,
+}: {
+  checked: boolean
+  size?: number
   title: string
-  duration: string
-  summary: string
-  variant: 'org' | 'perm' | 'asset' | 'car' | 'report' | 'util'
-  target?: TargetRoute
-  stepId: string
+  onClick: (event: React.MouseEvent) => void
+}) {
+  return (
+    <span
+      role="checkbox"
+      tabIndex={0}
+      aria-checked={checked}
+      aria-label={title}
+      title={title}
+      className={'status-check-circle' + (checked ? ' checked' : '')}
+      style={{ width: size, height: size }}
+      onClick={onClick}
+      onKeyDown={event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onClick(event as unknown as React.MouseEvent)
+        }
+      }}
+    >
+      <Check size={Math.round(size * 0.58)} strokeWidth={2.6} />
+    </span>
+  )
 }
 
-interface LessonGroup {
-  id: string
-  title: string
-  lessons: readonly LessonItem[]
-}
-
-interface OnboardingStep {
-  id: string
-  title: string
-  icon: typeof Settings2
-  groups?: readonly LessonGroup[]
-  lessons?: readonly LessonItem[]
-}
-
-const onboardingSteps: readonly OnboardingStep[] = [
-  {
-    id: 'step-1',
-    title: 'Bước 1: Thiết lập ban đầu',
-    icon: Settings2,
-    groups: [
-      {
-        id: 'org-info',
-        title: 'Khai báo thông tin tổ chức',
-        lessons: [
-          {
-            id: 'org-structure',
-            title: 'Khai báo cơ cấu tổ chức',
-            duration: '03:20',
-            summary: 'Thiết lập cây đơn vị, phòng ban quản lý và sử dụng tài sản trên hệ thống AMIS Tài sản.',
-            variant: 'org',
-            target: 'overview',
-            stepId: 'step-1',
-          },
-          {
-            id: 'asset-category',
-            title: 'Khai báo danh mục loại tài sản',
-            duration: '04:15',
-            summary: 'Định nghĩa nhóm tài sản, loại tài sản, quy tắc sinh mã và kỳ khấu hao mặc định.',
-            variant: 'org',
-            target: 'overview',
-            stepId: 'step-1',
-          },
-        ],
-      },
-      {
-        id: 'user-perm',
-        title: 'Phân quyền người dùng',
-        lessons: [
-          {
-            id: 'add-users',
-            title: 'Khai báo người dùng',
-            duration: '02:45',
-            summary: 'Thêm nhân sự quản trị, HCTH, điều phối viên và cán bộ phụ trách tài sản theo đơn vị.',
-            variant: 'perm',
-            target: 'settings',
-            stepId: 'step-1',
-          },
-          {
-            id: 'assign-roles',
-            title: 'Phân quyền người dùng',
-            duration: '03:50',
-            summary: 'Gán vai trò phê duyệt, điều phối, kiểm kê và phạm vi dữ liệu cho từng tài khoản.',
-            variant: 'perm',
-            target: 'settings',
-            stepId: 'step-1',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'step-2',
-    title: 'Bước 2: Khai báo nghiệp vụ quản lý tài sản',
-    icon: ClipboardList,
-    groups: [
-      {
-        id: 'asset-ops',
-        title: 'Ghi tăng, cấp phát & điều chuyển tài sản',
-        lessons: [
-          {
-            id: 'asset-increment',
-            title: 'Ghi tăng tài sản mới',
-            duration: '04:10',
-            summary: 'Nhập tài sản mua mới, chứng từ nguồn gốc và tự động đánh mã tài sản hàng loạt.',
-            variant: 'asset',
-            target: 'overview',
-            stepId: 'step-2',
-          },
-          {
-            id: 'asset-allocate',
-            title: 'Cấp phát và thu hồi tài sản',
-            duration: '03:35',
-            summary: 'Lập biên bản cấp phát cho nhân viên/phòng ban và theo dõi xác nhận nhận tài sản.',
-            variant: 'asset',
-            target: 'overview',
-            stepId: 'step-2',
-          },
-          {
-            id: 'asset-transfer',
-            title: 'Điều chuyển tài sản nội bộ',
-            duration: '03:05',
-            summary: 'Luân chuyển tài sản giữa các đơn vị, bộ phận và lưu vết lịch sử sử dụng tự động.',
-            variant: 'asset',
-            target: 'overview',
-            stepId: 'step-2',
-          },
-          {
-            id: 'asset-repair',
-            title: 'Sửa chữa, bảo dưỡng tài sản',
-            duration: '04:25',
-            summary: 'Ghi nhận sự cố, lập kế hoạch bảo dưỡng định kỳ và tổng hợp chi phí sửa chữa.',
-            variant: 'asset',
-            target: 'overview',
-            stepId: 'step-2',
-          },
-        ],
-      },
-      {
-        id: 'fleet-ops',
-        title: 'Quản lý ô tô & luồng đặt xe',
-        lessons: [
-          {
-            id: 'car-list',
-            title: 'Quản lý danh sách đội xe',
-            duration: '02:55',
-            summary: 'Theo dõi biển số, số chỗ, tài xế phụ trách và tình trạng sẵn sàng của từng xe công ty.',
-            variant: 'car',
-            target: 'fleet',
-            stepId: 'step-2',
-          },
-          {
-            id: 'car-dispatch',
-            title: 'Phân xe & điều phối chuyến đi',
-            duration: '05:10',
-            summary: 'Xem lịch Ngày/Tuần/Tháng, duyệt yêu cầu đặt xe luồng 4A/4B và ghi nhận km bàn giao.',
-            variant: 'car',
-            target: 'calendar',
-            stepId: 'step-2',
-          },
-          {
-            id: 'booking-workflow',
-            title: 'Tùy chỉnh luồng đặt xe',
-            duration: '04:40',
-            summary: 'Thiết lập biểu mẫu đặt xe, quy trình phê duyệt đi xe công ty và bộ phận tự túc.',
-            variant: 'car',
-            target: 'settings',
-            stepId: 'step-2',
-          },
-          {
-            id: 'asset-audit',
-            title: 'Kiểm kê, kiểm đếm tài sản',
-            duration: '04:05',
-            summary: 'Tạo đợt kiểm kê định kỳ, quét mã QR bằng điện thoại và xử lý chênh lệch sau kiểm kê.',
-            variant: 'asset',
-            target: 'overview',
-            stepId: 'step-2',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'step-3',
-    title: 'Bước 3: Báo cáo',
-    icon: BarChart3,
-    lessons: [
-      {
-        id: 'overview-report',
-        title: 'Tổng quan thống kê & biến động tài sản',
-        duration: '03:15',
-        summary: 'Theo dõi giá trị tài sản theo trạng thái, nhóm tài sản và tình hình sử dụng theo đơn vị.',
-        variant: 'report',
-        target: 'overview',
-        stepId: 'step-3',
-      },
-      {
-        id: 'repair-report',
-        title: 'Báo cáo chi phí sửa chữa & khấu hao',
-        duration: '03:45',
-        summary: 'Phân tích chi phí sửa chữa, bảo dưỡng theo tháng và xuất báo cáo khấu hao định kỳ.',
-        variant: 'report',
-        target: 'overview',
-        stepId: 'step-3',
-      },
-    ],
-  },
-  {
-    id: 'step-4',
-    title: 'Bước 4: Tiện ích khác',
-    icon: Layers,
-    lessons: [
-      {
-        id: 'ava-helper',
-        title: 'Sử dụng Trợ lý số MISA AVA Tài sản',
-        duration: '02:50',
-        summary: 'Hỏi đáp nhanh tình trạng tài sản, công việc quá hạn và nhận cảnh báo thất thoát từ AI.',
-        variant: 'util',
-        target: 'overview',
-        stepId: 'step-4',
-      },
-      {
-        id: 'sync-accounting',
-        title: 'Đồng bộ dữ liệu sang AMIS Kế toán',
-        duration: '03:30',
-        summary: 'Kết nối tự động chứng từ ghi tăng, cấp phát và khấu hao tài sản sang phần mềm kế toán.',
-        variant: 'util',
-        target: 'overview',
-        stepId: 'step-4',
-      },
-      {
-        id: 'mobile-app',
-        title: 'Sử dụng ứng dụng AMIS Tài sản Mobile',
-        duration: '03:00',
-        summary: 'Quét QR kiểm kê, xác nhận tài sản và duyệt đơn đặt xe mọi lúc mọi nơi trên điện thoại.',
-        variant: 'util',
-        target: 'overview',
-        stepId: 'step-4',
-      },
-    ],
-  },
-]
-
-const introVideos: readonly { id: string, title: string, duration: string, summary: string, variant: LessonItem['variant'] }[] = [
-  {
-    id: 'intro-overview',
-    title: 'Giới thiệu tổng quan phần mềm AMIS Tài sản',
-    duration: '04:00',
-    summary: 'Tổng quan các phân hệ quản lý tài sản, công cụ dụng cụ, đội xe và báo cáo điều hành.',
-    variant: 'report',
-  },
-  {
-    id: 'intro-mobile',
-    title: 'Giới thiệu ứng dụng mobile',
-    duration: '02:35',
-    summary: 'Trải nghiệm quét mã QR kiểm kê, nhận thông báo bảo dưỡng và đặt xe nhanh trên di động.',
-    variant: 'util',
-  },
-  {
-    id: 'intro-connect',
-    title: 'Kết nối giữa AMIS Tài sản với các ứng dụng khác',
-    duration: '03:25',
-    summary: 'Đồng bộ nhân sự từ AMIS Thông tin nhân sự và hạch toán tự động sang AMIS Kế toán.',
-    variant: 'org',
-  },
-]
-
-function stepLessons(step: OnboardingStep): LessonItem[] {
-  if (step.groups) return step.groups.flatMap(g => [...g.lessons])
-  return step.lessons ? [...step.lessons] : []
-}
-
-function GreenThumbnail({ variant }: { variant: LessonItem['variant'] }) {
-  const palette: Record<LessonItem['variant'], [string, string, string]> = {
-    org: ['#e6f8f0', '#b7ebd4', '#0e9a62'],
-    perm: ['#e8f7f2', '#bcead8', '#0d8d59'],
-    asset: ['#e9f9f1', '#b5ebd1', '#10965d'],
-    car: ['#e4f7ef', '#ade5ce', '#0b7d52'],
-    report: ['#eaf8f3', '#bfead9', '#12a368'],
-    util: ['#e6f7f5', '#b4e8df', '#0e9a78'],
+function GreenThumbnail({ variant }: { variant: ThumbVariant }) {
+  const palette: Record<ThumbVariant, [string, string, string]> = {
+    group: ['#0c8f5b', '#075e3c', '#10b981'],
+    type: ['#0e9a62', '#086742', '#22c55e'],
+    location: ['#0d8d59', '#065736', '#34d399'],
+    asset: ['#0e9a62', '#065f3b', '#10b981'],
+    batch: ['#0d8f5c', '#065538', '#34d399'],
+    ai: ['#0b8f6a', '#064e54', '#2dd4bf'],
+    excel: ['#0b8454', '#064e32', '#2dd4bf'],
+    overview: ['#0e9a62', '#07613e', '#34d399'],
+    mobile: ['#0c8e6b', '#065743', '#2dd4bf'],
+    ecosystem: ['#0e9a62', '#08603f', '#10b981'],
   }
-  const [bg1, bg2, accent] = palette[variant]
+  const [c1, c2, glow] = palette[variant]
   return (
     <svg className="thumb-svg" viewBox="0 0 240 135" aria-hidden="true">
       <defs>
         <linearGradient id={`tg-${variant}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={bg1} />
-          <stop offset="100%" stopColor={bg2} />
+          <stop offset="0%" stopColor={c1} />
+          <stop offset="100%" stopColor={c2} />
         </linearGradient>
+        <radialGradient id={`tgg-${variant}`} cx="20%" cy="20%" r="80%">
+          <stop offset="0%" stopColor={glow} stopOpacity="0.45" />
+          <stop offset="100%" stopColor={c2} stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect width="240" height="135" fill={`url(#tg-${variant})`} />
-      <rect x="18" y="18" width="204" height="99" rx="8" fill="#ffffff" fillOpacity="0.92" />
-      <rect x="18" y="18" width="204" height="20" rx="8" fill={accent} fillOpacity="0.9" />
-      <circle cx="30" cy="28" r="3" fill="#fff" fillOpacity="0.85" />
-      <circle cx="40" cy="28" r="3" fill="#fff" fillOpacity="0.6" />
-      <circle cx="50" cy="28" r="3" fill="#fff" fillOpacity="0.4" />
-      {variant === 'report' ? (
+      <rect width="240" height="135" fill={`url(#tgg-${variant})`} />
+      {/* Mini app window frame inside rich green backdrop */}
+      <rect x="20" y="18" width="200" height="117" rx="6" fill="#f3f5f7" />
+      <rect x="20" y="18" width="200" height="16" rx="6" fill="#ffffff" />
+      <rect x="20" y="28" width="200" height="6" fill="#ffffff" />
+      <circle cx="30" cy="26" r="2.2" fill="#0e9a62" />
+      <rect x="37" y="24" width="44" height="4" rx="2" fill="#d0d5dd" />
+      <rect x="184" y="23" width="26" height="6" rx="3" fill="#0e9a62" fillOpacity="0.85" />
+      {variant === 'batch' ? (
         <>
-          <rect x="34" y="84" width="22" height="22" rx="3" fill={accent} fillOpacity="0.45" />
-          <rect x="66" y="70" width="22" height="36" rx="3" fill={accent} fillOpacity="0.65" />
-          <rect x="98" y="54" width="22" height="52" rx="3" fill={accent} />
-          <rect x="130" y="64" width="22" height="42" rx="3" fill={accent} fillOpacity="0.75" />
-          <rect x="162" y="48" width="22" height="58" rx="3" fill={accent} />
+          <rect x="30" y="42" width="180" height="14" rx="3" fill="#e6f5ef" />
+          <rect x="38" y="46" width="54" height="6" rx="2" fill="#0e9a62" fillOpacity="0.7" />
+          <rect x="156" y="46" width="44" height="6" rx="3" fill="#0e9a62" />
+          <rect x="30" y="62" width="180" height="14" rx="3" fill="#ffffff" />
+          <rect x="38" y="66" width="34" height="6" rx="2" fill="#0e9a62" fillOpacity="0.8" />
+          <rect x="78" y="66" width="76" height="6" rx="2" fill="#d0d5dd" />
+          <rect x="30" y="81" width="180" height="14" rx="3" fill="#ffffff" />
+          <rect x="38" y="85" width="34" height="6" rx="2" fill="#0e9a62" fillOpacity="0.8" />
+          <rect x="78" y="85" width="76" height="6" rx="2" fill="#d0d5dd" />
+          <rect x="30" y="100" width="180" height="14" rx="3" fill="#ffffff" />
+          <rect x="38" y="104" width="34" height="6" rx="2" fill="#0e9a62" fillOpacity="0.8" />
+          <rect x="78" y="104" width="76" height="6" rx="2" fill="#d0d5dd" />
         </>
-      ) : variant === 'car' ? (
+      ) : variant === 'ai' ? (
         <>
-          <rect x="30" y="48" width="66" height="22" rx="5" fill="#e6f5ef" stroke={accent} strokeWidth="1.5" />
-          <rect x="106" y="48" width="98" height="22" rx="5" fill={accent} fillOpacity="0.22" />
-          <rect x="30" y="78" width="120" height="22" rx="5" fill={accent} fillOpacity="0.8" />
-          <rect x="158" y="78" width="46" height="22" rx="5" fill="#def7ec" />
+          <rect x="30" y="42" width="180" height="24" rx="5" fill="#e6f7f1" stroke="#0e9a62" strokeOpacity="0.35" strokeWidth="1" />
+          <path d="M44 48 L46 52 L50 54 L46 56 L44 60 L42 56 L38 54 L42 52 Z" fill="#0e9a62" />
+          <rect x="56" y="50" width="92" height="5" rx="2.5" fill="#0e9a62" fillOpacity="0.65" />
+          <rect x="56" y="58" width="60" height="4" rx="2" fill="#98a2b3" fillOpacity="0.6" />
+          <rect x="30" y="74" width="86" height="46" rx="4" fill="#ffffff" />
+          <rect x="38" y="83" width="54" height="5" rx="2" fill="#0e9a62" fillOpacity="0.7" />
+          <rect x="38" y="93" width="68" height="4" rx="2" fill="#d0d5dd" />
+          <rect x="38" y="102" width="46" height="4" rx="2" fill="#d0d5dd" />
+          <rect x="124" y="74" width="86" height="46" rx="4" fill="#ffffff" />
+          <rect x="132" y="83" width="62" height="5" rx="2" fill="#0e9a62" fillOpacity="0.7" />
+          <rect x="132" y="93" width="50" height="4" rx="2" fill="#d0d5dd" />
+          <rect x="132" y="103" width="40" height="9" rx="4" fill="#0e9a62" />
+        </>
+      ) : variant === 'excel' ? (
+        <>
+          <rect x="30" y="42" width="180" height="12" rx="2" fill="#e6f5ef" />
+          <rect x="30" y="59" width="54" height="10" rx="2" fill="#ffffff" />
+          <rect x="89" y="59" width="62" height="10" rx="2" fill="#ffffff" />
+          <rect x="156" y="59" width="54" height="10" rx="2" fill="#d1fae5" />
+          <rect x="30" y="74" width="54" height="10" rx="2" fill="#ffffff" />
+          <rect x="89" y="74" width="62" height="10" rx="2" fill="#ffffff" />
+          <rect x="156" y="74" width="54" height="10" rx="2" fill="#d1fae5" />
+          <rect x="30" y="89" width="180" height="10" rx="2" fill="#ffffff" />
+          <rect x="30" y="104" width="128" height="10" rx="2" fill="#e6f5ef" />
+        </>
+      ) : variant === 'overview' ? (
+        <>
+          <rect x="30" y="42" width="56" height="24" rx="4" fill="#ffffff" />
+          <rect x="92" y="42" width="56" height="24" rx="4" fill="#ffffff" />
+          <rect x="154" y="42" width="56" height="24" rx="4" fill="#ffffff" />
+          <rect x="30" y="72" width="180" height="52" rx="4" fill="#ffffff" />
+          <rect x="44" y="96" width="18" height="20" rx="2" fill="#0e9a62" fillOpacity="0.45" />
+          <rect x="72" y="86" width="18" height="30" rx="2" fill="#0e9a62" fillOpacity="0.7" />
+          <rect x="100" y="78" width="18" height="38" rx="2" fill="#0e9a62" />
+          <rect x="128" y="88" width="18" height="28" rx="2" fill="#0e9a62" fillOpacity="0.65" />
+          <rect x="156" y="80" width="18" height="36" rx="2" fill="#0e9a62" />
+        </>
+      ) : variant === 'mobile' ? (
+        <>
+          <rect x="86" y="42" width="68" height="82" rx="8" fill="#ffffff" stroke="#0e9a62" strokeOpacity="0.4" strokeWidth="1.5" />
+          <rect x="96" y="52" width="48" height="34" rx="4" fill="#e6f5ef" />
+          <rect x="96" y="92" width="36" height="6" rx="3" fill="#0e9a62" fillOpacity="0.7" />
+          <rect x="96" y="103" width="48" height="6" rx="3" fill="#d0d5dd" />
         </>
       ) : (
         <>
-          <rect x="30" y="48" width="52" height="54" rx="6" fill="#eef9f4" />
-          <rect x="92" y="48" width="114" height="12" rx="4" fill={accent} fillOpacity="0.25" />
-          <rect x="92" y="67" width="88" height="10" rx="4" fill="#d1fae5" />
-          <rect x="92" y="84" width="104" height="10" rx="4" fill="#e6f5ef" />
-          <circle cx="56" cy="70" r="12" fill={accent} fillOpacity="0.8" />
+          <rect x="30" y="42" width="44" height="82" rx="4" fill="#ffffff" />
+          <rect x="36" y="50" width="32" height="5" rx="2" fill="#0e9a62" fillOpacity="0.75" />
+          <rect x="36" y="61" width="26" height="4" rx="2" fill="#d0d5dd" />
+          <rect x="36" y="71" width="30" height="4" rx="2" fill="#d0d5dd" />
+          <rect x="36" y="81" width="24" height="4" rx="2" fill="#d0d5dd" />
+          <rect x="82" y="42" width="128" height="82" rx="4" fill="#ffffff" />
+          <rect x="92" y="52" width="76" height="6" rx="2" fill="#98a2b3" fillOpacity="0.5" />
+          <rect x="92" y="66" width="108" height="10" rx="3" fill="#eef9f4" />
+          <rect x="92" y="82" width="108" height="10" rx="3" fill="#f3f5f7" />
+          <rect x="92" y="98" width="84" height="10" rx="3" fill="#eef9f4" />
         </>
       )}
     </svg>
   )
 }
 
-interface SelfStudyPageProps {
-  onClose: () => void
-  onNavigate: (page: TargetRoute) => void
-  onOpenAi: () => void
+function VideoUpdatingIllustration() {
+  return (
+    <div className="video-updating-canvas">
+      <svg className="video-updating-svg" viewBox="0 0 280 210" aria-hidden="true">
+        {/* Soft background ground & cloud */}
+        <ellipse cx="140" cy="18" rx="34" ry="4" fill="#ffffff" opacity="0.7" />
+        <path d="M58 64c0-5 4-8 9-8 1-4 5-7 10-7 6 0 11 4 12 10 4 1 7 4 7 8 0 4-3 7-8 7H65c-4 0-7-3-7-7z" fill="#ffffff" opacity="0.85" />
+        {/* Background pale sun / tree canopy */}
+        <circle cx="192" cy="74" r="34" fill="#e5e7eb" />
+        <line x1="192" y1="108" x2="192" y2="180" stroke="#c8cdd4" strokeWidth="1.5" />
+        {/* Darker gray tree right */}
+        <path d="M214 66c14 0 20 13 18 27-2 12 8 20 5 34-2 11-11 18-23 18-13 0-22-9-22-22 0-9 5-15 5-25 0-17 5-32 17-32z" fill="#9ca3af" />
+        <line x1="214" y1="120" x2="214" y2="180" stroke="#7b838f" strokeWidth="1.8" />
+        <line x1="214" y1="138" x2="204" y2="128" stroke="#7b838f" strokeWidth="1.4" />
+        <line x1="214" y1="132" x2="223" y2="122" stroke="#7b838f" strokeWidth="1.4" />
+        {/* Falling leaves */}
+        <path d="M126 42c6-4 14-1 16 5-6 4-13 2-16-5z" fill="#c7cbd1" />
+        <path d="M98 54c4-3 9-1 10 3-4 3-8 2-10-3z" fill="#d4d7dc" />
+        <path d="M110 88c5-4 11-2 12 3-5 3-10 2-12-3z" fill="#c7cbd1" />
+        <path d="M124 102c4-5 11-6 14-1-4 5-10 6-14 1z" fill="#e5e7eb" />
+        <path d="M72 118c4-3 10-2 12 2-4 3-9 3-12-2z" fill="#c7cbd1" />
+        <path d="M168 78c3-2 6-1 7 2-3 2-6 1-7-2z" fill="#b4bac2" />
+        {/* Park bench */}
+        <line x1="42" y1="180" x2="246" y2="180" stroke="#cbd2dc" strokeWidth="1.4" />
+        {/* Bench legs */}
+        <rect x="78" y="112" width="5" height="68" rx="1" fill="#9ca3af" />
+        <rect x="184" y="112" width="5" height="68" rx="1" fill="#9ca3af" />
+        {/* Bench back slats */}
+        <rect x="68" y="118" width="130" height="8" rx="2" fill="#b8bec7" />
+        <rect x="68" y="130" width="130" height="8" rx="2" fill="#a8afb9" />
+        <rect x="68" y="142" width="130" height="8" rx="2" fill="#b8bec7" />
+        {/* Bench seat */}
+        <rect x="64" y="154" width="138" height="7" rx="2" fill="#9ca3af" />
+        {/* Person sitting on bench */}
+        {/* Shoes */}
+        <path d="M88 164l12 6c2 1 3 4 1 6-2 2-5 2-8 0l-9-6c-2-1-1-7 4-6z" fill="#eab308" />
+        <path d="M124 176h10c3 0 5 2 4 5h-14v-5z" fill="#eab308" />
+        {/* Dark trousers (crossed legs) */}
+        <path d="M116 144h24c6 0 11 4 11 10 0 6-5 10-12 10h-9l-2 13h-9l1-15-16 12-7-6 19-20z" fill="#1f2937" />
+        {/* Orange jacket + yellow inner shirt */}
+        <path d="M126 112c-5 1-9 5-10 11l-4 19c0 3 2 5 5 5h28c3 0 5-2 5-5l-2-19c-1-6-5-10-10-11z" fill="#f97316" />
+        <path d="M130 113h8l1 26h-10z" fill="#facc15" />
+        {/* Hands resting */}
+        <circle cx="122" cy="144" r="4.5" fill="#fde2cc" />
+        <circle cx="131" cy="145" r="4.5" fill="#fde2cc" />
+        {/* Head & hair */}
+        <rect x="131" y="106" width="6" height="8" rx="2" fill="#fde2cc" />
+        <circle cx="134" cy="100" r="9" fill="#fde2cc" />
+        <path d="M125 99c0-6 4-10 10-10 5 0 9 3 9 8 0 2-1 3-2 4-1-3-3-5-8-5-4 0-7 1-9 3z" fill="#1f2937" />
+        <circle cx="131" cy="100" r="1" fill="#1f2937" />
+        <circle cx="137" cy="100" r="1" fill="#1f2937" />
+      </svg>
+      <div className="video-updating-text">Phim đang được cập nhật</div>
+    </div>
+  )
 }
 
-export function SelfStudyPage({ onClose, onNavigate, onOpenAi }: SelfStudyPageProps) {
-  const allLessons = useMemo(() => onboardingSteps.flatMap(stepLessons), [])
+interface SelfStudyPageProps {
+  onClose: () => void
+  onUseFeature: (routeKey: RouteKey, lesson: SelfStudyLesson) => void
+  onOpenAi: () => void
+  onProgressChange?: (progress: SelfStudyProgress) => void
+}
+
+export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChange }: SelfStudyPageProps) {
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({ 'step-1': true })
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({})
-  const [viewedIds, setViewedIds] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(allLessons.map(item => [item.id, true])),
-  )
-  const [activeVideo, setActiveVideo] = useState<{ title: string, duration: string, summary: string, variant: LessonItem['variant'] } | null>(null)
+  const [progress, setProgress] = useState<SelfStudyProgress>(() => loadSelfStudyProgress())
+  const [activeLesson, setActiveLesson] = useState<SelfStudyLesson | null>(null)
+  const [guideMaximized, setGuideMaximized] = useState(false)
+  const [videoPlaying, setVideoPlaying] = useState(false)
+  const [activeArticle, setActiveArticle] = useState<IntroArticle | null>(null)
+  const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({})
   const [libraryOpen, setLibraryOpen] = useState(false)
-  const [libraryTab, setLibraryTab] = useState<string>('all')
+  const [libraryTopic, setLibraryTopic] = useState<string>(videoLibraryTopics[0])
   const [notice, setNotice] = useState('')
 
-  const videoDialogRef = useRef<HTMLDialogElement>(null)
+  const guideDialogRef = useRef<HTMLDialogElement>(null)
+  const articleDialogRef = useRef<HTMLDialogElement>(null)
   const libraryDialogRef = useRef<HTMLDialogElement>(null)
 
+  const readSet = useMemo(() => new Set(progress.readIds), [progress.readIds])
+  const completedSet = useMemo(() => new Set(progress.completedIds), [progress.completedIds])
+
+  function updateProgress(updater: (current: SelfStudyProgress) => SelfStudyProgress) {
+    setProgress(current => {
+      const next = updater(current)
+      saveSelfStudyProgress(next)
+      onProgressChange?.(next)
+      return next
+    })
+  }
+
   useEffect(() => {
-    if (activeVideo && videoDialogRef.current && !videoDialogRef.current.open) {
-      videoDialogRef.current.showModal()
+    if (activeLesson && guideDialogRef.current && !guideDialogRef.current.open) {
+      setGuideMaximized(false)
+      setVideoPlaying(false)
+      guideDialogRef.current.showModal()
     }
-  }, [activeVideo])
+  }, [activeLesson])
+
+  useEffect(() => {
+    if (activeArticle && articleDialogRef.current && !articleDialogRef.current.open) {
+      articleDialogRef.current.showModal()
+    }
+  }, [activeArticle])
 
   useEffect(() => {
     if (libraryOpen && libraryDialogRef.current && !libraryDialogRef.current.open) {
@@ -359,28 +288,60 @@ export function SelfStudyPage({ onClose, onNavigate, onOpenAi }: SelfStudyPagePr
     return () => window.clearTimeout(timer)
   }, [notice])
 
-  const viewedCount = allLessons.filter(item => viewedIds[item.id]).length
-  const progressPercent = Math.round((viewedCount / allLessons.length) * 100)
-
-  function openLessonVideo(lesson: { id?: string, title: string, duration: string, summary: string, variant: LessonItem['variant'] }) {
-    if (lesson.id) setViewedIds(current => ({ ...current, [lesson.id!]: true }))
-    setActiveVideo({ title: lesson.title, duration: lesson.duration, summary: lesson.summary, variant: lesson.variant })
+  function markRead(lessonId: string) {
+    updateProgress(current => (
+      current.readIds.includes(lessonId)
+        ? current
+        : { ...current, readIds: [...current.readIds, lessonId] }
+    ))
   }
 
-  function handleUseNow(lesson: LessonItem) {
-    setViewedIds(current => ({ ...current, [lesson.id]: true }))
-    if (lesson.id === 'ava-helper') {
-      onOpenAi()
-      return
-    }
-    if (lesson.target) {
-      onNavigate(lesson.target)
-    }
+  function markCompleteAndClose(lesson: SelfStudyLesson) {
+    updateProgress(current => ({
+      ...current,
+      completedIds: current.completedIds.includes(lesson.id)
+        ? current.completedIds
+        : [...current.completedIds, lesson.id],
+      readIds: current.readIds.includes(lesson.id)
+        ? current.readIds
+        : [...current.readIds, lesson.id],
+    }))
+    setActiveLesson(null)
+    setNotice(`Đã hoàn thành bài học "${lesson.title}".`)
   }
 
-  const filteredLibrary = libraryTab === 'all'
-    ? allLessons
-    : allLessons.filter(item => item.stepId === libraryTab)
+  function toggleLessonComplete(lessonId: string) {
+    updateProgress(current => {
+      const exists = current.completedIds.includes(lessonId)
+      if (exists) {
+        return {
+          ...current,
+          completedIds: current.completedIds.filter(id => id !== lessonId),
+        }
+      }
+      return {
+        ...current,
+        completedIds: [...current.completedIds, lessonId],
+        readIds: current.readIds.includes(lessonId) ? current.readIds : [...current.readIds, lessonId],
+      }
+    })
+  }
+
+  function toggleStepComplete(step: SelfStudyStep) {
+    updateProgress(current => {
+      const currentlyDone = isStepCompleted(step, new Set(current.completedIds))
+      const stepLessonIds = step.lessons.map(l => l.id)
+      if (currentlyDone) {
+        return {
+          ...current,
+          completedIds: current.completedIds.filter(id => !stepLessonIds.includes(id)),
+        }
+      }
+      const nextCompleted = Array.from(new Set([...current.completedIds, ...stepLessonIds]))
+      const nextRead = Array.from(new Set([...current.readIds, ...stepLessonIds]))
+      return { ...current, completedIds: nextCompleted, readIds: nextRead }
+    })
+  }
 
   return (
     <div className="wrapper-self-study" role="region" aria-label="Bắt đầu sử dụng AMIS Tài sản">
@@ -399,115 +360,105 @@ export function SelfStudyPage({ onClose, onNavigate, onOpenAi }: SelfStudyPagePr
       </div>
 
       <div className="content-self-study">
-        {/* Left Column: Steps */}
+        {/* Left Column: Clean MISA 4-Step Accordion */}
         <section className="content-left" aria-label="Các bước sử dụng phần mềm">
           <div className="title-content-left">Các bước sử dụng phần mềm</div>
           <div className="content-step">
             {onboardingSteps.map(step => {
-              const Icon = step.icon
-              const lessons = stepLessons(step)
-              const done = lessons.filter(item => viewedIds[item.id]).length
-              const complete = done === lessons.length
+              const meta = stepMeta[step.id] ?? { icon: Box, tone: 'green' }
+              const Icon = meta.icon
+              const doneLessons = step.lessons.filter(item => completedSet.has(item.id)).length
+              const complete = isStepCompleted(step, completedSet)
               const isOpen = Boolean(expandedSteps[step.id])
 
               return (
                 <div key={step.id} className="item-step">
-                  <button
-                    type="button"
-                    className="header-step"
-                    aria-expanded={isOpen}
-                    onClick={() => setExpandedSteps(current => ({ ...current, [step.id]: !current[step.id] }))}
-                  >
-                    <div className="header-step-left">
-                      <span className="step-badge-icon"><Icon size={18} /></span>
+                  <div className="header-step-bar">
+                    <button
+                      type="button"
+                      className="header-step-left"
+                      aria-expanded={isOpen}
+                      onClick={() => setExpandedSteps(current => ({ ...current, [step.id]: !current[step.id] }))}
+                    >
+                      <span className={'step-badge-icon ' + meta.tone}><Icon size={18} /></span>
                       <span className="header-step-name">{step.title}</span>
-                    </div>
+                    </button>
+
                     <div className="header-step-right">
-                      <span className={'header-status-step' + (complete ? '' : ' in-progress')}>
-                        <span className="status-name">{complete ? 'Đã hoàn thành' : 'Đang thực hiện'}</span>
-                        <span className="status-total">{done}/{lessons.length}</span>
+                      <span className="header-status-step">
+                        <span className="status-name">Đã hoàn thành</span>
+                        <span className="status-total">{doneLessons}/{step.lessons.length}</span>
                       </span>
-                      <CheckCircle2 size={18} className={'step-check-icon' + (complete ? '' : ' pending')} />
-                      <ChevronDown size={18} className={'step-chevron' + (isOpen ? ' open' : '')} />
+                      <StatusCheckCircle
+                        checked={complete}
+                        size={21}
+                        title={complete ? 'Bỏ đánh dấu hoàn thành bước này' : 'Đánh dấu hoàn thành bước này'}
+                        onClick={event => {
+                          event.stopPropagation()
+                          toggleStepComplete(step)
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="step-expand-btn"
+                        aria-expanded={isOpen}
+                        aria-label={isOpen ? 'Thu gọn' : 'Mở rộng'}
+                        onClick={() => setExpandedSteps(current => ({ ...current, [step.id]: !current[step.id] }))}
+                      >
+                        <ChevronDown size={17} className={'step-chevron' + (isOpen ? ' open' : '')} />
+                      </button>
                     </div>
-                  </button>
+                  </div>
 
-                  {isOpen && step.groups && (
+                  {isOpen && (
                     <div className="list-step-parent">
-                      {step.groups.map(group => {
-                        const groupCollapsed = Boolean(collapsedGroups[group.id])
-                        const groupDone = group.lessons.every(item => viewedIds[item.id])
-                        return (
-                          <div key={group.id} className="step-parent">
-                            <button
-                              type="button"
-                              className="step-name-parent"
-                              aria-expanded={!groupCollapsed}
-                              onClick={() => setCollapsedGroups(current => ({ ...current, [group.id]: !current[group.id] }))}
-                            >
-                              <CheckCircle2 size={16} className={'step-check-icon' + (groupDone ? '' : ' pending')} />
-                              <span>{group.title}</span>
-                              {groupCollapsed ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
-                            </button>
-
-                            {!groupCollapsed && (
-                              <div className="list-step-child">
-                                {group.lessons.map(lesson => (
-                                  <div key={lesson.id} className="infor-step">
-                                    <button
-                                      type="button"
-                                      className="image-step-btn"
-                                      onClick={() => openLessonVideo(lesson)}
-                                      aria-label={`Xem video ${lesson.title}`}
-                                    >
-                                      <GreenThumbnail variant={lesson.variant} />
-                                      <span className="action-hover-image" />
-                                      <span className="action-open-video"><Play size={15} fill="currentColor" /></span>
-                                      {viewedIds[lesson.id] && <span className="status-viewed">Đã xem</span>}
-                                    </button>
-                                    <div className="step-name" title={lesson.title}>{lesson.title}</div>
-                                    <div className="step-action">
-                                      <button type="button" className="use-now-btn" onClick={() => handleUseNow(lesson)}>
-                                        <span>Sử dụng ngay</span>
-                                        <ArrowRight size={13} />
-                                      </button>
-                                      {!viewedIds[lesson.id] && <span className="status-not-view">Chưa xem</span>}
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  )}
-
-                  {isOpen && step.lessons && (
-                    <div className="only-child">
                       <div className="list-step-child">
-                        {step.lessons.map(lesson => (
-                          <div key={lesson.id} className="infor-step">
-                            <button
-                              type="button"
-                              className="image-step-btn"
-                              onClick={() => openLessonVideo(lesson)}
-                              aria-label={`Xem video ${lesson.title}`}
-                            >
-                              <GreenThumbnail variant={lesson.variant} />
-                              <span className="action-hover-image" />
-                              <span className="action-open-video"><Play size={15} fill="currentColor" /></span>
-                              {viewedIds[lesson.id] && <span className="status-viewed">Đã xem</span>}
-                            </button>
-                            <div className="step-name" title={lesson.title}>{lesson.title}</div>
-                            <div className="step-action">
-                              <button type="button" className="use-now-btn" onClick={() => handleUseNow(lesson)}>
-                                <span>Sử dụng ngay</span>
-                                <ArrowRight size={13} />
+                        {step.lessons.map(lesson => {
+                          const isRead = readSet.has(lesson.id)
+                          const isDone = completedSet.has(lesson.id)
+                          return (
+                            <div key={lesson.id} className="infor-step">
+                              <div className="lesson-card-head">
+                                <StatusCheckCircle
+                                  checked={isDone}
+                                  size={19}
+                                  title={isDone ? 'Bỏ đánh dấu hoàn thành bài học' : 'Đánh dấu hoàn thành bài học'}
+                                  onClick={event => {
+                                    event.stopPropagation()
+                                    toggleLessonComplete(lesson.id)
+                                  }}
+                                />
+                                <span className="lesson-card-title" title={lesson.title}>{lesson.title}</span>
+                              </div>
+
+                              <button
+                                type="button"
+                                className="image-step-btn"
+                                onClick={() => setActiveLesson(lesson)}
+                                aria-label={`Xem phim hướng dẫn ${lesson.title}`}
+                                title={`Xem hướng dẫn (${lesson.readTimeMinutes} phút)`}
+                              >
+                                <GreenThumbnail variant={lesson.thumbnailVariant} />
+                                <span className="action-hover-image" />
+                                <span className="action-open-video">
+                                  <Play size={13} fill="currentColor" style={{ marginLeft: 2 }} />
+                                </span>
+                                {isRead && <span className="status-viewed">Đã xem</span>}
                               </button>
+
+                              <div className="step-action">
+                                <button
+                                  type="button"
+                                  className="use-now-btn"
+                                  onClick={() => onUseFeature(lesson.routeKey, lesson)}
+                                >
+                                  <span>Sử dụng ngay</span>
+                                  <ArrowRight size={13} />
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          )
+                        })}
                       </div>
                     </div>
                   )}
@@ -517,24 +468,33 @@ export function SelfStudyPage({ onClose, onNavigate, onOpenAi }: SelfStudyPagePr
           </div>
         </section>
 
-        {/* Right Column: Overview Videos, Guide Progress, Support Channels */}
+        {/* Right Column: 3 Cards */}
         <aside className="content-right" aria-label="Tài liệu và kênh hỗ trợ">
           <section className="right-card">
             <h2 className="title-introduction">Giới thiệu tổng quan</h2>
             <div className="overview-video-list">
-              {introVideos.map(video => (
+              {introArticles.map(article => (
                 <button
-                  key={video.id}
+                  key={article.id}
                   type="button"
                   className="step-overview-btn"
-                  onClick={() => openLessonVideo(video)}
+                  onClick={() => setActiveArticle(article)}
                 >
                   <span className="image-overview">
-                    <GreenThumbnail variant={video.variant} />
+                    {article.thumbnailUrl && !failedThumbs[article.id] ? (
+                      <img
+                        src={article.thumbnailUrl}
+                        alt={article.title}
+                        className="overview-thumb-img"
+                        onError={() => setFailedThumbs(curr => ({ ...curr, [article.id]: true }))}
+                      />
+                    ) : (
+                      <GreenThumbnail variant={article.thumbnailVariant} />
+                    )}
                     <span className="action-hover-image" />
-                    <span className="action-open-video"><Play size={14} fill="currentColor" /></span>
+                    <span className="action-open-video"><Play size={12} fill="currentColor" style={{ marginLeft: 2 }} /></span>
                   </span>
-                  <span className="step-name-overview">{video.title}</span>
+                  <span className="step-name-overview" title={article.title}>{article.title}</span>
                 </button>
               ))}
             </div>
@@ -547,18 +507,17 @@ export function SelfStudyPage({ onClose, onNavigate, onOpenAi }: SelfStudyPagePr
                 <div className="intro-film-label">Phim hướng dẫn</div>
                 <button
                   type="button"
-                  className="intro-film-thumb"
+                  className="intro-film-thumb film-empty-box"
                   onClick={() => setLibraryOpen(true)}
                   aria-label="Mở kho phim hướng dẫn"
                 >
-                  <GreenThumbnail variant="report" />
-                  <span className="action-hover-image" />
-                  <span className="action-open-video"><Play size={15} fill="currentColor" /></span>
+                  <Film size={22} />
+                  <span>Đang cập nhật</span>
                 </button>
                 <div className="content-progress-study">
-                  <div className="text-viewed">Đã xem {viewedCount}/{allLessons.length} phim</div>
-                  <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={allLessons.length} aria-valuenow={viewedCount}>
-                    <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
+                  <div className="text-viewed">Đã xem 0/0 phim</div>
+                  <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={0} aria-valuenow={0}>
+                    <div className="progress-fill" style={{ width: '0%' }} />
                   </div>
                 </div>
               </div>
@@ -566,13 +525,14 @@ export function SelfStudyPage({ onClose, onNavigate, onOpenAi }: SelfStudyPagePr
               <div className="study-misa">
                 <div>
                   <div className="study-misa-label">Xem bài viết hướng dẫn</div>
-                  <button
-                    type="button"
+                  <a
+                    href="https://helpamis.misa.vn/amis-ams/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="action-view-now"
-                    onClick={() => setNotice('Đã mở tài liệu hướng dẫn sử dụng AMIS Tài sản.')}
                   >
                     Xem ngay
-                  </button>
+                  </a>
                 </div>
                 <div className="study-misa-stick" />
                 <div>
@@ -580,7 +540,7 @@ export function SelfStudyPage({ onClose, onNavigate, onOpenAi }: SelfStudyPagePr
                   <button
                     type="button"
                     className="action-view-now"
-                    onClick={() => setNotice('Đã ghi nhận đăng ký khóa học trực tuyến với giảng viên MISA.')}
+                    onClick={() => setNotice('Đã mở trang đăng ký khóa đào tạo với giảng viên MISA.')}
                   >
                     Đăng ký
                   </button>
@@ -592,71 +552,226 @@ export function SelfStudyPage({ onClose, onNavigate, onOpenAi }: SelfStudyPagePr
           <section className="right-card">
             <h2 className="title-introduction">Các kênh hỗ trợ sử dụng</h2>
             <div className="support-list">
-              <button type="button" className="item-support" onClick={onOpenAi}>
-                <span className="support-icon-wrap">
-                  <img src="/assets/icon-agent-ams.webp" alt="" />
-                </span>
-                <span className="text-item-support">
-                  <span className="text-support">Trợ lý số MISA AVA</span>
-                  <span className="text-sub-support">Hướng dẫn sử dụng phần mềm chi tiết</span>
-                </span>
-              </button>
-
-              <button type="button" className="item-support" onClick={() => setNotice('Đang kết nối với nhân viên hỗ trợ MISA...')}>
-                <span className="support-icon-wrap chat">
-                  <Headphones size={15} />
-                </span>
-                <span className="text-item-support">
-                  <span className="text-support">Chat với nhân viên hỗ trợ</span>
-                </span>
-              </button>
-
-              <button type="button" className="item-support" onClick={() => setNotice('Đã mở Diễn đàn MISA AMIS Tài sản.')}>
-                <span className="support-icon-wrap forum">
-                  <MessageSquareText size={15} />
-                </span>
-                <span className="text-item-support">
-                  <span className="text-support">Diễn đàn MISA</span>
-                </span>
-              </button>
-
-              <button type="button" className="item-support" onClick={() => setNotice('Đã mở Cộng đồng hỗ trợ MISA AMIS.')}>
-                <span className="support-icon-wrap community">
-                  <Users size={15} />
-                </span>
-                <span className="text-item-support">
-                  <span className="text-support">Cộng đồng hỗ trợ MISA AMIS</span>
-                </span>
-              </button>
+              {supportChannels.map(channel => {
+                const icon = channel.id === 'ava' ? (
+                  <span className="support-icon-wrap">
+                    <img src="/assets/icon-agent-ams.webp" alt="" />
+                  </span>
+                ) : channel.id === 'support-chat' ? (
+                  <span className="support-icon-wrap chat"><Headphones size={15} /></span>
+                ) : channel.id === 'forum' ? (
+                  <span className="support-icon-wrap forum"><MessageSquareText size={15} /></span>
+                ) : (
+                  <span className="support-icon-wrap community"><Users size={15} /></span>
+                )
+                const content = (
+                  <>
+                    {icon}
+                    <span className="text-item-support">
+                      <span className="text-support">{channel.title}</span>
+                      <span className="text-sub-support">{channel.description}</span>
+                    </span>
+                  </>
+                )
+                return channel.url ? (
+                  <a
+                    key={channel.id}
+                    href={channel.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="item-support"
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <button
+                    key={channel.id}
+                    type="button"
+                    className="item-support"
+                    onClick={() => {
+                      if (channel.id === 'ava') onOpenAi()
+                      else setNotice(`Đã mở ${channel.title}.`)
+                    }}
+                  >
+                    {content}
+                  </button>
+                )
+              })}
             </div>
           </section>
         </aside>
       </div>
 
-      {/* Video Player Modal */}
-      {activeVideo && (
-        <dialog ref={videoDialogRef} className="study-video-dialog" onClose={() => setActiveVideo(null)}>
-          <div className="dialog-head">
-            <div>
-              <h2>{activeVideo.title}</h2>
-              <p>Thời lượng: {activeVideo.duration} · Video hướng dẫn AMIS Tài sản</p>
+      {/* Secondary Preview Modal — Xem phim hướng dẫn (Image 2) */}
+      {activeLesson && (
+        <dialog
+          ref={guideDialogRef}
+          className={'study-preview-dialog' + (guideMaximized ? ' maximized' : '')}
+          onClose={() => setActiveLesson(null)}
+        >
+          <div className="dialog-head study-preview-head">
+            <h2>Xem phim hướng dẫn</h2>
+            <div className="study-preview-head-actions">
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => setGuideMaximized(v => !v)}
+                aria-label={guideMaximized ? 'Thu nhỏ' : 'Phóng to'}
+                title={guideMaximized ? 'Thu nhỏ' : 'Phóng to'}
+              >
+                {guideMaximized ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              </button>
+              <button type="button" className="icon-button" onClick={() => setActiveLesson(null)} aria-label="Đóng">
+                <X size={18} />
+              </button>
             </div>
-            <button type="button" className="icon-button" onClick={() => setActiveVideo(null)} aria-label="Đóng">
+          </div>
+
+          <div className="study-preview-body">
+            {activeLesson.videoUrl ? (
+              <div className="yt-player-frame" onClick={() => { setVideoPlaying(v => !v); markRead(activeLesson.id) }}>
+                <div className="yt-player-backdrop">
+                  <GreenThumbnail variant={activeLesson.thumbnailVariant} />
+                </div>
+                <div className="yt-player-scrim" />
+
+                <div className="yt-top-bar">
+                  <img src="/assets/amis-ams-logo.svg" alt="" className="yt-channel-logo" />
+                  <span className="yt-video-title">
+                    {activeLesson.title} - MISA AMIS Tài sản
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className={'yt-center-play' + (videoPlaying ? ' playing' : '')}
+                  aria-label={videoPlaying ? 'Tạm dừng video' : 'Phát video'}
+                  onClick={event => {
+                    event.stopPropagation()
+                    setVideoPlaying(v => !v)
+                    markRead(activeLesson.id)
+                  }}
+                >
+                  {videoPlaying ? (
+                    <Pause size={26} fill="currentColor" />
+                  ) : (
+                    <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true">
+                      <path
+                        d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26Z"
+                        fill="#FF0000"
+                      />
+                      <path d="M45 24 27 14v20" fill="#FFFFFF" />
+                    </svg>
+                  )}
+                </button>
+
+                <div className="yt-bottom-controls" onClick={e => e.stopPropagation()}>
+                  <div className="yt-progress-bar">
+                    <div className="yt-progress-buffered" />
+                    <div className="yt-progress-played" style={{ width: videoPlaying ? '38%' : '0%' }} />
+                  </div>
+                  <div className="yt-controls-row">
+                    <div className="yt-controls-left">
+                      <button
+                        type="button"
+                        className="yt-ctrl-btn"
+                        aria-label={videoPlaying ? 'Tạm dừng' : 'Phát'}
+                        onClick={() => { setVideoPlaying(v => !v); markRead(activeLesson.id) }}
+                      >
+                        {videoPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+                      </button>
+                      <Volume2 size={16} />
+                      <span className="yt-time">
+                        {videoPlaying ? '0:46' : '0:00'} / 0{activeLesson.readTimeMinutes}:00
+                      </span>
+                    </div>
+                    <div className="yt-controls-right">
+                      <Settings size={15} />
+                      <span className="yt-brand-label">YouTube</span>
+                      <Maximize2 size={15} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <VideoUpdatingIllustration />
+            )}
+
+            <div className="study-preview-caption">{activeLesson.title}</div>
+          </div>
+
+          <div className="dialog-actions study-preview-foot">
+            <a
+              href={activeLesson.helpUrl || 'https://helpamis.misa.vn/amis-ams/'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="button study-help-btn"
+              onClick={() => markRead(activeLesson.id)}
+            >
+              <BookOpen size={15} />
+              <span>Đọc bài hướng dẫn</span>
+            </a>
+            <button
+              type="button"
+              className="button primary study-complete-btn"
+              onClick={() => markCompleteAndClose(activeLesson)}
+            >
+              <span>Hoàn thành</span>
+            </button>
+          </div>
+        </dialog>
+      )}
+
+      {/* Overview Intro Video Modal (Vimeo embed or Updating placeholder) */}
+      {activeArticle && (
+        <dialog ref={articleDialogRef} className="study-preview-dialog" onClose={() => setActiveArticle(null)}>
+          <div className="dialog-head study-preview-head">
+            <h2>Xem phim hướng dẫn</h2>
+            <button type="button" className="icon-button" onClick={() => setActiveArticle(null)} aria-label="Đóng">
               <X size={18} />
             </button>
           </div>
-          <div className="dialog-body">
-            <div className="video-player-stage">
-              <GreenThumbnail variant={activeVideo.variant} />
-              <div className="video-player-overlay">
-                <span className="action-open-video"><Play size={18} fill="currentColor" /></span>
-                <h3>{activeVideo.title}</h3>
-                <p>{activeVideo.summary}</p>
+          <div className="study-preview-body">
+            {activeArticle.embedUrl ? (
+              <div className="vimeo-player-frame">
+                <iframe
+                  src={activeArticle.embedUrl}
+                  title={activeArticle.title}
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  allowFullScreen
+                />
               </div>
-            </div>
+            ) : (
+              <VideoUpdatingIllustration />
+            )}
+            <div className="study-preview-caption">{activeArticle.title}</div>
           </div>
-          <div className="dialog-actions">
-            <button type="button" className="button primary" onClick={() => setActiveVideo(null)}>Đóng</button>
+          <div className="dialog-actions study-preview-foot">
+            {activeArticle.helpUrl && (
+              <a
+                href={activeArticle.helpUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="button study-help-btn"
+              >
+                <BookOpen size={15} />
+                <span>Đọc bài hướng dẫn</span>
+              </a>
+            )}
+            {activeArticle.videoUrl && (
+              <a
+                href={activeArticle.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="button study-help-btn"
+              >
+                <ExternalLink size={15} />
+                <span>Mở video trên Vimeo</span>
+              </a>
+            )}
+            <button type="button" className="button primary study-complete-btn" onClick={() => setActiveArticle(null)}>
+              Đóng
+            </button>
           </div>
         </dialog>
       )}
@@ -667,51 +782,28 @@ export function SelfStudyPage({ onClose, onNavigate, onOpenAi }: SelfStudyPagePr
           <div className="dialog-head">
             <div>
               <h2>Phim hướng dẫn sử dụng AMIS Tài sản</h2>
-              <p>Đã xem {viewedCount}/{allLessons.length} phim ({progressPercent}%)</p>
+              <p>Đã xem 0/0 phim</p>
             </div>
             <button type="button" className="icon-button" onClick={() => setLibraryOpen(false)} aria-label="Đóng">
               <X size={18} />
             </button>
           </div>
           <div className="library-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={libraryTab === 'all'} className={'library-tab' + (libraryTab === 'all' ? ' active' : '')} onClick={() => setLibraryTab('all')}>
-              Tất cả ({allLessons.length})
-            </button>
-            {onboardingSteps.map(step => (
+            {videoLibraryTopics.map(topic => (
               <button
-                key={step.id}
+                key={topic}
                 type="button"
                 role="tab"
-                aria-selected={libraryTab === step.id}
-                className={'library-tab' + (libraryTab === step.id ? ' active' : '')}
-                onClick={() => setLibraryTab(step.id)}
+                aria-selected={libraryTopic === topic}
+                className={'library-tab' + (libraryTopic === topic ? ' active' : '')}
+                onClick={() => setLibraryTopic(topic)}
               >
-                {step.title}
+                {topic}
               </button>
             ))}
           </div>
-          <div className="library-grid">
-            {filteredLibrary.map(lesson => (
-              <div key={lesson.id} className="infor-step">
-                <button
-                  type="button"
-                  className="image-step-btn"
-                  onClick={() => { setLibraryOpen(false); openLessonVideo(lesson) }}
-                >
-                  <GreenThumbnail variant={lesson.variant} />
-                  <span className="action-hover-image" />
-                  <span className="action-open-video"><Play size={15} fill="currentColor" /></span>
-                  {viewedIds[lesson.id] && <span className="status-viewed">Đã xem</span>}
-                </button>
-                <div className="step-name" title={lesson.title}>{lesson.title}</div>
-                <div className="step-action">
-                  <button type="button" className="use-now-btn" onClick={() => { setLibraryOpen(false); handleUseNow(lesson) }}>
-                    <span>Sử dụng ngay</span>
-                    <ArrowRight size={13} />
-                  </button>
-                </div>
-              </div>
-            ))}
+          <div className="library-empty-wrap">
+            <VideoUpdatingIllustration />
           </div>
         </dialog>
       )}
