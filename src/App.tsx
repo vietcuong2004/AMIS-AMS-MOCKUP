@@ -15,6 +15,7 @@ import { SelfStudyPage } from './pages/SelfStudyPage'
 import type { RouteKey } from './pages/self-study-data'
 import { OverviewPage } from './pages/OverviewPage'
 import { usePageRoute } from './pages/usePageRoute'
+import { AvaDrawer } from './components/AvaDrawer'
 import { DetailDialog } from './BookingDialog'
 import { WorkflowProcessListPage } from './pages/WorkflowProcessListPage'
 import { WorkflowSettingsPage } from './pages/WorkflowSettingsPage'
@@ -98,8 +99,9 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [organization, setOrganization] = useState<string>(organizations[0])
   const [orgMenuOpen, setOrgMenuOpen] = useState(false)
-  const [avaChatTrigger, setAvaChatTrigger] = useState(0)
-  const [aiTabTrigger, setAiTabTrigger] = useState(0)
+  const [avaChatTrigger] = useState(0)
+  const [aiTabTrigger] = useState(0)
+  const [avaDrawerOpen, setAvaDrawerOpen] = useState(false)
   const [processAction, setProcessAction] = useState<{ key: number, modal: 'group' | 'type' | 'location' | 'create' } | null>(null)
   const [assetAction, setAssetAction] = useState<AssetPageAction | null>(null)
   const orgPicker = useRef<HTMLDivElement>(null)
@@ -335,10 +337,7 @@ export function App() {
           <em className="top-badge">2</em>
         </span>
         <button type="button" className="top-action top-ava-btn" aria-label="Trợ lý số AVA Tài sản" title="Trợ lý số AVA Tài sản"
-          onClick={() => {
-            if (page !== 'overview') navigate('overview')
-            setAvaChatTrigger(count => count + 1)
-          }}>
+          onClick={() => setAvaDrawerOpen(open => !open)}>
           <img src="/assets/icon-agent-ams.webp" alt="AVA Tài sản" />
         </button>
         <button type="button" className="top-action dispatch-notification-trigger top-badge-wrap" aria-label="Thông báo chuyến xe"
@@ -401,8 +400,7 @@ export function App() {
                   className="help-item"
                   onClick={() => {
                     setHelpOpen(false)
-                    if (page !== 'overview') navigate('overview')
-                    setAiTabTrigger(count => count + 1)
+                    setAvaDrawerOpen(true)
                   }}
                 >
                   <span className="help-icon-ava"><img src="/assets/icon-agent-ams.webp" alt="" /></span>
@@ -593,6 +591,12 @@ export function App() {
           <SelfStudyPage
             onClose={closePage}
             onUseFeature={(routeKey: RouteKey, lesson) => {
+              if (routeKey === 'ORG_UNIT' || routeKey === 'USER_MANAGEMENT') {
+                setNotice(`Đang mở ${lesson.routeLabel} (${lesson.routePath})`)
+                setSystemMenuOpen(true)
+                navigate('overview')
+                return
+              }
               if (routeKey === 'ASSET_TYPE') {
                 navigate('assetType')
                 return
@@ -607,7 +611,7 @@ export function App() {
                 navigate('asset')
                 return
               }
-              const modalMap: Record<RouteKey, 'group' | 'type' | 'location' | 'create'> = {
+              const modalMap: Record<'ASSET_CATEGORY' | 'ASSET_TYPE' | 'ASSET_LOCATION' | 'ASSET_LIST', 'group' | 'type' | 'location' | 'create'> = {
                 ASSET_CATEGORY: 'group',
                 ASSET_TYPE: 'type',
                 ASSET_LOCATION: 'location',
@@ -617,10 +621,7 @@ export function App() {
               setNotice(`Đang mở ${lesson.routeLabel} (${lesson.routePath})`)
               navigate('overview')
             }}
-            onOpenAi={() => {
-              setAiTabTrigger(count => count + 1)
-              navigate('overview')
-            }}
+            onOpenAi={() => setAvaDrawerOpen(true)}
           />
         )}
         {!loading && !loadError && page === 'dispatch' &&
@@ -630,6 +631,7 @@ export function App() {
             onClose={closePage} onOpen={showTrip} onHistory={history => setDialog({ history })} />}
       </main>
     </div>
+    <AvaDrawer open={avaDrawerOpen} onClose={() => setAvaDrawerOpen(false)} />
     {dialog && ('start' in dialog ? <CreateDialog start={dialog.start} end={dialog.end} {...directory} onSave={save} onClose={() => setDialog(null)} /> :
       'history' in dialog ? <ApprovalHistoryDialog booking={dialog.history} onClose={() => setDialog(null)} /> :
       <DetailDialog item={dialog.booking} vehicles={vehicles} people={directory.people} role={dialog.role} actor={dialog.actor} onSave={save} onClose={() => setDialog(null)} />)}

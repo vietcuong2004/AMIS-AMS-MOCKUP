@@ -14,8 +14,8 @@ export interface LessonGuide {
   tips: readonly string[]
 }
 
-export type RouteKey = 'ASSET_CATEGORY' | 'ASSET_TYPE' | 'ASSET_LOCATION' | 'ASSET_LIST'
-export type ThumbVariant = 'group' | 'type' | 'location' | 'asset' | 'batch' | 'ai' | 'excel' | 'overview' | 'mobile' | 'ecosystem'
+export type RouteKey = 'ORG_UNIT' | 'USER_MANAGEMENT' | 'ASSET_CATEGORY' | 'ASSET_TYPE' | 'ASSET_LOCATION' | 'ASSET_LIST'
+export type ThumbVariant = 'setup' | 'users' | 'group' | 'type' | 'location' | 'asset' | 'batch' | 'ai' | 'excel' | 'overview' | 'mobile' | 'ecosystem'
 
 export interface SelfStudyLesson {
   id: string
@@ -28,6 +28,7 @@ export interface SelfStudyLesson {
   routeKey: RouteKey
   routeLabel: string
   routePath: string
+  externalUrl?: string
   helpUrl?: string
   videoUrl: string
   thumbnailVariant: ThumbVariant
@@ -61,12 +62,110 @@ export const onboardingSteps: readonly SelfStudyStep[] = [
   {
     id: 'step-1',
     order: 1,
-    title: 'Bước 1: Khai báo Nhóm tài sản',
+    title: 'Bước 1: Thiết lập ban đầu',
+    rationale: 'Đồng bộ dữ liệu nền từ AMIS (Cơ cấu tổ chức, Thành viên, Vị trí công việc) và phân quyền người dùng vào AMIS Tài sản.',
+    lessons: [
+      {
+        id: 'lesson-0-1',
+        stepId: 'step-1',
+        title: 'Thiết lập cơ cấu tổ chức',
+        contentType: 'guide',
+        readTimeMinutes: 3,
+        duration: null,
+        description: 'Thiết lập Cơ cấu tổ chức trên AMIS Hệ thống, đồng bộ sang AMIS Tài sản và chọn Đơn vị quản lý tài sản.',
+        routeKey: 'ORG_UNIT',
+        routeLabel: 'AMIS Hệ thống → Cơ cấu tổ chức',
+        routePath: 'https://amisapp.misa.vn/system/category/organization',
+        externalUrl: 'https://amisapp.misa.vn/system/category/organization',
+        helpUrl: 'https://helpamis.misa.vn/ac/quan-ly-thong-tin-doanh-nghiep/',
+        videoUrl: 'https://www.youtube.com/embed/l6s4kz87yvE?si=9xjEFhuY692GG8Lb',
+        thumbnailVariant: 'setup',
+        autoCompleteHint: 'Đã đồng bộ Cơ cấu tổ chức và đặt Đơn vị quản lý tài sản',
+        guide: {
+          objective: 'Kiểm tra/đồng bộ dữ liệu nền từ AMIS (Cơ cấu tổ chức, Thành viên, Vị trí công việc) và xác lập đơn vị quản lý tài sản — bắt buộc trước khi khai báo danh mục/tạo tài sản.',
+          prerequisites: ['Đã đăng nhập bằng tài khoản quản trị', 'AMIS platform đã có sẵn dữ liệu tổ chức/nhân sự'],
+          steps: [
+            { order: 1, action: 'Menu trái → Hệ thống → Cơ cấu tổ chức (/ams/organization-unit-dictionary)', detail: 'Màn dạng cây hiển thị danh sách đơn vị từ AMIS.' },
+            { order: 2, action: 'Bấm Đồng bộ từ AMIS', detail: 'Cập nhật danh sách đơn vị từ AMIS.' },
+            { order: 3, action: 'Bấm Phân cấp quản lý tài sản → tick đơn vị → bấm Đặt làm đơn vị quản lý', sample: 'Công ty Cổ phần An Phát' },
+            { order: 4, action: 'Menu trái → Hệ thống → Thành viên → bấm Đồng bộ từ AMIS', detail: 'Đồng bộ danh sách nhân viên từ AMIS hệ thống.' },
+            { order: 5, action: 'Menu trái → Hệ thống → Vị trí công việc → bấm Đồng bộ từ AMIS', detail: 'Đồng bộ danh mục vị trí công việc từ AMIS.' },
+          ],
+          expectedResult: 'Cơ cấu tổ chức đã đồng bộ, có ít nhất 1 đơn vị quản lý tài sản; Thành viên và Vị trí công việc hiển thị dữ liệu từ AMIS.',
+          commonIssues: ['Cơ cấu tổ chức / Thành viên / Vị trí công việc chỉ đồng bộ từ AMIS (không có nút Thêm mới).'],
+          tips: ['Chưa đặt đơn vị quản lý tài sản → khi tạo tài sản sẽ không chọn được Đơn vị quản lý.'],
+        },
+      },
+      {
+        id: 'lesson-0-2',
+        stepId: 'step-1',
+        title: 'Thêm người dùng vào hệ thống',
+        contentType: 'guide',
+        readTimeMinutes: 2,
+        duration: null,
+        description: 'Thêm thành viên/người dùng mới vào hệ thống MISA AMIS trước khi cấp quyền sử dụng ứng dụng.',
+        routeKey: 'USER_MANAGEMENT',
+        routeLabel: 'AMIS Hệ thống → Thành viên',
+        routePath: 'https://amisapp.misa.vn/system/category/member?tab=1',
+        externalUrl: 'https://amisapp.misa.vn/system/category/member?tab=1',
+        helpUrl: 'https://helpamis.misa.vn/kb/them-thanh-vien-vao-he-thong/',
+        videoUrl: '',
+        thumbnailVariant: 'users',
+        autoCompleteHint: 'Đã thêm người dùng vào hệ thống AMIS',
+        guide: {
+          objective: 'Thêm tài khoản thành viên/người dùng vào hệ thống MISA AMIS để đồng bộ sang AMIS Tài sản.',
+          prerequisites: ['Đã thiết lập Cơ cấu tổ chức (Video 1)', 'Có quyền Quản trị hệ thống AMIS'],
+          steps: [
+            { order: 1, action: 'Mở AMIS Hệ thống → Danh mục → Thành viên (https://amisapp.misa.vn/system/category/member?tab=1)' },
+            { order: 2, action: 'Bấm Thêm thành viên và nhập thông tin nhân viên (Họ tên, Email, Đơn vị công tác, Vị trí công việc)' },
+            { order: 3, action: 'Bấm Lưu để thêm thành viên vào hệ thống và kích hoạt tài khoản' },
+          ],
+          expectedResult: 'Người dùng xuất hiện trong danh sách Thành viên trên AMIS Hệ thống và sẵn sàng được phân quyền ứng dụng.',
+          commonIssues: ['Email đã tồn tại hoặc chưa chọn đơn vị công tác → kiểm tra lại thông tin trước khi lưu.'],
+          tips: ['Có thể nhập khẩu hàng loạt thành viên từ Excel nếu công ty có nhiều nhân sự.'],
+        },
+      },
+      {
+        id: 'lesson-0-3',
+        stepId: 'step-1',
+        title: 'Phân quyền vào ứng dụng AMIS Tài sản',
+        contentType: 'guide',
+        readTimeMinutes: 3,
+        duration: null,
+        description: 'Cấp quyền truy cập ứng dụng AMIS Tài sản, gán Vai trò và phạm vi dữ liệu cho từng người dùng.',
+        routeKey: 'USER_MANAGEMENT',
+        routeLabel: 'AMIS Hệ thống → Phân quyền ứng dụng',
+        routePath: 'https://amisapp.misa.vn/system/permission/amis/tenant-apps',
+        externalUrl: 'https://amisapp.misa.vn/system/permission/amis/tenant-apps',
+        helpUrl: 'https://helpamis.misa.vn/kb/them-nguoi-dung-vao-nhom-hoac-ung-dung/',
+        videoUrl: '',
+        thumbnailVariant: 'setup',
+        autoCompleteHint: 'Đã phân quyền người dùng vào ứng dụng AMIS Tài sản',
+        guide: {
+          objective: 'Cấp quyền truy cập vào ứng dụng AMIS Tài sản và gán Vai trò + Quyền truy cập dữ liệu cho người dùng.',
+          prerequisites: ['Đã thêm người dùng vào hệ thống (Video 2)'],
+          steps: [
+            { order: 1, action: 'Mở AMIS Hệ thống → Phân quyền ứng dụng (https://amisapp.misa.vn/system/permission/amis/tenant-apps)' },
+            { order: 2, action: 'Chọn ứng dụng AMIS Tài sản và thêm người dùng được phép truy cập' },
+            { order: 3, action: 'Gán Vai trò (VD: ADMIN.QLTS, HR_ASSET) và phạm vi đơn vị quản lý dữ liệu' },
+            { order: 4, action: 'Bấm Lưu / Đồng ý để áp dụng phân quyền' },
+          ],
+          expectedResult: 'Người dùng đăng nhập được vào AMIS Tài sản với đúng vai trò và phạm vi dữ liệu được phân quyền.',
+          commonIssues: ['Người dùng chưa nhìn thấy ứng dụng AMIS Tài sản → kiểm tra lại đã cấp quyền ứng dụng và vai trò chưa.'],
+          tips: ['Có thể phân quyền nhanh nhiều người vào cùng một vai trò hoặc giới hạn theo Nhóm tài sản trong AMIS Tài sản.'],
+        },
+      },
+    ],
+  },
+  {
+    id: 'step-2',
+    order: 2,
+    title: 'Bước 2: Khai báo Nhóm tài sản',
     rationale: 'Loại tài sản bắt buộc thuộc một Nhóm tài sản — phải tạo nhóm trước.',
     lessons: [
       {
         id: 'lesson-1-1',
-        stepId: 'step-1',
+        stepId: 'step-2',
         title: 'Khai báo nhóm tài sản',
         contentType: 'guide',
         readTimeMinutes: 2,
@@ -101,14 +200,14 @@ export const onboardingSteps: readonly SelfStudyStep[] = [
     ],
   },
   {
-    id: 'step-2',
-    order: 2,
-    title: 'Bước 2: Khai báo Loại tài sản',
-    rationale: 'Loại tài sản bắt buộc chọn Nhóm tài sản đã tạo ở Bước 1.',
+    id: 'step-3',
+    order: 3,
+    title: 'Bước 3: Khai báo Loại tài sản',
+    rationale: 'Loại tài sản bắt buộc chọn Nhóm tài sản đã tạo ở Bước 2.',
     lessons: [
       {
         id: 'lesson-2-1',
-        stepId: 'step-2',
+        stepId: 'step-3',
         title: 'Khai báo loại tài sản',
         contentType: 'guide',
         readTimeMinutes: 2,
@@ -145,14 +244,14 @@ export const onboardingSteps: readonly SelfStudyStep[] = [
     ],
   },
   {
-    id: 'step-3',
-    order: 3,
-    title: 'Bước 3: Khai báo Vị trí tài sản',
+    id: 'step-4',
+    order: 4,
+    title: 'Bước 4: Khai báo Vị trí tài sản',
     rationale: 'Vị trí để biết tài sản đang ở đâu; có thể phân cấp qua trường Thuộc.',
     lessons: [
       {
         id: 'lesson-3-1',
-        stepId: 'step-3',
+        stepId: 'step-4',
         title: 'Khai báo vị trí tài sản',
         contentType: 'guide',
         readTimeMinutes: 2,
@@ -189,15 +288,15 @@ export const onboardingSteps: readonly SelfStudyStep[] = [
     ],
   },
   {
-    id: 'step-4',
-    order: 4,
-    title: 'Bước 4: Tạo tài sản',
-    rationale: 'Kết quả của 3 bước trên — hoàn thành 1 trong 3 bài đều tính xong Bước 4.',
+    id: 'step-5',
+    order: 5,
+    title: 'Bước 5: Tạo tài sản',
+    rationale: 'Kết quả của các bước trên — hoàn thành 1 trong 3 video đều tính xong Bước 5.',
     completeIfEither: ['lesson-4-1', 'lesson-4-2', 'lesson-4-3'],
     lessons: [
       {
         id: 'lesson-4-1',
-        stepId: 'step-4',
+        stepId: 'step-5',
         title: 'Tự nhập liệu tài sản',
         contentType: 'guide',
         readTimeMinutes: 3,
@@ -241,7 +340,7 @@ export const onboardingSteps: readonly SelfStudyStep[] = [
       },
       {
         id: 'lesson-4-2',
-        stepId: 'step-4',
+        stepId: 'step-5',
         title: 'AI thêm mới tài sản',
         contentType: 'guide',
         readTimeMinutes: 2,
@@ -272,7 +371,7 @@ export const onboardingSteps: readonly SelfStudyStep[] = [
       },
       {
         id: 'lesson-4-3',
-        stepId: 'step-4',
+        stepId: 'step-5',
         title: 'Thêm hàng loạt tài sản theo mã',
         contentType: 'guide',
         readTimeMinutes: 3,
@@ -354,13 +453,13 @@ export const videoLibraryTopics = [
 export const supportChannels: readonly {
   id: 'ava' | 'support-chat' | 'forum' | 'community'
   title: string
-  description: string
+  description?: string
   url?: string
 }[] = [
-  { id: 'ava', title: 'Trợ lý số MISA AVA', description: 'Hỏi đáp nghiệp vụ 24/7 ngay trên phần mềm.' },
-  { id: 'support-chat', title: 'Chat với nhân viên hỗ trợ', description: 'Chat trực tiếp với CSKH MISA trong giờ hành chính.' },
-  { id: 'forum', title: 'Diễn đàn MISA', description: 'Tra cứu và hỏi đáp cùng cộng đồng người dùng.', url: 'https://forum.misa.vn/' },
-  { id: 'community', title: 'Cộng đồng hỗ trợ MISA AMIS', description: 'Tham gia nhóm cộng đồng người dùng AMIS.', url: 'https://www.facebook.com/groups/hotroamis/' },
+  { id: 'ava', title: 'Trợ lý số MISA AVA', description: 'Hướng dẫn sử dụng phần mềm chi tiết' },
+  { id: 'support-chat', title: 'Chat với nhân viên hỗ trợ' },
+  { id: 'forum', title: 'Diễn đàn MISA', url: 'https://forum.misa.vn/' },
+  { id: 'community', title: 'Cộng đồng hỗ trợ MISA AMIS', url: 'https://www.facebook.com/groups/hotroamis/' },
 ]
 
 export const SELF_STUDY_STORAGE_KEY = 'amis-ams-self-study-progress:3M78WFJS'

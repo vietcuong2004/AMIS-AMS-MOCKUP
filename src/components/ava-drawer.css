@@ -1,0 +1,330 @@
+.ava-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: var(--dock, 56px);
+  z-index: 45;
+  width: min(410px, calc(100vw - var(--dock, 56px)));
+  background: #fff;
+  border-left: 1px solid #e5e7eb;
+  box-shadow: -8px 0 28px rgba(16, 24, 40, 0.12);
+  display: flex;
+  flex-direction: column;
+  color: #101828;
+  animation: avaDrawerIn 0.18s ease-out;
+}
+
+@keyframes avaDrawerIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.ava-drawer-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #f0f2f5;
+  background: #fff;
+}
+
+.ava-drawer-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ava-drawer-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #475467;
+  padding: 0;
+  flex: none;
+}
+
+.ava-drawer-icon-btn:hover {
+  background: #f2f4f7;
+  color: #101828;
+}
+
+.ava-drawer-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid #e5e7eb;
+}
+
+.ava-drawer-ident {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ava-drawer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ava-drawer-title {
+  font-size: 15px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #2563eb 0%, #7c3aed 55%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap;
+}
+
+.ava-beta-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 5px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ava-drawer-sub {
+  font-size: 12px;
+  color: #667085;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ava-drawer-head-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+/* Body */
+.ava-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: #d0d5dd transparent;
+}
+
+.ava-welcome {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 4px 20px;
+}
+
+.ava-welcome-mascot {
+  width: 156px;
+  height: 156px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 10px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+}
+
+.ava-welcome h3 {
+  font-size: 16.5px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 18px;
+}
+
+.ava-suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.ava-suggestion-pill {
+  max-width: 100%;
+  padding: 9px 16px;
+  border: 1px solid #eceef2;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.05);
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.ava-suggestion-pill:hover {
+  border-color: #c4b5fd;
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+/* Conversation messages */
+.ava-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ava-msg {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+
+.ava-msg.user {
+  justify-content: flex-end;
+}
+
+.ava-msg-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  margin-top: 2px;
+}
+
+.ava-msg-bubble {
+  max-width: 85%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.ava-msg.user .ava-msg-bubble {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.ava-msg.assistant .ava-msg-bubble {
+  background: #f5f7fa;
+  color: #101828;
+  border: 1px solid #eaecf0;
+  border-bottom-left-radius: 4px;
+}
+
+/* Bottom Composer */
+.ava-composer-wrap {
+  flex: none;
+  padding: 10px 14px 14px;
+  background: #fff;
+}
+
+.ava-composer {
+  border: 1.5px solid #3b82f6;
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.08);
+}
+
+.ava-composer textarea {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  font-size: 14px;
+  color: #101828;
+  line-height: 1.45;
+  min-height: 36px;
+  max-height: 110px;
+}
+
+.ava-composer textarea::placeholder {
+  color: #98a2b3;
+}
+
+.ava-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ava-composer-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ava-composer-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #667085;
+}
+
+.ava-composer-tool:hover {
+  background: #f2f4f7;
+  color: #101828;
+}
+
+.ava-send-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 60%, #a855f7 100%);
+  color: #fff;
+  padding: 0;
+  box-shadow: 0 3px 10px rgba(124, 58, 237, 0.32);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.ava-send-btn:hover {
+  transform: scale(1.05);
+}
+
+.ava-send-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
