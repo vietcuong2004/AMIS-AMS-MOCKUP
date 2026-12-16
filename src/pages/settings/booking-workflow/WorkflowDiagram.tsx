@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowRight, CheckCircle2, ChevronDown, CornerUpLeft } from 'lucide-react'
-import { Dialog } from './BookingDialog'
+import { Dialog } from '../../../components/Dialog'
 import { phaseNames, stepActions } from './workflow-actions'
 import type { ActionSettings, StepAction, StepId } from './workflow-actions'
 import { actionsForProcess, processDetails, processForStep, processes } from './workflow-processes'

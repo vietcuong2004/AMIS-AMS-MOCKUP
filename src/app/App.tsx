@@ -5,24 +5,23 @@ import {
   Grip, History, Inbox, Mail, MessageCircle, PanelLeftClose,
   Settings, ShoppingCart, Sparkles, SquareCheck, Trash2, TriangleAlert, UserRound, Users, Video, Wrench, X,
 } from 'lucide-react'
-import { AssetListPage } from './pages/AssetListPage'
-import type { AssetPageAction } from './pages/AssetListPage'
-import { AssetTypePage } from './pages/AssetTypePage'
-import { LocationDictionaryPage } from './pages/LocationDictionaryPage'
-import { CalendarPage, useCalendarState } from './pages/CalendarPage'
-import { FleetPage } from './pages/FleetPage'
-import { SelfStudyPage } from './pages/SelfStudyPage'
-import type { RouteKey } from './pages/self-study-data'
-import { OverviewPage } from './pages/OverviewPage'
-import { usePageRoute } from './pages/usePageRoute'
-import { AvaDrawer } from './components/AvaDrawer'
-import { DetailDialog } from './BookingDialog'
-import { WorkflowProcessListPage } from './pages/WorkflowProcessListPage'
-import { WorkflowSettingsPage } from './pages/WorkflowSettingsPage'
-import { CreateDialog } from './BookingForm'
-import { ApprovalHistoryDialog, DispatchPage } from './pages/DispatchPage'
-import { api, message, todayKey } from './model'
-import type { Booking, Person, Role, Vehicle } from './model'
+import { AssetListPage, type AssetPageAction } from '../pages/asset/page'
+import { AssetTypePage } from '../pages/asset-type/page'
+import { LocationDictionaryPage } from '../pages/location-dictionary/page'
+import { CalendarPage, useCalendarState } from '../pages/car-management/car-assignment/page'
+import { FleetPage } from '../pages/car-management/car-list/page'
+import { SelfStudyPage } from '../pages/self-study/page'
+import { OverviewPage } from '../pages/overview/page'
+import { usePageRoute } from '../pages/usePageRoute'
+import { AvaDrawer } from '../components/AvaDrawer'
+import { DetailDialog } from '../pages/car-management/car-assignment/booking/BookingDialog'
+import { WorkflowProcessListPage } from '../pages/settings/booking-workflow/page'
+import { CompanyWorkflowPage } from '../pages/settings/booking-workflow/company/page'
+import { SelfManagedWorkflowPage } from '../pages/settings/booking-workflow/self-managed/page'
+import { CreateDialog } from '../pages/car-management/car-assignment/booking/BookingForm'
+import { ApprovalHistoryDialog, DispatchPage } from '../pages/car-management/car-assignment/dispatch/page'
+import { api, message, todayKey } from '../pages/car-management/car-assignment/booking/model'
+import type { Booking, Person, Role, Vehicle } from '../pages/car-management/car-assignment/booking/model'
 
 const sections = [
   ['Tổng quan', Grid2X2, false, 0], ['Tài sản', Box, true, 0], ['Quản lý ô tô', CarFront, true, 0],
@@ -297,7 +296,8 @@ export function App() {
       onOpen={process => navigate(process === 'company' ? 'companySettings' : 'selfManagedSettings')} onClose={closePage} />
   }
   if (page === 'companySettings' || page === 'selfManagedSettings') {
-    return <WorkflowSettingsPage key={page} process={page === 'companySettings' ? 'company' : 'selfManaged'}
+    const WorkflowPage = page === 'companySettings' ? CompanyWorkflowPage : SelfManagedWorkflowPage
+    return <WorkflowPage
       {...directory} vehicles={vehicles} unsaved={unsaved} onClose={closeEditor} />
   }
 
@@ -590,7 +590,7 @@ export function App() {
         {page === 'selfStudy' && (
           <SelfStudyPage
             onClose={closePage}
-            onUseFeature={(routeKey: RouteKey, lesson) => {
+            onUseFeature={(routeKey, lesson) => {
               if (routeKey === 'ORG_UNIT' || routeKey === 'USER_MANAGEMENT') {
                 setNotice(`Đang mở ${lesson.routeLabel} (${lesson.routePath})`)
                 setSystemMenuOpen(true)

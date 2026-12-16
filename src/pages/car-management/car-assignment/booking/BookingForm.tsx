@@ -1,7 +1,7 @@
 import { CalendarDays, ChevronDown, Clock3, Info, MapPin, Plus, Upload, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Dialog } from './BookingDialog'
+import { Dialog } from '../../../../components/Dialog'
 import { addDays, api, dispatchMethods, formatDuration, matches, message, transportTypes, tripDuration } from './model'
 import type { Booking, Person } from './model'
 import './booking-form.css'

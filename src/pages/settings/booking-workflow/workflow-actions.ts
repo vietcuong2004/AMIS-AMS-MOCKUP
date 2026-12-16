@@ -1,6 +1,6 @@
-import { workflowFor } from '../server/workflow.mjs'
-import { roleLabels, statuses } from './model'
-import type { Role, Status } from './model'
+import { workflowFor } from '../../../../server/workflow.mjs'
+import { roleLabels, statuses } from '../../car-management/car-assignment/booking/model'
+import type { Role, Status } from '../../car-management/car-assignment/booking/model'
 
 export type Phase = Status | 'new'
 export type StepId = 'book' | 'dispatch' | 'companyApproval' | 'assign' | 'confirmDriver' | 'startKm' |

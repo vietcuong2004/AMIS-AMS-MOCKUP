@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { CarFront, Plus, Search } from 'lucide-react'
-import { matches } from '../model'
-import type { Vehicle } from '../model'
+import { matches } from '../car-assignment/booking/model'
+import type { Vehicle } from '../car-assignment/booking/model'
 
 export function FleetPage({ vehicles, vehicleSearch, setVehicleSearch, onCreate, onViewCalendar, loadState }: {
   loadState: ReactNode
@@ -19,7 +19,7 @@ export function FleetPage({ vehicles, vehicleSearch, setVehicleSearch, onCreate,
         <p>Phương tiện do Phòng HCTH - Hà Nội quản lý.</p>
       </div>
       <div className="page-actions">
-        <button className="button primary" onClick={onCreate}><Plus size={19} /> Đặt xe</button>
+        <button className="button primary" onClick={() => onCreate()}><Plus size={19} /> Đặt xe</button>
       </div>
     </div>
     {loadState || <section className="panel list-panel">

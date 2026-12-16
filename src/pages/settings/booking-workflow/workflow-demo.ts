@@ -1,4 +1,4 @@
-import { dispatchMethods, transportTypes } from './model'
+import { dispatchMethods, transportTypes } from '../../car-management/car-assignment/booking/model'
 import { defaultActions, matchesConditions, predecessors, stepActions } from './workflow-actions'
 import type { ActionSettings, StepId } from './workflow-actions'
 

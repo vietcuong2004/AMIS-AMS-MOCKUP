@@ -1,4 +1,4 @@
-import type { Booking } from '../src/model'
+import type { Booking } from '../src/pages/car-management/car-assignment/booking/model'
 
 interface Attachment {
   metadata: NonNullable<Booking['attachments']>[number]

@@ -1,32 +1,33 @@
 import { ArrowLeft, ChevronDown, CircleMinus, CirclePlus, Eye, EyeOff, GripVertical, LockKeyhole, Pencil, RotateCcw, Workflow, Trash2, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { DragEvent, RefObject } from 'react'
-import { message } from '../model'
-import { FieldControl, textValue } from '../FormControls'
-import type { Directory } from '../FormControls'
-import { FieldProperties } from '../FieldProperties'
-import { FieldCreationDialog } from '../FieldCreationDialog'
-import { WorkflowFieldLibrary } from '../WorkflowFieldLibrary'
-import { WorkflowDiagram } from '../WorkflowDiagram'
-import { FunctionsCard, FunctionProperties } from '../StepFunctions'
-import { actionsInOrder, defaultActions, initialPhase, phaseNames, primaryAction, resolveOutcome, matchesConditions } from '../workflow-actions'
-import type { ActionPreference, Phase, StepAction, StepId } from '../workflow-actions'
-import { calculate, defaultDraft, displayTypes, earlierForms, fieldAt, fieldId as newFieldId, fieldInUse, libraryFieldTypes, formOwner, forms, steps, readSettings, shown, tableRows, validateDraft } from '../workflow-demo'
+import { message } from '../../car-management/car-assignment/booking/model'
+import { FieldControl, textValue } from './FormControls'
+import type { Directory } from './FormControls'
+import { FieldProperties } from './FieldProperties'
+import { FieldCreationDialog } from './FieldCreationDialog'
+import { WorkflowFieldLibrary } from './WorkflowFieldLibrary'
+import { WorkflowDiagram } from './WorkflowDiagram'
+import { FunctionsCard, FunctionProperties } from './StepFunctions'
+import { actionsInOrder, defaultActions, initialPhase, phaseNames, primaryAction, resolveOutcome, matchesConditions } from './workflow-actions'
+import type { ActionPreference, Phase, StepAction, StepId } from './workflow-actions'
+import { calculate, defaultDraft, displayTypes, earlierForms, fieldAt, fieldId as newFieldId, fieldInUse, libraryFieldTypes, formOwner, forms, steps, readSettings, shown, tableRows, validateDraft } from './workflow-demo'
 import { actionsForProcess, processForStep, processDetails, processFormIds, processGroup, processes, resetProcessSettings,
-  saveProcessSettings, settingsBusiness, sharedFormIds, sharedSteps } from '../workflow-processes'
-import type { ProcessId } from '../workflow-processes'
-import type { Draft, Field, LibraryField, ProcessDetails, Value } from '../workflow-demo'
-import '../workflow-settings.css'
+  saveProcessSettings, settingsBusiness, sharedFormIds, sharedSteps } from './workflow-processes'
+import type { ProcessId } from './workflow-processes'
+import type { Draft, Field, LibraryField, ProcessDetails, Value } from './workflow-demo'
+import './workflow-settings.css'
 
 type DragData = { type: LibraryField } | { id: string }
 const dragMime = 'application/x-amis-form-field'
 const firstStep = steps[0]
 
-export function WorkflowSettingsPage({ process, onClose, unsaved, people, vehicles, requester }: Directory & {
-  process: ProcessId
+export type WorkflowSettingsEditorProps = Directory & {
   onClose: () => void
   unsaved: RefObject<boolean>
-}) {
+}
+
+export function WorkflowSettingsEditor({ process, onClose, unsaved, people, vehicles, requester }: WorkflowSettingsEditorProps & { process: ProcessId }) {
   const definition = processes[process]
   const [business] = useState(settingsBusiness)
   const [initial] = useState(() => readSettings(business))

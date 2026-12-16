@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { CarFront, ChevronDown, ChevronLeft, ChevronRight, PanelLeftClose, Plus, RefreshCw, Search, X } from 'lucide-react'
-import { Calendar } from '../Calendar'
-import { calendarStatuses, formatDate, formatMonth, formatWeek, matches, onDay, shiftDate, statuses } from '../model'
-import type { Booking, Status, Vehicle, View } from '../model'
+import { Calendar } from './Calendar'
+import { calendarStatuses, formatDate, formatMonth, formatWeek, matches, onDay, shiftDate, statuses } from './booking/model'
+import type { Booking, Status, Vehicle, View } from './booking/model'
 
 const views: Record<View, string> = { day: 'Ngày', week: 'Tuần', month: 'Tháng' }
 

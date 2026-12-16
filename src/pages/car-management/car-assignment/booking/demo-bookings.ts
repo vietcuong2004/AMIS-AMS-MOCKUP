@@ -1,7 +1,7 @@
-import { changeBooking, createBooking, readAttachments } from '../server/booking.mjs'
-import { currentRequester, people } from '../server/directory.mjs'
-import { createExamples, vehicles } from '../server/seed.mjs'
-import { presentBooking } from '../server/workflow.mjs'
+import { changeBooking, createBooking, readAttachments } from '../../../../../server/booking.mjs'
+import { currentRequester, people } from '../../../../../server/directory.mjs'
+import { createExamples, vehicles } from '../../../../../server/seed.mjs'
+import { presentBooking } from '../../../../../server/workflow.mjs'
 import type { Booking } from './model'
 
 interface RecordEntry {

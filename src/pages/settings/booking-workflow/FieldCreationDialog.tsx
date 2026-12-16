@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Dialog } from './BookingDialog'
+import { Dialog } from '../../../components/Dialog'
 import { FieldControl } from './FormControls'
 import type { Directory } from './FormControls'
 import { conditionOptions, conditionSources } from './FieldProperties'

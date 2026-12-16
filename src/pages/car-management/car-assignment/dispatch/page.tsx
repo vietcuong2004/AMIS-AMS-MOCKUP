@@ -3,11 +3,11 @@ import {
   Hash, Search, UserRoundCheck, X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Dialog } from '../BookingDialog'
-import { StatusBadge } from '../Calendar'
-import { addDays, calendarStatuses, formatDate, formatDuration, matches, roleLabels, shiftDate, statusLabel, tripDuration } from '../model'
-import type { Booking, Person, Role, Status } from '../model'
-import '../dispatch-panel.css'
+import { Dialog } from '../../../../components/Dialog'
+import { StatusBadge } from '../booking/StatusBadge'
+import { addDays, calendarStatuses, formatDate, formatDuration, matches, roleLabels, shiftDate, statusLabel, tripDuration } from '../booking/model'
+import type { Booking, Person, Role, Status } from '../booking/model'
+import './dispatch-panel.css'
 
 const timeFilters = {
   all: 'Tất cả',

@@ -1,9 +1,9 @@
 import { CalendarDays, Clock3, MapPin, Plus, Upload, X } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { TableFieldControl } from './TableFieldControl'
-import { Avatar, PeoplePicker } from './BookingForm'
-import { formatDuration, todayKey, tripDuration } from './model'
-import type { Person, Vehicle } from './model'
+import { Avatar, PeoplePicker } from '../../car-management/car-assignment/booking/BookingForm'
+import { formatDuration, todayKey, tripDuration } from '../../car-management/car-assignment/booking/model'
+import type { Person, Vehicle } from '../../car-management/car-assignment/booking/model'
 import { choiceTypes, numericTypes, type Field, type Value } from './workflow-demo'
 
 export interface Directory { people: Person[], vehicles: Vehicle[], requester: string }

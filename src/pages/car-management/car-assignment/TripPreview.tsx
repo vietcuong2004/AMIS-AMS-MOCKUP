@@ -1,8 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { HTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
-import { formatDate } from './model'
-import type { Booking, Vehicle } from './model'
+import { formatDate } from './booking/model'
+import type { Booking, Vehicle } from './booking/model'
 
 interface ActiveTrip {
   anchor: HTMLButtonElement

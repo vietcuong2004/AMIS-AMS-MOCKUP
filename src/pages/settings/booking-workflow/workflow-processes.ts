@@ -1,5 +1,5 @@
-import { dispatchMethods } from './model'
-import type { Booking } from './model'
+import { dispatchMethods } from '../../car-management/car-assignment/booking/model'
+import type { Booking } from '../../car-management/car-assignment/booking/model'
 import { stepActions } from './workflow-actions'
 import type { ActionSettings, StepAction, StepId } from './workflow-actions'
 import { groups, readSettings, storageKey, validateDraft } from './workflow-demo'

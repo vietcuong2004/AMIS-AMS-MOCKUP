@@ -1,13 +1,10 @@
 import { CalendarDays } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { addDays, dateOf, formatDate, monday, onDay, shiftDate, statuses, timeRange } from './model'
-import type { Booking, Status, Vehicle, View } from './model'
+import { addDays, dateOf, formatDate, monday, onDay, shiftDate, statuses, timeRange } from './booking/model'
+import type { Booking, Vehicle, View } from './booking/model'
+import { StatusBadge } from './booking/StatusBadge'
 import { useTripPreview } from './TripPreview'
 import type { PreviewTrigger } from './TripPreview'
-
-export function StatusBadge({ status, label }: { status: Status, label?: string }) {
-  return <span className={'status ' + status}><i />{label ?? statuses[status]}</span>
-}
 
 interface Props {
   date: string

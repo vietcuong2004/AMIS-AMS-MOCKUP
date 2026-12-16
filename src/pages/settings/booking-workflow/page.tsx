@@ -1,11 +1,11 @@
 import { ArrowLeft, Columns3, FolderOpen, Pencil, RefreshCw, Search } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { matches } from '../model'
-import type { Booking } from '../model'
-import { observedRuns, processDetails, processGroup, processIds, settingsBusiness } from '../workflow-processes'
-import type { ProcessId } from '../workflow-processes'
-import { readSettings } from '../workflow-demo'
+import { matches } from '../../car-management/car-assignment/booking/model'
+import type { Booking } from '../../car-management/car-assignment/booking/model'
+import { observedRuns, processDetails, processGroup, processIds, settingsBusiness } from './workflow-processes'
+import type { ProcessId } from './workflow-processes'
+import { readSettings } from './workflow-demo'
 import './workflow-process-list.css'
 
 const columns = [
