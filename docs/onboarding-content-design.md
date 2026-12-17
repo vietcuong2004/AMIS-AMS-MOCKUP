@@ -1,12 +1,12 @@
-# Thiết kế nội dung nghiệp vụ — Trang "Bắt đầu sử dụng" AMIS Tài sản
+# Thiết kế nội dung nghiệp vụ — Dialog "Bắt đầu sử dụng" AMIS Tài sản
 
 > **PBI nguồn:** 710405 (Bổ sung luồng Bắt đầu sử dụng)
-> **Ngày cập nhật:** 2026-12-16 (bản 6: **bổ sung Bước 1 — Thiết lập ban đầu, đánh số lại các bước 1 → 5**)
+> **Ngày cập nhật:** 2026-12-17 (bản 7: **chuyển sang quy chuẩn Modal Dialog "Bắt đầu sử dụng", bỏ trang riêng `/ams/self-study`**)
 > **Nguyên tắc UI:**
-> - Route trang: `/ams/self-study`, mở từ nút **`Bắt đầu sử dụng`** (không gắn pill tiến độ) ở góc phải thanh tab trang **Tổng quan** (`/ams/overview`).
-> - Layout tông xanh lá thương hiệu AMIS Tài sản (`#0e9a62`), 2 cột (`67.5%` / `32.5%`): cột trái là accordion **Các bước sử dụng phần mềm** (không phân nhóm con), cột phải gồm 3 khối tài liệu & hỗ trợ.
-> - **Cơ chế xem hướng dẫn:** bấm vào ô preview trên card video mở dialog phụ **"Xem phim hướng dẫn"** gồm khung preview video 16:9 (hoặc màn hình **"Phim đang được cập nhật"** nếu chưa có video) và 2 nút chân trang (**Đọc bài hướng dẫn** · **Hoàn thành**).
-> - **Cơ chế tiến độ:** lưu theo **tenant**; hiển thị cho **mọi user**; user đánh dấu hoàn thành bằng circle checkbox ngay trên hàng đầu mỗi video, circle checkbox ở header bước, hoặc nút **Hoàn thành** trong dialog xem phim.
+> - **Hình thức hiển thị:** Mở dưới dạng **Modal Dialog căn giữa màn hình** (`max-width: 1080px`, nền ngoài mờ, không đổi URL sang trang riêng) khi bấm nút **`Bắt đầu sử dụng`** trên thanh tab trang **Tổng quan** (`/ams/overview`) hoặc mục **`Hướng dẫn qua video`** trong menu trợ giúp **`?`**.
+> - Layout tông xanh lá thương hiệu AMIS Tài sản (`#0e9a62`), 2 cột trên nền `#f4f6f9`: cột trái là card trắng **Bắt đầu sử dụng** (có thanh tiến độ tổng `%` + accordion 5 bước dạng hàng ngang), cột phải gồm 3 card trắng gọn (**Giới thiệu tổng quan**, **Hướng dẫn sử dụng AMIS Tài sản**, **Kênh hỗ trợ phần mềm**).
+> - **Cơ chế xem hướng dẫn:** bấm vào thumbnail video trên từng dòng mở dialog phụ **"Xem phim hướng dẫn"** gồm khung player video 16:9 (hoặc màn hình **"Phim đang được cập nhật"** nếu chưa có video) và 2 nút chân trang (**Đọc bài hướng dẫn** · **Hoàn thành**).
+> - **Cơ chế tiến độ:** lưu theo **tenant**; hiển thị cho **mọi user**; user đánh dấu hoàn thành bằng circle checkbox bên phải mỗi dòng video hoặc nút **Hoàn thành** trong dialog xem phim.
 
 ---
 
@@ -16,7 +16,7 @@ Toàn bộ tên màn hình / nút / trường / cột được đối chiếu t�
 
 | Màn hình | Đường dẫn menu | Route hiện tại (Mockup) | Route chuẩn AMIS |
 |---|---|---|---|
-| Bắt đầu sử dụng | **Tổng quan** → nút **Bắt đầu sử dụng** | `/ams/self-study` | `/ams/self-study` |
+| Bắt đầu sử dụng | **Tổng quan** → nút **Bắt đầu sử dụng** (hoặc `?` → **Hướng dẫn qua video**) | *(Modal Dialog, không đổi URL)* | *(Modal Dialog)* |
 | Cơ cấu tổ chức | **AMIS Hệ thống → Cơ cấu tổ chức** | https://amisapp.misa.vn/system/category/organization | `/system/category/organization` *(AMIS)* / `/organization-unit-dictionary` *(AMS)* |
 | Thành viên *(Thêm người dùng)* | **AMIS Hệ thống → Thành viên** | https://amisapp.misa.vn/system/category/member?tab=1 | `/system/category/member?tab=1` *(AMIS)* / `/employee-dictionary` *(AMS)* |
 | Phân quyền ứng dụng | **AMIS Hệ thống → Phân quyền ứng dụng** | https://amisapp.misa.vn/system/permission/amis/tenant-apps | `/system/permission/amis/tenant-apps` *(AMIS)* / `/user-dictionary` *(AMS)* |
@@ -47,21 +47,22 @@ Toàn bộ tên màn hình / nút / trường / cột được đối chiếu t�
 
 **Lý do thứ tự:** Thiết lập dữ liệu nền (đơn vị, nhân viên, vị trí công việc, người dùng) phải có trước — đơn vị quản lý và người quản lý được dùng khi tạo tài sản, người dùng được dùng khi cấp phát. Sau đó: Loại tài sản bắt buộc chọn **Nhóm tài sản**; tài sản bắt buộc chọn **Loại tài sản** → không thể đảo thứ tự. Vị trí nên có trước khi tạo tài sản để gắn `Vị trí tài sản`.
 
-**Bố cục accordion mỗi bước (đã bỏ phân nhóm con):**
-- **Header bước:** Icon bước + Tên bước (bên trái) · nhãn **`Đã hoàn thành x/y`** + circle checkbox hoàn thành bước + nút mũi tên thu gọn/mở rộng (bên phải). Mặc định mở Bước 1.
-- **Thân bước:** Hiển thị trực tiếp lưới các card video bên trong khung nền xanh nhạt (`#f7fbf9`), **không có dòng tiêu đề phân nhóm con**.
+**Bố cục accordion mỗi bước trong Modal Dialog:**
+- **Đầu card trái:** Tiêu đề **`Bắt đầu sử dụng`** (trái) · thanh tiến độ tổng + phần trăm **`XX%`** (phải).
+- **Header mỗi bước:** Icon bước + `1. Bước 1: ...` (trái) · thanh tiến độ mini + **`x/y`** + mũi tên thu gọn/mở rộng (phải). Bước đang mở có viền xanh `#0e9a62` và tiêu đề màu xanh lá. Mặc định mở Bước 1.
+- **Thân mỗi bước:** Danh sách các **dòng video nằm ngang** (**không** có hàng phân nhóm con).
 
 ---
 
-## 2. Cấu trúc thẻ video (Card) & danh sách 9 video theo Bước
+## 2. Cấu trúc dòng video trong từng Bước & danh sách 9 video
 
-Mỗi card video gồm **đúng 3 hàng xếp dọc**:
+Mỗi video bên trong bước được hiển thị gọn trên **1 hàng ngang**:
 
-| Hàng | Thành phần hiển thị | Tương tác |
+| Vị trí | Thành phần hiển thị | Tương tác |
 |---|---|---|
-| **Hàng 1** | **Circle checkbox** đánh dấu hoàn thành video + **Tên video** (1 dòng) | Bấm circle checkbox để tích/bỏ tích hoàn thành riêng video đó (đồng thời cập nhật trạng thái bước). |
-| **Hàng 2** | **Ô preview video 16:9** với nút **Play** ở giữa và nhãn **`Đã xem`** ở góc dưới phải (khi đã xem/hoàn thành) | Bấm vào ô preview để mở dialog phụ **"Xem phim hướng dẫn"**. |
-| **Hàng 3** | Nút **`Sử dụng ngay →`** | Điều hướng thẳng tới màn hình/thao tác đích của video đó. |
+| **Bên trái** | **Tên video** + nút link **`Sử dụng ngay →`** ngay bên dưới | Bấm **`Sử dụng ngay →`** để đóng dialog và điều hướng thẳng tới màn hình/URL đích. |
+| **Bên phải (giữa)** | **Thumbnail video thu gọn** (`66×40px`) có nút **Play** ở giữa | Bấm vào thumbnail để mở dialog phụ **"Xem phim hướng dẫn"**. |
+| **Bên phải (ngoài cùng)** | **Circle checkbox** (tròn viền xám khi chưa xong, tròn xanh tích trắng khi hoàn thành) | Bấm để tích/bỏ tích hoàn thành riêng video đó (tự cập nhật tiến độ `x/y` và `%` tổng). |
 
 ### Danh sách video theo từng Bước
 
@@ -332,22 +333,22 @@ Mỗi card video gồm **đúng 3 hàng xếp dọc**:
 | Kết nối với AMIS quy trình để xây dựng nhanh quy trình cấp phát, thu hồi tài sản | HƯỚNG DẪN NGHIỆP VỤ | Video: https://vimeo.com/836409877 | Hiển thị ảnh thumbnail (`ts2.png`), bấm mở dialog nhúng player Vimeo trực tiếp. |
 | Kết nối giữa AMIS Tài sản với các ứng dụng khác | KẾT NỐI HỆ SINH THÁI | Help: https://helpamis.misa.vn/amis-ams/kb/ket-noi-voi-cac-ung-dung-misa-amis | Chưa có video → mở dialog **"Phim đang được cập nhật"** kèm nút **Đọc bài hướng dẫn** tới link Help. |
 
-### Khối 2 — Hướng dẫn sử dụng AMIS Tài sản (2 ô song song)
+### Khối 2 — Hướng dẫn sử dụng AMIS Tài sản (danh sách 3 dòng gọn)
 
-| Ô | Nội dung |
+| Dòng | Nội dung & hành vi |
 |---|---|
-| **Trái — Phim hướng dẫn** | Ảnh thumbnail + thanh tiến độ **`Đã xem x/y phim`**. Bấm vào mở dialog **Phim hướng dẫn sử dụng** hiển thị toàn bộ card video, tiến độ xem, tab lọc theo các Bước (`Tất cả`, `Bước 1` → `Bước 5`), ô `Tìm kiếm` và bộ lọc trạng thái (`Tất cả trạng thái` / `Chưa xem` / `Đã xem`). |
-| **Phải — mục 1** | **Xem bài viết hướng dẫn** → nút **`Xem ngay`** → mở https://helpamis.misa.vn/amis-ams/ ở tab mới. |
-| **Phải — mục 2** | **Học với giảng viên MISA** → nút **`Đăng ký`**. |
+| **1. Xem phim hướng dẫn** | Icon video + nhãn **`Xem phim hướng dẫn`** + thanh tiến độ mini & **`x/9`** ở bên phải. Bấm vào mở dialog **Phim hướng dẫn sử dụng** (tab theo Bước, ô tìm kiếm, lọc trạng thái `Tất cả trạng thái` / `Chưa xem` / `Đã xem`). |
+| **2. Xem bài viết hướng dẫn** | Icon sách + nhãn **`Xem bài viết hướng dẫn`** → mở https://helpamis.misa.vn/amis-ams/ ở tab mới. |
+| **3. Học với giảng viên MISA** | Icon mũ tốt nghiệp + nhãn **`Học với giảng viên MISA`** → mở trang đăng ký đào tạo. |
 
-### Khối 3 — Các kênh hỗ trợ sử dụng
+### Khối 3 — Kênh hỗ trợ phần mềm
 
-| Kênh | Mô tả phụ | Hành vi hiện tại |
-|---|---|---|
-| **Trợ lý số MISA AVA** | Hướng dẫn sử dụng phần mềm chi tiết | Mở dialog trượt bên phải (**AVA Tài sản**) để chat trực tiếp với AVA. |
-| **Chat với nhân viên hỗ trợ** | *(không có)* | Hiển thị thông báo mở kênh hỗ trợ. |
-| **Diễn đàn MISA** | *(không có)* | Mở https://forum.misa.vn/ ở tab mới. |
-| **Cộng đồng hỗ trợ MISA AMIS** | *(không có)* | Mở https://www.facebook.com/groups/hotroamis/ ở tab mới. |
+| Kênh | Hành vi hiện tại |
+|---|---|
+| **Trợ lý số MISA AVA** | Mở dialog trượt bên phải (**AVA Tài sản**) để chat trực tiếp với AVA. |
+| **Chat với nhân viên hỗ trợ** | Hiển thị thông báo mở kênh hỗ trợ. |
+| **Diễn đàn MISA** | Mở https://forum.misa.vn/ ở tab mới. |
+| **Cộng đồng hỗ trợ MISA AMIS** | Mở https://www.facebook.com/groups/hotroamis/ ở tab mới. |
 
 ---
 

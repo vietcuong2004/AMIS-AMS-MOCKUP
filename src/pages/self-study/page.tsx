@@ -1,26 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight, BookOpen, Box, Check, ChevronDown, ExternalLink,
-  Folder, Headphones, MapPin, Maximize2, MessageSquareText, Minimize2,
-  Play, Search, Settings, Sparkles, Tag, Users, X,
+  Folder, GraduationCap, Headphones, MapPin, Maximize2, MessageSquareText, Minimize2,
+  Play, Search, Settings, Sparkles, Tag, Users, Video, X,
 } from 'lucide-react'
 import {
   introArticles,
-  isStepCompleted,
   loadSelfStudyProgress,
   onboardingSteps,
   saveSelfStudyProgress,
   supportChannels,
 } from './self-study-data'
-import type { IntroArticle, RouteKey, SelfStudyLesson, SelfStudyProgress, SelfStudyStep, ThumbVariant } from './self-study-data'
+import type { IntroArticle, RouteKey, SelfStudyLesson, SelfStudyProgress, ThumbVariant } from './self-study-data'
 import './self-study.css'
 
-const stepMeta: Record<string, { icon: typeof Folder, tone: string }> = {
-  'step-1': { icon: Settings, tone: 'teal' },
-  'step-2': { icon: Folder, tone: 'green' },
-  'step-3': { icon: Tag, tone: 'teal' },
-  'step-4': { icon: MapPin, tone: 'amber' },
-  'step-5': { icon: Box, tone: 'emerald' },
+const stepMeta: Record<string, { icon: typeof Folder }> = {
+  'step-1': { icon: Settings },
+  'step-2': { icon: Folder },
+  'step-3': { icon: Tag },
+  'step-4': { icon: MapPin },
+  'step-5': { icon: Box },
 }
 
 function StatusCheckCircle({
@@ -86,7 +85,6 @@ function GreenThumbnail({ variant }: { variant: ThumbVariant }) {
       </defs>
       <rect width="240" height="135" fill={`url(#tg-${variant})`} />
       <rect width="240" height="135" fill={`url(#tgg-${variant})`} />
-      {/* Mini app window frame inside rich green backdrop */}
       <rect x="20" y="18" width="200" height="117" rx="6" fill="#f3f5f7" />
       <rect x="20" y="18" width="200" height="16" rx="6" fill="#ffffff" />
       <rect x="20" y="28" width="200" height="6" fill="#ffffff" />
@@ -154,37 +152,6 @@ function GreenThumbnail({ variant }: { variant: ThumbVariant }) {
           <rect x="132" y="93" width="50" height="4" rx="2" fill="#d0d5dd" />
           <rect x="132" y="103" width="40" height="9" rx="4" fill="#0e9a62" />
         </>
-      ) : variant === 'excel' ? (
-        <>
-          <rect x="30" y="42" width="180" height="12" rx="2" fill="#e6f5ef" />
-          <rect x="30" y="59" width="54" height="10" rx="2" fill="#ffffff" />
-          <rect x="89" y="59" width="62" height="10" rx="2" fill="#ffffff" />
-          <rect x="156" y="59" width="54" height="10" rx="2" fill="#d1fae5" />
-          <rect x="30" y="74" width="54" height="10" rx="2" fill="#ffffff" />
-          <rect x="89" y="74" width="62" height="10" rx="2" fill="#ffffff" />
-          <rect x="156" y="74" width="54" height="10" rx="2" fill="#d1fae5" />
-          <rect x="30" y="89" width="180" height="10" rx="2" fill="#ffffff" />
-          <rect x="30" y="104" width="128" height="10" rx="2" fill="#e6f5ef" />
-        </>
-      ) : variant === 'overview' ? (
-        <>
-          <rect x="30" y="42" width="56" height="24" rx="4" fill="#ffffff" />
-          <rect x="92" y="42" width="56" height="24" rx="4" fill="#ffffff" />
-          <rect x="154" y="42" width="56" height="24" rx="4" fill="#ffffff" />
-          <rect x="30" y="72" width="180" height="52" rx="4" fill="#ffffff" />
-          <rect x="44" y="96" width="18" height="20" rx="2" fill="#0e9a62" fillOpacity="0.45" />
-          <rect x="72" y="86" width="18" height="30" rx="2" fill="#0e9a62" fillOpacity="0.7" />
-          <rect x="100" y="78" width="18" height="38" rx="2" fill="#0e9a62" />
-          <rect x="128" y="88" width="18" height="28" rx="2" fill="#0e9a62" fillOpacity="0.65" />
-          <rect x="156" y="80" width="18" height="36" rx="2" fill="#0e9a62" />
-        </>
-      ) : variant === 'mobile' ? (
-        <>
-          <rect x="86" y="42" width="68" height="82" rx="8" fill="#ffffff" stroke="#0e9a62" strokeOpacity="0.4" strokeWidth="1.5" />
-          <rect x="96" y="52" width="48" height="34" rx="4" fill="#e6f5ef" />
-          <rect x="96" y="92" width="36" height="6" rx="3" fill="#0e9a62" fillOpacity="0.7" />
-          <rect x="96" y="103" width="48" height="6" rx="3" fill="#d0d5dd" />
-        </>
       ) : (
         <>
           <rect x="30" y="42" width="44" height="82" rx="4" fill="#ffffff" />
@@ -207,48 +174,34 @@ function VideoUpdatingIllustration() {
   return (
     <div className="video-updating-canvas">
       <svg className="video-updating-svg" viewBox="0 0 280 210" aria-hidden="true">
-        {/* Soft background ground & cloud */}
         <ellipse cx="140" cy="18" rx="34" ry="4" fill="#ffffff" opacity="0.7" />
         <path d="M58 64c0-5 4-8 9-8 1-4 5-7 10-7 6 0 11 4 12 10 4 1 7 4 7 8 0 4-3 7-8 7H65c-4 0-7-3-7-7z" fill="#ffffff" opacity="0.85" />
-        {/* Background pale sun / tree canopy */}
         <circle cx="192" cy="74" r="34" fill="#e5e7eb" />
         <line x1="192" y1="108" x2="192" y2="180" stroke="#c8cdd4" strokeWidth="1.5" />
-        {/* Darker gray tree right */}
         <path d="M214 66c14 0 20 13 18 27-2 12 8 20 5 34-2 11-11 18-23 18-13 0-22-9-22-22 0-9 5-15 5-25 0-17 5-32 17-32z" fill="#9ca3af" />
         <line x1="214" y1="120" x2="214" y2="180" stroke="#7b838f" strokeWidth="1.8" />
         <line x1="214" y1="138" x2="204" y2="128" stroke="#7b838f" strokeWidth="1.4" />
         <line x1="214" y1="132" x2="223" y2="122" stroke="#7b838f" strokeWidth="1.4" />
-        {/* Falling leaves */}
         <path d="M126 42c6-4 14-1 16 5-6 4-13 2-16-5z" fill="#c7cbd1" />
         <path d="M98 54c4-3 9-1 10 3-4 3-8 2-10-3z" fill="#d4d7dc" />
         <path d="M110 88c5-4 11-2 12 3-5 3-10 2-12-3z" fill="#c7cbd1" />
         <path d="M124 102c4-5 11-6 14-1-4 5-10 6-14 1z" fill="#e5e7eb" />
         <path d="M72 118c4-3 10-2 12 2-4 3-9 3-12-2z" fill="#c7cbd1" />
         <path d="M168 78c3-2 6-1 7 2-3 2-6 1-7-2z" fill="#b4bac2" />
-        {/* Park bench */}
         <line x1="42" y1="180" x2="246" y2="180" stroke="#cbd2dc" strokeWidth="1.4" />
-        {/* Bench legs */}
         <rect x="78" y="112" width="5" height="68" rx="1" fill="#9ca3af" />
         <rect x="184" y="112" width="5" height="68" rx="1" fill="#9ca3af" />
-        {/* Bench back slats */}
         <rect x="68" y="118" width="130" height="8" rx="2" fill="#b8bec7" />
         <rect x="68" y="130" width="130" height="8" rx="2" fill="#a8afb9" />
         <rect x="68" y="142" width="130" height="8" rx="2" fill="#b8bec7" />
-        {/* Bench seat */}
         <rect x="64" y="154" width="138" height="7" rx="2" fill="#9ca3af" />
-        {/* Person sitting on bench */}
-        {/* Shoes */}
         <path d="M88 164l12 6c2 1 3 4 1 6-2 2-5 2-8 0l-9-6c-2-1-1-7 4-6z" fill="#eab308" />
         <path d="M124 176h10c3 0 5 2 4 5h-14v-5z" fill="#eab308" />
-        {/* Dark trousers (crossed legs) */}
         <path d="M116 144h24c6 0 11 4 11 10 0 6-5 10-12 10h-9l-2 13h-9l1-15-16 12-7-6 19-20z" fill="#1f2937" />
-        {/* Orange jacket + yellow inner shirt */}
         <path d="M126 112c-5 1-9 5-10 11l-4 19c0 3 2 5 5 5h28c3 0 5-2 5-5l-2-19c-1-6-5-10-10-11z" fill="#f97316" />
         <path d="M130 113h8l1 26h-10z" fill="#facc15" />
-        {/* Hands resting */}
         <circle cx="122" cy="144" r="4.5" fill="#fde2cc" />
         <circle cx="131" cy="145" r="4.5" fill="#fde2cc" />
-        {/* Head & hair */}
         <rect x="131" y="106" width="6" height="8" rx="2" fill="#fde2cc" />
         <circle cx="134" cy="100" r="9" fill="#fde2cc" />
         <path d="M125 99c0-6 4-10 10-10 5 0 9 3 9 8 0 2-1 3-2 4-1-3-3-5-8-5-4 0-7 1-9 3z" fill="#1f2937" />
@@ -290,6 +243,8 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
   const allLessons = useMemo(() => onboardingSteps.flatMap(step => step.lessons), [])
   const viewedCount = useMemo(() => allLessons.filter(l => readSet.has(l.id)).length, [allLessons, readSet])
   const viewedPercent = allLessons.length > 0 ? Math.round((viewedCount / allLessons.length) * 100) : 0
+  const completedLessonsCount = useMemo(() => allLessons.filter(l => completedSet.has(l.id)).length, [allLessons, completedSet])
+  const overallPercent = allLessons.length > 0 ? Math.round((completedLessonsCount / allLessons.length) * 100) : 0
 
   const filteredLibraryLessons = useMemo(() => {
     const q = librarySearch.trim().toLowerCase()
@@ -311,6 +266,16 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
       return next
     })
   }
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !activeLesson && !activeArticle && !libraryOpen) {
+        onClose()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [onClose, activeLesson, activeArticle, libraryOpen])
 
   useEffect(() => {
     if (activeLesson && guideDialogRef.current && !guideDialogRef.current.open) {
@@ -357,7 +322,7 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
         : [...current.readIds, lesson.id],
     }))
     setActiveLesson(null)
-    setNotice(`Đã hoàn thành bài học "${lesson.title}".`)
+    setNotice(`Đã hoàn thành "${lesson.title}".`)
   }
 
   function toggleLessonComplete(lessonId: string) {
@@ -377,126 +342,79 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
     })
   }
 
-  function toggleStepComplete(step: SelfStudyStep) {
-    updateProgress(current => {
-      const currentlyDone = isStepCompleted(step, new Set(current.completedIds))
-      const stepLessonIds = step.lessons.map(l => l.id)
-      if (currentlyDone) {
-        return {
-          ...current,
-          completedIds: current.completedIds.filter(id => !stepLessonIds.includes(id)),
-        }
-      }
-      const nextCompleted = Array.from(new Set([...current.completedIds, ...stepLessonIds]))
-      const nextRead = Array.from(new Set([...current.readIds, ...stepLessonIds]))
-      return { ...current, completedIds: nextCompleted, readIds: nextRead }
-    })
-  }
-
   return (
-    <div className="wrapper-self-study" role="region" aria-label="Bắt đầu sử dụng AMIS Tài sản">
-      <div className="self-study-top">
-        <h1 className="text-hello">Xin chào Nguyễn Vân Anh ADMIN</h1>
-        <p className="text-subtitle">Cùng khám phá và trải nghiệm phần mềm theo các bước sau</p>
-        <button
-          type="button"
-          className="close-self-study"
-          onClick={onClose}
-          aria-label="Đóng hướng dẫn bắt đầu sử dụng"
-          title="Đóng"
-        >
-          <X size={20} />
-        </button>
-      </div>
+    <div
+      className="self-study-backdrop"
+      role="presentation"
+      onClick={event => { if (event.target === event.currentTarget) onClose() }}
+    >
+      <div className="self-study-modal" role="dialog" aria-modal="true" aria-labelledby="ss-modal-title">
+        <header className="ss-modal-header">
+          <div>
+            <h1 id="ss-modal-title">Xin chào, Nguyễn Vân Anh ADMIN 👋</h1>
+            <p>Để có thể bắt đầu sử dụng phần mềm AMIS Tài sản, bạn vui lòng thực hiện theo các bước sau</p>
+          </div>
+          <button
+            type="button"
+            className="ss-close-btn"
+            onClick={onClose}
+            aria-label="Đóng hộp thoại Bắt đầu sử dụng"
+            title="Đóng"
+          >
+            <X size={20} />
+          </button>
+        </header>
 
-      <div className="content-self-study">
-        {/* Left Column: Clean MISA 4-Step Accordion */}
-        <section className="content-left" aria-label="Các bước sử dụng phần mềm">
-          <div className="title-content-left">Các bước sử dụng phần mềm</div>
-          <div className="content-step">
-            {onboardingSteps.map(step => {
-              const meta = stepMeta[step.id] ?? { icon: Box, tone: 'green' }
-              const Icon = meta.icon
-              const doneLessons = step.lessons.filter(item => completedSet.has(item.id)).length
-              const complete = isStepCompleted(step, completedSet)
-              const isOpen = Boolean(expandedSteps[step.id])
+        <div className="ss-modal-body">
+          {/* Left Card: Bắt đầu sử dụng + 5 Steps Accordion */}
+          <section className="ss-left-card" aria-label="Bắt đầu sử dụng">
+            <div className="ss-left-top">
+              <h2>Bắt đầu sử dụng</h2>
+              <div className="ss-overall-progress">
+                <div className="ss-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={overallPercent}>
+                  <div className="ss-progress-fill" style={{ width: `${overallPercent}%` }} />
+                </div>
+                <span>{overallPercent}%</span>
+              </div>
+            </div>
 
-              return (
-                <div key={step.id} className="item-step">
-                  <div className="header-step-bar">
+            <div className="ss-steps-scroll">
+              {onboardingSteps.map(step => {
+                const meta = stepMeta[step.id] ?? { icon: Box }
+                const Icon = meta.icon
+                const doneCount = step.lessons.filter(l => completedSet.has(l.id)).length
+                const stepPct = step.lessons.length > 0 ? Math.round((doneCount / step.lessons.length) * 100) : 0
+                const isOpen = Boolean(expandedSteps[step.id])
+
+                return (
+                  <div key={step.id} className={'ss-step-card' + (isOpen ? ' open' : '')}>
                     <button
                       type="button"
-                      className="header-step-left"
+                      className="ss-step-head"
                       aria-expanded={isOpen}
-                      onClick={() => setExpandedSteps(current => ({ ...current, [step.id]: !current[step.id] }))}
+                      onClick={() => setExpandedSteps(curr => ({ ...curr, [step.id]: !curr[step.id] }))}
                     >
-                      <span className={'step-badge-icon ' + meta.tone}><Icon size={18} /></span>
-                      <span className="header-step-name">{step.title}</span>
+                      <span className="ss-step-head-left">
+                        <span className="ss-step-icon"><Icon size={16} /></span>
+                        <span className="ss-step-title">{step.order}. {step.title}</span>
+                      </span>
+                      <span className="ss-step-head-right">
+                        <span className="ss-step-mini-bar">
+                          <span className="ss-step-mini-fill" style={{ width: `${stepPct}%`, display: 'block' }} />
+                        </span>
+                        <span className="ss-step-count">{doneCount}/{step.lessons.length}</span>
+                        <ChevronDown size={16} className={'ss-step-chevron' + (isOpen ? ' open' : '')} />
+                      </span>
                     </button>
 
-                    <div className="header-step-right">
-                      <span className="header-status-step">
-                        <span className="status-name">Đã hoàn thành</span>
-                        <span className="status-total">{doneLessons}/{step.lessons.length}</span>
-                      </span>
-                      <StatusCheckCircle
-                        checked={complete}
-                        size={21}
-                        title={complete ? 'Bỏ đánh dấu hoàn thành bước này' : 'Đánh dấu hoàn thành bước này'}
-                        onClick={event => {
-                          event.stopPropagation()
-                          toggleStepComplete(step)
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="step-expand-btn"
-                        aria-expanded={isOpen}
-                        aria-label={isOpen ? 'Thu gọn' : 'Mở rộng'}
-                        onClick={() => setExpandedSteps(current => ({ ...current, [step.id]: !current[step.id] }))}
-                      >
-                        <ChevronDown size={17} className={'step-chevron' + (isOpen ? ' open' : '')} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {isOpen && (
-                    <div className="list-step-parent">
-                      <div className="list-step-child">
+                    {isOpen && (
+                      <div className="ss-lesson-list">
                         {step.lessons.map(lesson => {
-                          const isRead = readSet.has(lesson.id)
                           const isDone = completedSet.has(lesson.id)
                           return (
-                            <div key={lesson.id} className="infor-step">
-                              <div className="lesson-card-head">
-                                <StatusCheckCircle
-                                  checked={isDone}
-                                  size={19}
-                                  title={isDone ? 'Bỏ đánh dấu hoàn thành bài học' : 'Đánh dấu hoàn thành bài học'}
-                                  onClick={event => {
-                                    event.stopPropagation()
-                                    toggleLessonComplete(lesson.id)
-                                  }}
-                                />
-                                <span className="lesson-card-title" title={lesson.title}>{lesson.title}</span>
-                              </div>
-
-                              <button
-                                type="button"
-                                className="image-step-btn"
-                                onClick={() => setActiveLesson(lesson)}
-                                aria-label={`Xem phim hướng dẫn ${lesson.title}`}
-                                title={`Xem hướng dẫn (${lesson.readTimeMinutes} phút)`}
-                              >
-                                <GreenThumbnail variant={lesson.thumbnailVariant} />
-                                <span className="action-hover-image" />
-                                <span className="action-open-video">
-                                  <Play size={13} fill="currentColor" style={{ marginLeft: 2 }} />
-                                </span>
-                                {isRead && <span className="status-viewed">Đã xem</span>}
-                              </button>
-
-                              <div className="step-action">
+                            <div key={lesson.id} className="ss-lesson-row">
+                              <div className="ss-lesson-info">
+                                <span className="ss-lesson-name">{lesson.title}</span>
                                 {lesson.externalUrl ? (
                                   <a
                                     href={lesson.externalUrl}
@@ -505,7 +423,7 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
                                     className="use-now-btn"
                                   >
                                     <span>Sử dụng ngay</span>
-                                    <ArrowRight size={13} />
+                                    <ArrowRight size={12} />
                                   </a>
                                 ) : (
                                   <button
@@ -514,62 +432,87 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
                                     onClick={() => onUseFeature(lesson.routeKey, lesson)}
                                   >
                                     <span>Sử dụng ngay</span>
-                                    <ArrowRight size={13} />
+                                    <ArrowRight size={12} />
                                   </button>
                                 )}
+                              </div>
+
+                              <div className="ss-lesson-controls">
+                                <button
+                                  type="button"
+                                  className="ss-mini-thumb"
+                                  onClick={() => setActiveLesson(lesson)}
+                                  aria-label={`Xem phim hướng dẫn ${lesson.title}`}
+                                  title="Xem phim hướng dẫn"
+                                >
+                                  <GreenThumbnail variant={lesson.thumbnailVariant} />
+                                  <span className="action-hover-image" />
+                                  <span className="action-open-video">
+                                    <Play size={10} fill="currentColor" style={{ marginLeft: 1 }} />
+                                  </span>
+                                </button>
+
+                                <StatusCheckCircle
+                                  checked={isDone}
+                                  size={20}
+                                  title={isDone ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu hoàn thành'}
+                                  onClick={event => {
+                                    event.stopPropagation()
+                                    toggleLessonComplete(lesson.id)
+                                  }}
+                                />
                               </div>
                             </div>
                           )
                         })}
                       </div>
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </section>
-
-        {/* Right Column: 3 Cards */}
-        <aside className="content-right" aria-label="Tài liệu và kênh hỗ trợ">
-          <section className="right-card">
-            <h2 className="title-introduction">Giới thiệu tổng quan</h2>
-            <div className="overview-video-list">
-              {introArticles.map(article => (
-                <button
-                  key={article.id}
-                  type="button"
-                  className="step-overview-btn"
-                  onClick={() => setActiveArticle(article)}
-                >
-                  <span className="image-overview">
-                    {article.thumbnailUrl && !failedThumbs[article.id] ? (
-                      <img
-                        src={article.thumbnailUrl}
-                        alt={article.title}
-                        className="overview-thumb-img"
-                        onError={() => setFailedThumbs(curr => ({ ...curr, [article.id]: true }))}
-                      />
-                    ) : (
-                      <GreenThumbnail variant={article.thumbnailVariant} />
                     )}
-                    <span className="action-hover-image" />
-                    <span className="action-open-video"><Play size={12} fill="currentColor" style={{ marginLeft: 2 }} /></span>
-                  </span>
-                  <span className="step-name-overview" title={article.title}>{article.title}</span>
-                </button>
-              ))}
+                  </div>
+                )
+              })}
             </div>
           </section>
 
-          <section className="right-card">
-            <h2 className="title-introduction">Hướng dẫn sử dụng AMIS Tài sản</h2>
-            <div className="register-grid">
-              <div className="intro-film">
-                <div className="intro-film-label">Phim hướng dẫn</div>
+          {/* Right Column: 3 Compact Cards */}
+          <aside className="ss-right-col" aria-label="Tài liệu và kênh hỗ trợ">
+            <section className="ss-right-card">
+              <h3>Giới thiệu tổng quan</h3>
+              <div className="ss-overview-list">
+                {introArticles.map(article => (
+                  <button
+                    key={article.id}
+                    type="button"
+                    className="ss-overview-item"
+                    onClick={() => setActiveArticle(article)}
+                  >
+                    <span className="ss-overview-thumb">
+                      {article.thumbnailUrl && !failedThumbs[article.id] ? (
+                        <img
+                          src={article.thumbnailUrl}
+                          alt={article.title}
+                          className="overview-thumb-img"
+                          onError={() => setFailedThumbs(curr => ({ ...curr, [article.id]: true }))}
+                        />
+                      ) : (
+                        <GreenThumbnail variant={article.thumbnailVariant} />
+                      )}
+                      <span className="action-hover-image" />
+                      <span className="action-open-video">
+                        <Play size={10} fill="currentColor" style={{ marginLeft: 1 }} />
+                      </span>
+                    </span>
+                    <span className="ss-overview-title" title={article.title}>{article.title}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="ss-right-card">
+              <h3>Hướng dẫn sử dụng AMIS Tài sản</h3>
+              <div className="ss-link-list">
                 <button
                   type="button"
-                  className="intro-film-thumb"
+                  className="ss-link-row"
                   onClick={() => {
                     setLibraryTab('all')
                     setLibrarySearch('')
@@ -577,101 +520,94 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
                     setLibraryMaximized(false)
                     setLibraryOpen(true)
                   }}
-                  aria-label="Mở kho phim hướng dẫn"
                 >
-                  <GreenThumbnail variant="setup" />
-                  <span className="action-hover-image" />
-                  <span className="action-open-video"><Play size={13} fill="currentColor" style={{ marginLeft: 2 }} /></span>
-                </button>
-                <div className="content-progress-study">
-                  <div className="text-viewed">Đã xem {viewedCount}/{allLessons.length} phim</div>
-                  <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={allLessons.length} aria-valuenow={viewedCount}>
-                    <div className="progress-fill" style={{ width: `${viewedPercent}%` }} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="study-misa">
-                <div>
-                  <div className="study-misa-label">Xem bài viết hướng dẫn</div>
-                  <a
-                    href="https://helpamis.misa.vn/amis-ams/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="action-view-now"
-                  >
-                    Xem ngay
-                  </a>
-                </div>
-                <div className="study-misa-stick" />
-                <div>
-                  <div className="study-misa-label">Học với giảng viên MISA</div>
-                  <button
-                    type="button"
-                    className="action-view-now"
-                    onClick={() => setNotice('Đã mở trang đăng ký khóa đào tạo với giảng viên MISA.')}
-                  >
-                    Đăng ký
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="right-card">
-            <h2 className="title-introduction">Các kênh hỗ trợ sử dụng</h2>
-            <div className="support-list">
-              {supportChannels.map(channel => {
-                const icon = channel.id === 'ava' ? (
-                  <span className="support-icon-wrap">
-                    <img src="/assets/icon-agent-ams.webp" alt="" />
+                  <span className="ss-link-row-left">
+                    <span className="ss-row-icon video"><Video size={14} /></span>
+                    <span>Xem phim hướng dẫn</span>
                   </span>
-                ) : channel.id === 'support-chat' ? (
-                  <span className="support-icon-wrap chat"><Headphones size={15} /></span>
-                ) : channel.id === 'forum' ? (
-                  <span className="support-icon-wrap forum"><MessageSquareText size={15} /></span>
-                ) : (
-                  <span className="support-icon-wrap community"><Users size={15} /></span>
-                )
-                const content = (
-                  <>
-                    {icon}
-                    <span className="text-item-support">
-                      <span className="text-support">{channel.title}</span>
-                      {channel.description && <span className="text-sub-support">{channel.description}</span>}
+                  <span className="ss-film-progress">
+                    <span className="ss-film-progress-track">
+                      <span className="ss-film-progress-fill" style={{ width: `${viewedPercent}%`, display: 'block' }} />
                     </span>
-                  </>
-                )
-                return channel.url ? (
-                  <a
-                    key={channel.id}
-                    href={channel.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="item-support"
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <button
-                    key={channel.id}
-                    type="button"
-                    className="item-support"
-                    onClick={() => {
-                      if (channel.id === 'ava') onOpenAi()
-                      else setNotice(`Đã mở ${channel.title}.`)
-                    }}
-                  >
-                    {content}
-                  </button>
-                )
-              })}
-            </div>
-          </section>
-        </aside>
+                    <span>{viewedCount}/{allLessons.length}</span>
+                  </span>
+                </button>
+
+                <a
+                  href="https://helpamis.misa.vn/amis-ams/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ss-link-row"
+                >
+                  <span className="ss-link-row-left">
+                    <span className="ss-row-icon book"><BookOpen size={14} /></span>
+                    <span>Xem bài viết hướng dẫn</span>
+                  </span>
+                </a>
+
+                <button
+                  type="button"
+                  className="ss-link-row"
+                  onClick={() => setNotice('Đã mở trang đăng ký khóa đào tạo với giảng viên MISA.')}
+                >
+                  <span className="ss-link-row-left">
+                    <span className="ss-row-icon grad"><GraduationCap size={14} /></span>
+                    <span>Học với giảng viên MISA</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            <section className="ss-right-card">
+              <h3>Kênh hỗ trợ phần mềm</h3>
+              <div className="ss-link-list">
+                {supportChannels.map(channel => {
+                  const icon = channel.id === 'ava' ? (
+                    <span className="ss-row-ava"><img src="/assets/icon-agent-ams.webp" alt="" /></span>
+                  ) : channel.id === 'support-chat' ? (
+                    <span className="ss-row-icon chat"><Headphones size={14} /></span>
+                  ) : channel.id === 'forum' ? (
+                    <span className="ss-row-icon forum"><MessageSquareText size={14} /></span>
+                  ) : (
+                    <span className="ss-row-icon community"><Users size={14} /></span>
+                  )
+                  return channel.url ? (
+                    <a
+                      key={channel.id}
+                      href={channel.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ss-link-row"
+                    >
+                      <span className="ss-link-row-left">
+                        {icon}
+                        <span>{channel.title}</span>
+                      </span>
+                    </a>
+                  ) : (
+                    <button
+                      key={channel.id}
+                      type="button"
+                      className="ss-link-row"
+                      onClick={() => {
+                        if (channel.id === 'ava') onOpenAi()
+                        else setNotice(`Đã mở ${channel.title}.`)
+                      }}
+                    >
+                      <span className="ss-link-row-left">
+                        {icon}
+                        <span>{channel.title}</span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          </aside>
+        </div>
       </div>
 
-      {/* Secondary Preview Modal — Xem phim hướng dẫn (Image 2) */}
+      {/* Secondary Modal — Xem phim hướng dẫn */}
       {activeLesson && (
         <dialog
           ref={guideDialogRef}
@@ -710,7 +646,6 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
             ) : (
               <VideoUpdatingIllustration />
             )}
-
             <div className="study-preview-caption">{activeLesson.title}</div>
           </div>
 
@@ -736,7 +671,7 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
         </dialog>
       )}
 
-      {/* Overview Intro Video Modal (Vimeo embed or Updating placeholder) */}
+      {/* Overview Intro Video Modal */}
       {activeArticle && (
         <dialog ref={articleDialogRef} className="study-preview-dialog" onClose={() => setActiveArticle(null)}>
           <div className="dialog-head study-preview-head">
@@ -848,7 +783,7 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
           </div>
 
           <div className="library-toolbar">
-            <label className="search-input library-search">
+            <label className="library-search">
               <Search size={15} />
               <input
                 type="search"

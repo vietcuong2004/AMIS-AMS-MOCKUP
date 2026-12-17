@@ -4,7 +4,6 @@ import paths from './paths.json'
 type Page = keyof typeof paths
 const titles: Record<Page, string> = {
   overview: 'Tổng quan',
-  selfStudy: 'Bắt đầu sử dụng',
   asset: 'Tất cả tài sản',
   assetType: 'Loại tài sản',
   locationDictionary: 'Vị trí tài sản',
@@ -74,8 +73,8 @@ export function usePageRoute() {
     },
     closePage() {
       const from = window.history.state?.from
-      if ((route.page === 'settings' && from) || (route.page === 'selfStudy' && from) || (route.page === 'dispatch' && from === 'calendar')) window.history.back()
-      else navigate(route.page === 'selfStudy' ? 'overview' : 'calendar', { replace: true })
+      if ((route.page === 'settings' && from) || (route.page === 'dispatch' && from === 'calendar')) window.history.back()
+      else navigate('calendar', { replace: true })
     },
   }
 }

@@ -101,6 +101,7 @@ export function App() {
   const [avaChatTrigger] = useState(0)
   const [aiTabTrigger] = useState(0)
   const [avaDrawerOpen, setAvaDrawerOpen] = useState(false)
+  const [selfStudyOpen, setSelfStudyOpen] = useState(false)
   const [processAction, setProcessAction] = useState<{ key: number, modal: 'group' | 'type' | 'location' | 'create' } | null>(null)
   const [assetAction, setAssetAction] = useState<AssetPageAction | null>(null)
   const orgPicker = useRef<HTMLDivElement>(null)
@@ -425,7 +426,7 @@ export function App() {
                   className="help-item"
                   onClick={() => {
                     setHelpOpen(false)
-                    navigate('selfStudy')
+                    setSelfStudyOpen(true)
                   }}
                 >
                   <span className="help-icon-plain"><Video size={18} /></span>
@@ -467,7 +468,7 @@ export function App() {
           const isSystem = label === 'Hệ thống'
           const enabled = isOverview || isAsset || isCars || isSystem
           const selected = isOverview
-            ? (page === 'overview' || page === 'selfStudy')
+            ? page === 'overview'
             : isAsset
             ? page === 'asset'
             : isSystem
@@ -566,13 +567,13 @@ export function App() {
     </aside>
     <div className="app-shell">
       <main className={page !== 'fleet' ? 'calendar-page' : ''}>
-        {page === 'overview' || page === 'selfStudy'
+        {page === 'overview'
           ? <OverviewPage
               organization={organization}
               avaChatTrigger={avaChatTrigger}
               aiTabTrigger={aiTabTrigger}
               processAction={processAction}
-              onStartGuide={() => navigate('selfStudy')}
+              onStartGuide={() => setSelfStudyOpen(true)}
             />
           : page === 'asset'
           ? <AssetListPage initialAction={assetAction} />
@@ -587,10 +588,11 @@ export function App() {
             {loadState || <CalendarPage today={today} vehicles={vehicles} bookings={bookings} state={calendar}
               onRefresh={() => void load(false)} onOpen={showTrip} onCreate={create} onDispatch={() => openDispatch()} />}
           </>}
-        {page === 'selfStudy' && (
+        {selfStudyOpen && (
           <SelfStudyPage
-            onClose={closePage}
+            onClose={() => setSelfStudyOpen(false)}
             onUseFeature={(routeKey, lesson) => {
+              setSelfStudyOpen(false)
               if (routeKey === 'ORG_UNIT' || routeKey === 'USER_MANAGEMENT') {
                 setNotice(`Đang mở ${lesson.routeLabel} (${lesson.routePath})`)
                 setSystemMenuOpen(true)

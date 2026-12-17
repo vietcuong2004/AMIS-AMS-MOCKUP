@@ -1,39 +1,48 @@
-# amis-ams-mockup
+# AMIS Tài sản Mockup
 
-Ứng dụng quản lý ô tô nội bộ, dựng bằng React/TSX và Node.js dựa trên màn hình Phân xe của AMIS Tài sản.
+Bản demo mô phỏng các màn hình của AMIS Tài sản, từ tổng quan và hướng dẫn ban đầu đến quản lý danh mục tài sản, đặt xe và điều phối chuyến đi. Dự án dùng React, TypeScript và Vite cho giao diện, cùng Node.js cho API khi chạy trên máy.
+
+**[Mở bản demo trên Vercel](https://amis-ams-mockup.vercel.app/)**
+
+## Các màn hình chính
+
+| Màn hình | Có thể thử |
+|---|---|
+| [Tổng quan](https://amis-ams-mockup.vercel.app/ams/overview) | Xem chỉ số, biểu đồ và quy trình quản lý tài sản. |
+| [Bắt đầu sử dụng](https://amis-ams-mockup.vercel.app/ams/self-study) | Xem hướng dẫn theo 5 bước, từ thiết lập ban đầu đến tạo tài sản. Mở video hoặc bài viết và đánh dấu tiến độ. |
+| [Tất cả tài sản](https://amis-ams-mockup.vercel.app/ams/asset) | Tìm kiếm, lọc danh sách và thử thêm tài sản bằng nhập liệu thủ công, tạo hàng loạt theo mã hoặc mô phỏng trích xuất bằng AI. |
+| [Loại tài sản](https://amis-ams-mockup.vercel.app/ams/asset-type) và [Vị trí tài sản](https://amis-ams-mockup.vercel.app/ams/location-dictionary) | Khai báo danh mục loại tài sản và thiết lập cây vị trí. |
+| [Phân xe](https://amis-ams-mockup.vercel.app/ams/car-management/car-assignment) và [Danh sách xe](https://amis-ams-mockup.vercel.app/ams/car-management/car-list) | Xem lịch ngày, tuần, tháng, lọc theo xe hoặc trạng thái và tạo yêu cầu đặt xe. |
+| [Chờ điều phối](https://amis-ams-mockup.vercel.app/ams/car-management/car-assignment/dispatch) | Thử tiếp nhận, phê duyệt, phân xe, bàn giao và trả xe theo các vai trò mẫu. Luồng 4A dùng xe công ty. Luồng 4B hỗ trợ xe công cộng hoặc đề nghị thuê xe dịch vụ. |
+| [Quy trình đặt xe](https://amis-ams-mockup.vercel.app/ams/settings/booking-workflow) | Xem và thử chỉnh biểu mẫu, các bước và chức năng của quy trình đi xe công ty hoặc bộ phận tự túc phương tiện. |
 
 ## Chạy trên máy
 
-Yêu cầu Node.js 22.12 trở lên.
+Dùng Node.js 22.12 trở lên.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Mở [màn hình Phân xe](http://127.0.0.1:3000/ams/car-management/car-assignment). Cổng có thể đổi qua biến môi trường `PORT`.
+Mở [trang Tổng quan](http://127.0.0.1:3000/ams/overview). Có thể đổi cổng qua biến môi trường `PORT`.
 
-Để chạy bản build:
+| Lệnh | Công dụng |
+|---|---|
+| `npm test` | Chạy kiểm thử API cho các luồng đặt xe. |
+| `npm run build` | Kiểm tra kiểu TypeScript và tạo bản build dùng API Node.js. |
+| `npm start` | Phục vụ bản build từ `dist/` và chạy API Node.js. |
+| `npm run build:demo` | Tạo bản demo tĩnh dùng cho Vercel. |
 
-```bash
-npm run build
-npm start
-```
+## Dữ liệu và triển khai
 
-## Các chức năng
+- **Vercel** chạy `npm run build:demo` theo [vercel.json](vercel.json). Đơn đặt xe và ảnh đính kèm được lưu trong IndexedDB của từng trình duyệt.
+- **Bản Node.js** khởi tạo chuyến đi mẫu và lưu đơn trong `data/bookings.json`. Dùng `FLEET_DATA_FILE` để đổi đường dẫn lưu. Lịch dùng múi giờ Việt Nam.
+- Tiến độ hướng dẫn và cấu hình quy trình được lưu trên từng trình duyệt. Các vai trò đặt xe dùng dữ liệu mẫu. Đăng nhập và phân quyền AMIS nằm ngoài phạm vi bản demo.
 
-- Lịch Ngày, Tuần, Tháng với bộ lọc phương tiện và trạng thái. Trong lịch Ngày, cuộn ngang để xem đủ 24 giờ.
-- Đặt xe theo thời gian, lộ trình, người đặt và người đi cùng.
-- Luồng 4A cho xe công ty, từ HCTH tiếp nhận, phê duyệt, phân xe, xác nhận của tài xế và nhập km đến nhận và trả xe.
-- Luồng 4B cho bộ phận tự túc, gồm xe công cộng hoặc đề nghị thuê, phê duyệt và hoàn thành điều phối xe dịch vụ.
-- Tra cứu đội xe và theo dõi toàn bộ yêu cầu, kể cả các yêu cầu đã xử lý.
+## Cấu trúc mã nguồn
 
-Máy chủ dùng múi giờ Việt Nam cho lịch. Lần chạy đầu tạo tám chuyến mẫu và hai yêu cầu mẫu cho ngày hiện tại. Các thay đổi được lưu trong `data/bookings.json`. Có thể đặt đường dẫn lưu khác qua `FLEET_DATA_FILE`.
-
-Bản chạy trên máy tái tạo màn hình Phân xe từ bản lưu HTML và ảnh đối chiếu. Menu các phân hệ Tài sản và thanh ứng dụng bên phải được hiển thị để tái hiện bố cục. Các thao tác và dữ liệu của phân hệ Phân xe chạy qua API Node.js tại máy. Mở **Chờ điều phối** để chuyển giữa bốn tab của luồng MISA-App. Trong tab **Điều phối và phê duyệt**, chọn vai trò HCTH hoặc người phê duyệt. Danh tính người phê duyệt và tài xế được chọn từ dữ liệu mẫu để mô phỏng bàn giao giữa các vai trò. Biểu tượng chuông hiển thị thông báo trong ứng dụng từ lịch sử chuyến đi. Bản cục bộ dùng vai trò mô phỏng và chưa tích hợp đăng nhập, phân quyền hay thông báo đẩy của AMIS.
-
-## Deploy bản demo lên Vercel
-
-Import repository và chọn thư mục gốc dự án. `vercel.json` cấu hình Vercel chạy `npm run build:demo`, phục vụ `dist` và mở trực tiếp các đường dẫn `/ams/...`. Bản demo tạo dữ liệu mẫu, dùng cùng luật đặt xe như máy chủ và lưu đơn cùng ảnh vào IndexedDB trên từng trình duyệt. Bản demo không cần API hoặc biến môi trường.
-
-`npm run dev` và `npm run build && npm start` chạy bản Node.js. Dữ liệu trên bản Vercel không đồng bộ với dữ liệu của máy chủ Node.js hoặc trình duyệt khác.
+- [`src/app/`](src/app/) chứa điểm khởi chạy, khung giao diện và CSS toàn ứng dụng.
+- [`src/pages/`](src/pages/) tổ chức theo đường dẫn sau `/ams/`. Mỗi màn hình có một `page.tsx`.
+- [`src/pages/car-management/car-assignment/booking/`](src/pages/car-management/car-assignment/booking/) chứa biểu mẫu và logic đặt xe dùng chung cho Phân xe và Danh sách xe.
+- [`server/`](server/) chứa API và nghiệp vụ đặt xe. [`test/`](test/) chứa kiểm thử API.
