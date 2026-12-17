@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 22px;
   animation: ssFadeIn 0.16s ease-out;
 }
 
@@ -17,8 +17,10 @@
 }
 
 .self-study-modal {
-  width: min(1080px, calc(100vw - 32px));
-  height: min(740px, calc(100svh - 40px));
+  width: clamp(920px, 68vw, 1280px);
+  max-width: calc(100vw - 40px);
+  height: calc(100svh - 44px);
+  max-height: 960px;
   background: #f4f6f9;
   border-radius: 12px;
   box-shadow: 0 24px 60px rgba(16, 24, 40, 0.24);
@@ -35,21 +37,21 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 24px 16px;
+  padding: 22px 28px 18px;
   background: #fff;
   border-bottom: 1px solid #eef0f3;
 }
 
 .ss-modal-header h1 {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: #101828;
   line-height: 1.35;
 }
 
 .ss-modal-header p {
-  margin-top: 3px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-size: 13.5px;
   color: #667085;
   line-height: 1.45;
 }
@@ -77,9 +79,9 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.72fr) minmax(280px, 1fr);
-  gap: 16px;
-  padding: 16px 20px 20px;
+  grid-template-columns: minmax(0, 1.88fr) minmax(320px, 1fr);
+  gap: 18px;
+  padding: 20px 24px 24px;
   overflow: hidden;
 }
 
