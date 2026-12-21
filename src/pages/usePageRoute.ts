@@ -7,6 +7,7 @@ const titles: Record<Page, string> = {
   asset: 'Tất cả tài sản',
   assetType: 'Loại tài sản',
   locationDictionary: 'Vị trí tài sản',
+  audit: 'Kiểm kê',
   calendar: 'Phân xe',
   fleet: 'Danh sách xe',
   dispatch: 'Chờ điều phối',
@@ -54,8 +55,12 @@ export function usePageRoute() {
     document.title = 'amis-ams-mockup · ' + titles[route.page]
   }, [route.page])
 
-  function navigate(page: Page, options?: { notifications?: boolean, replace?: boolean }) {
-    const url = paths[page] + (options?.notifications ? '?notifications=1' : '')
+  function navigate(page: Page, options?: { notifications?: boolean, replace?: boolean, auditLogId?: string }) {
+    const params = new URLSearchParams()
+    if (options?.notifications) params.set('notifications', '1')
+    if (page === 'audit' && options?.auditLogId) params.set('operationLog', options.auditLogId)
+    const query = params.toString()
+    const url = paths[page] + (query ? '?' + query : '')
     if (window.location.pathname + window.location.search === url || !allowLeaving()) return
     if (options?.replace) window.history.replaceState({ position: position.current }, '', url)
     else window.history.pushState({ position: ++position.current, from: route.page }, '', url)
@@ -64,9 +69,14 @@ export function usePageRoute() {
 
   return {
     page: route.page,
+    auditLogId: route.page === 'audit' ? new URLSearchParams(route.search).get('operationLog') : null,
     unsaved,
     showNotifications: route.page === 'dispatch' && new URLSearchParams(route.search).get('notifications') === '1',
     navigate,
+    closeAuditLog() {
+      if (window.history.state?.from === 'audit') window.history.back()
+      else navigate('audit', { replace: true })
+    },
     closeEditor() {
       if (window.history.state?.from === 'settings') window.history.back()
       else navigate('settings', { replace: true })

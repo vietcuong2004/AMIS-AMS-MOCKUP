@@ -3,6 +3,7 @@
   "asset": "/ams/asset",
   "assetType": "/ams/asset-type",
   "locationDictionary": "/ams/location-dictionary",
+  "audit": "/ams/audit/audit-by-detail",
   "calendar": "/ams/car-management/car-assignment",
   "fleet": "/ams/car-management/car-list",
   "dispatch": "/ams/car-management/car-assignment/dispatch",

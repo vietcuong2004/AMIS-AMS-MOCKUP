@@ -8,6 +8,7 @@ import {
 import { AssetListPage, type AssetPageAction } from '../pages/asset/page'
 import { AssetTypePage } from '../pages/asset-type/page'
 import { LocationDictionaryPage } from '../pages/location-dictionary/page'
+import { AuditPage } from '../pages/audit/page'
 import { CalendarPage, useCalendarState } from '../pages/car-management/car-assignment/page'
 import { FleetPage } from '../pages/car-management/car-list/page'
 import { SelfStudyPage } from '../pages/self-study/page'
@@ -115,7 +116,7 @@ type DialogState = { start: string, end?: string } | { booking: Booking, role?: 
 export function App() {
   const today = todayKey()
   const calendar = useCalendarState(today)
-  const { page, showNotifications, navigate, closePage, closeEditor, unsaved } = usePageRoute()
+  const { page, showNotifications, navigate, auditLogId, closeAuditLog, closePage, closeEditor, unsaved } = usePageRoute()
   const [vehicles, setVehicles] = useState<Vehicle[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
   const [directory, setDirectory] = useState({ people: [] as Person[], requester: '' })
@@ -677,24 +678,33 @@ export function App() {
         {sections.map(([label, Icon, nested, badge]) => {
           const isOverview = label === 'Tổng quan'
           const isAsset = label === 'Tài sản'
+          const isAudit = label === 'Kiểm kê'
           const isCars = label === 'Quản lý ô tô'
           const isSystem = label === 'Hệ thống'
-          const enabled = isOverview || isAsset || isCars || isSystem
+          const enabled = isOverview || isAsset || isAudit || isCars || isSystem
           const selected = isOverview
             ? page === 'overview'
             : isAsset
             ? page === 'asset'
+            : isAudit
+            ? page === 'audit'
             : isSystem
             ? (page === 'assetType' || page === 'locationDictionary')
             : isCars && (page === 'calendar' || page === 'fleet' || page === 'dispatch')
           return <button key={label} ref={isAsset ? assetMenuTrigger : isCars ? carMenuTrigger : isSystem ? systemMenuTrigger : undefined} type="button"
             className={'rail-button' + (selected ? ' selected' : '')} disabled={!enabled}
-            aria-current={isOverview && selected ? 'page' : undefined}
+            aria-current={(isOverview || isAudit) && selected ? 'page' : undefined}
             aria-expanded={isAsset ? assetMenuOpen : isCars ? carMenuOpen : isSystem ? systemMenuOpen : undefined}
             aria-controls={isAsset && assetMenuOpen ? 'asset-menu' : isCars && carMenuOpen ? 'car-management-menu' : isSystem && systemMenuOpen ? 'system-menu' : undefined}
             aria-haspopup={isAsset || isCars || isSystem ? 'dialog' : undefined}
             onClick={isOverview ? () => {
               navigate('overview')
+              setAssetMenuTop(null)
+              setCarMenuTop(null)
+              setSystemMenuOpen(false)
+              setLauncherOpen(false)
+            } : isAudit ? () => {
+              navigate('audit')
               setAssetMenuTop(null)
               setCarMenuTop(null)
               setSystemMenuOpen(false)
@@ -794,6 +804,8 @@ export function App() {
           ? <AssetTypePage />
           : page === 'locationDictionary'
           ? <LocationDictionaryPage />
+          : page === 'audit'
+          ? <AuditPage organization={organization} logId={auditLogId} onOpenLog={id => navigate('audit', { auditLogId: id })} onCloseLog={closeAuditLog} />
           : page === 'fleet'
           ? <FleetPage vehicles={vehicles} vehicleSearch={calendar.vehicleSearch} setVehicleSearch={calendar.setVehicleSearch} loadState={loadState}
               onCreate={create} onViewCalendar={vehicleId => { calendar.setSelected(vehicleId); navigate('calendar') }} />
