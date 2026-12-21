@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   BarChart3, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
-  Copy, Download, FileSpreadsheet, Filter, FolderTree, LayoutList, PanelLeft, Paperclip, Pencil,
+  Copy, Download, Ellipsis, FileSpreadsheet, Filter, FolderTree, LayoutList, PanelLeft, Paperclip, Pencil,
   Plus, RotateCw, Search, Settings, Sparkles, Trash2, Upload, X,
 } from 'lucide-react'
 import {
@@ -14,6 +14,7 @@ import {
 } from './asset-list-data'
 import type { AssetColumnKey, AssetRecord, AssetStatus } from './asset-list-data'
 import { AssetDetailDialog } from './AssetDetailDialog'
+import { CustomizeInterfaceDrawer } from '../../components/CustomizeInterfaceDrawer'
 import './asset-list.css'
 
 type ViewMode = 'list' | 'detail' | 'group'
@@ -637,9 +638,9 @@ export function AssetListPage({ initialAction }: AssetListPageProps) {
             </button>
           </div>
 
-          <div className="al-split-outline" ref={importWrapRef}>
+          <div className={'al-split-outline' + (importMenuOpen ? ' open' : '')} ref={importWrapRef}>
             <button type="button" className="al-split-outline-main" onClick={() => openImport(importMenuOptions[0])}>
-              <Upload size={15} />
+              <Download size={15} />
               <span>Nhập khẩu</span>
             </button>
             <button
@@ -655,7 +656,6 @@ export function AssetListPage({ initialAction }: AssetListPageProps) {
               <div className="al-split-menu" role="menu">
                 {importMenuOptions.map(opt => (
                   <button key={opt} type="button" role="menuitem" onClick={() => openImport(opt)}>
-                    <FileSpreadsheet size={14} />
                     <span>{opt}</span>
                   </button>
                 ))}
@@ -663,19 +663,19 @@ export function AssetListPage({ initialAction }: AssetListPageProps) {
             )}
           </div>
 
-          <div className="split-primary" ref={addWrapRef}>
+          <div className="al-split-ai" ref={addWrapRef}>
             <button
               type="button"
-              className="split-primary-main"
+              className="al-split-ai-main"
               aria-expanded={addMenuOpen}
-              onClick={() => { setAddMenuOpen(v => !v); setImportMenuOpen(false) }}
+              onClick={() => openAdd(false)}
             >
-              <Plus size={16} />
               <span>Thêm tài sản</span>
+              <span className="al-ai-badge">AI</span>
             </button>
             <button
               type="button"
-              className="split-primary-caret"
+              className="al-split-ai-caret"
               aria-label="Mở rộng tùy chọn thêm tài sản"
               aria-expanded={addMenuOpen}
               onClick={() => { setAddMenuOpen(v => !v); setImportMenuOpen(false) }}
@@ -684,6 +684,15 @@ export function AssetListPage({ initialAction }: AssetListPageProps) {
             </button>
             {addMenuOpen && (
               <div className="al-split-menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="al-menu-ai-item"
+                  onClick={() => openAdd(true)}
+                >
+                  <Sparkles size={16} className="al-menu-ai-icon" />
+                  <span>Thêm hàng loạt tài sản</span>
+                </button>
                 <button type="button" role="menuitem" onClick={() => openAdd(false)}>
                   <Pencil size={14} />
                   <span>Tự nhập liệu</span>
@@ -700,13 +709,19 @@ export function AssetListPage({ initialAction }: AssetListPageProps) {
                   <Sparkles size={14} />
                   <span>AI thêm mới tài sản</span>
                 </button>
-                <button type="button" role="menuitem" onClick={() => openAdd(true)}>
-                  <Plus size={14} />
-                  <span>Thêm hàng loạt tài sản theo mã</span>
-                </button>
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            className="al-more-btn"
+            title="Khác"
+            aria-label="Khác"
+            onClick={() => setToast('Tùy chọn khác trên danh sách tài sản.')}
+          >
+            <Ellipsis size={18} />
+          </button>
         </div>
       </div>
 
@@ -788,8 +803,8 @@ export function AssetListPage({ initialAction }: AssetListPageProps) {
             <button
               type="button"
               className={'tool-square-btn' + (colsOpen ? ' active' : '')}
-              title="Tùy chỉnh cột"
-              aria-label="Tùy chỉnh cột"
+              title="Thiết lập"
+              aria-label="Thiết lập"
               onClick={() => { setColsOpen(v => !v); setFilterOpen(false) }}
             >
               <Settings size={15} />
@@ -847,35 +862,7 @@ export function AssetListPage({ initialAction }: AssetListPageProps) {
             </div>
           )}
 
-          {colsOpen && (
-            <div className="toolbar-popover al-cols-popover" role="dialog" aria-label="Tùy chỉnh cột hiển thị">
-              <div className="toolbar-popover-head">
-                <span>Tùy chỉnh cột ({shownColumns.length}/{assetColumns.length})</span>
-                <button type="button" className="icon-button" onClick={() => setColsOpen(false)} aria-label="Đóng">
-                  <X size={16} />
-                </button>
-              </div>
-              <div className="toolbar-popover-body">
-                <div className="al-cols-list">
-                  {assetColumns.map(col => (
-                    <label key={col.key} className="col-toggle-row">
-                      <input
-                        type="checkbox"
-                        checked={visibleCols[col.key]}
-                        disabled={col.key === 'code'}
-                        onChange={e => setVisibleCols(curr => ({ ...curr, [col.key]: e.target.checked }))}
-                      />
-                      <span>{col.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <div className="toolbar-popover-foot">
-                <button type="button" className="button" onClick={() => setVisibleCols(defaultVisibleCols)}>Mặc định</button>
-                <button type="button" className="button primary" onClick={() => setColsOpen(false)}>Lưu</button>
-              </div>
-            </div>
-          )}
+          <CustomizeInterfaceDrawer open={colsOpen} onClose={() => setColsOpen(false)} onSaved={setToast} />
         </div>
 
         {/* View Mode 1: Full List Table */}

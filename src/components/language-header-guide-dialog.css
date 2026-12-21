@@ -1,0 +1,141 @@
+.lhg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(16, 24, 40, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: lhgFadeIn 0.14s ease-out;
+}
+
+@keyframes lhgFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lhg-dialog {
+  width: min(520px, 100%);
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 16px 44px rgba(16, 24, 40, 0.22);
+  overflow: hidden;
+  color: #101828;
+  display: flex;
+  flex-direction: column;
+}
+
+.lhg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 12px;
+}
+
+.lhg-head h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #101828;
+  line-height: 1.35;
+}
+
+.lhg-close-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #667085;
+  padding: 0;
+  flex: none;
+}
+
+.lhg-close-btn:hover {
+  background: #f2f4f7;
+  color: #101828;
+}
+
+.lhg-body {
+  padding: 4px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #1f2937;
+}
+
+.lhg-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 12px;
+}
+
+.lhg-note {
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lhg-dont-show {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #344054;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lhg-dont-show input {
+  width: 15px;
+  height: 15px;
+  accent-color: #0e9a62;
+  cursor: pointer;
+}
+
+.lhg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 24px 20px;
+  background: #fff;
+}
+
+.lhg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid #d0d5dd;
+  background: #fff;
+  color: #1f2937;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.lhg-btn:hover {
+  background: #f9fafb;
+  border-color: #98a2b3;
+}
+
+.lhg-btn.primary {
+  border-color: #0e9a62;
+  background: #0e9a62;
+  color: #fff;
+  font-weight: 600;
+}
+
+.lhg-btn.primary:hover {
+  background: #0b7d52;
+  border-color: #0b7d52;
+}

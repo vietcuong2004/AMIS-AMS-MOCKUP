@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   Archive, ArrowLeftRight, Bell, Bike, Bot, Box, Building2, Cable, CalendarDays, CarFront, ChartPie,
-  ChevronDown, ChevronRight, CircleHelp, ClipboardCheck, ClipboardList, Ellipsis, Grid2X2,
-  Grip, History, Inbox, Mail, MessageCircle, PanelLeftClose,
-  Settings, ShoppingCart, Sparkles, SquareCheck, Trash2, TriangleAlert, UserRound, Users, Video, Wrench, X,
+  Check, ChevronDown, ChevronRight, CircleHelp, CircleUser, ClipboardCheck, ClipboardList, Ellipsis, Grid2X2,
+  Grip, History, Inbox, KeyRound, Languages, LogOut, Mail, MessageCircle, PanelLeftClose,
+  Settings, ShieldCheck, ShoppingCart, Sparkles, SquareCheck, Trash2, TriangleAlert, UserCheck, UserRound, Users, Video, Wrench, X,
 } from 'lucide-react'
 import { AssetListPage, type AssetPageAction } from '../pages/asset/page'
 import { AssetTypePage } from '../pages/asset-type/page'
@@ -13,7 +13,10 @@ import { FleetPage } from '../pages/car-management/car-list/page'
 import { SelfStudyPage } from '../pages/self-study/page'
 import { OverviewPage } from '../pages/overview/page'
 import { usePageRoute } from '../pages/usePageRoute'
+import { useI18n } from '../i18n/I18nContext'
 import { AvaDrawer } from '../components/AvaDrawer'
+import { CustomizeInterfaceDrawer } from '../components/CustomizeInterfaceDrawer'
+import { HIDE_LANG_HEADER_GUIDE_KEY, LanguageHeaderGuideDialog } from '../components/LanguageHeaderGuideDialog'
 import { DetailDialog } from '../pages/car-management/car-assignment/booking/BookingDialog'
 import { WorkflowProcessListPage } from '../pages/settings/booking-workflow/page'
 import { CompanyWorkflowPage } from '../pages/settings/booking-workflow/company/page'
@@ -77,6 +80,35 @@ const systemMenuGroups = [
     ],
   },
 ] as const
+const languageOptions = [
+  { id: 'vi', label: 'Việt Nam' },
+  { id: 'en', label: 'English' },
+  { id: 'other', label: 'Các ngôn ngữ khác' },
+] as const
+
+function FlagIcon({ lang }: { lang: 'vi' | 'en' | 'other' }) {
+  if (lang === 'vi') {
+    return (
+      <svg viewBox="0 0 24 16" className="flag-svg" aria-hidden="true">
+        <rect width="24" height="16" fill="#da251d" />
+        <polygon points="12,3 13.3,7 17.5,7 14.1,9.4 15.4,13.4 12,11 8.6,13.4 9.9,9.4 6.5,7 10.7,7" fill="#ffff00" />
+      </svg>
+    )
+  }
+  if (lang === 'en') {
+    return (
+      <svg viewBox="0 0 24 16" className="flag-svg" aria-hidden="true">
+        <rect width="24" height="16" fill="#012169" />
+        <path d="M0 0L24 16M24 0L0 16" stroke="#fff" strokeWidth="3.2" />
+        <path d="M0 0L24 16M24 0L0 16" stroke="#c8102e" strokeWidth="1.6" />
+        <path d="M12 0V16M0 8H24" stroke="#fff" strokeWidth="5" />
+        <path d="M12 0V16M0 8H24" stroke="#c8102e" strokeWidth="3" />
+      </svg>
+    )
+  }
+  return <Languages size={17} />
+}
+
 const shortcuts = [MessageCircle, CalendarDays, Mail, Archive, ClipboardList, UserRound, History, Sparkles, MessageCircle] as const
 type DialogState = { start: string, end?: string } | { booking: Booking, role?: Role, actor?: string } | { history: Booking } | null
 
@@ -96,6 +128,10 @@ export function App() {
   const [launcherOpen, setLauncherOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const { language, setLanguage, syncHeaderLanguage, t } = useI18n()
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false)
+  const [langGuideDialog, setLangGuideDialog] = useState<'vi' | 'en' | null>(null)
   const [organization, setOrganization] = useState<string>(organizations[0])
   const [orgMenuOpen, setOrgMenuOpen] = useState(false)
   const [avaChatTrigger] = useState(0)
@@ -109,6 +145,8 @@ export function App() {
   const helpTrigger = useRef<HTMLButtonElement>(null)
   const settings = useRef<HTMLDivElement>(null)
   const settingsTrigger = useRef<HTMLButtonElement>(null)
+  const accountMenu = useRef<HTMLDivElement>(null)
+  const accountTrigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!orgMenuOpen) return
@@ -144,6 +182,31 @@ export function App() {
       document.removeEventListener('keydown', closeOnEscape)
     }
   }, [helpOpen])
+
+  useEffect(() => {
+    if (!accountOpen) return
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !accountMenu.current?.contains(event.target)) {
+        setLanguageMenuOpen(false)
+        setAccountOpen(false)
+      }
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      if (languageMenuOpen) {
+        setLanguageMenuOpen(false)
+        return
+      }
+      setAccountOpen(false)
+      accountTrigger.current?.focus()
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [accountOpen, languageMenuOpen])
 
   useEffect(() => {
     if (!settingsOpen) return
@@ -437,26 +500,176 @@ export function App() {
           )}
         </div>
         <Ellipsis size={21} />
-        <div className="header-settings" ref={settings} onBlur={event => {
-          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setSettingsOpen(false)
-        }}>
-          <button type="button" className="top-action settings-trigger" ref={settingsTrigger} aria-label="Thiết lập hệ thống"
-            aria-expanded={settingsOpen} aria-controls={settingsOpen ? 'header-settings-dropdown' : undefined}
+        <div className="header-settings" ref={settings}>
+          <button type="button" className="top-action settings-trigger" ref={settingsTrigger} title="Thiết lập" aria-label="Thiết lập"
+            aria-expanded={settingsOpen}
             onClick={() => {
               setLauncherOpen(false)
+              setOrgMenuOpen(false)
+              setHelpOpen(false)
+              setAccountOpen(false)
+              setLanguageMenuOpen(false)
               setCarMenuTop(null)
+              setAssetMenuTop(null)
+              setSystemMenuOpen(false)
               setSettingsOpen(value => !value)
             }}><Settings size={20} /></button>
-          {settingsOpen && <div className="settings-dropdown" id="header-settings-dropdown" role="group" aria-label="Thiết lập hệ thống">
-            <h2>Thiết lập hệ thống</h2>
-            <button type="button" onClick={() => {
-              setSettingsOpen(false)
-              settingsTrigger.current?.focus()
-              navigate('settings')
-            }}>Tùy chỉnh luồng đặt xe</button>
-          </div>}
         </div>
-        <span className="avatar team-avatar" title="Nguyễn Vân Anh ADMIN" aria-label="Nguyễn Vân Anh ADMIN"><UserRound size={17} /></span>
+        <div className="header-account" ref={accountMenu}>
+          <button
+            type="button"
+            className="avatar team-avatar account-trigger"
+            ref={accountTrigger}
+            title="Nguyễn Vân Anh ADMIN"
+            aria-label="Nguyễn Vân Anh ADMIN"
+            aria-expanded={accountOpen}
+            aria-controls={accountOpen ? 'header-account-dropdown' : undefined}
+            onClick={() => {
+              setLauncherOpen(false)
+              setOrgMenuOpen(false)
+              setHelpOpen(false)
+              setSettingsOpen(false)
+              setCarMenuTop(null)
+              setAssetMenuTop(null)
+              setSystemMenuOpen(false)
+              setAccountOpen(open => {
+                if (open) setLanguageMenuOpen(false)
+                return !open
+              })
+            }}
+          >
+            <UserRound size={17} />
+          </button>
+
+          {accountOpen && (
+            <div className="account-dropdown" id="header-account-dropdown" role="dialog" aria-label="Thông tin tài khoản">
+              <div className="account-profile">
+                <span className="account-avatar-lg" aria-hidden="true">
+                  <UserRound size={28} />
+                </span>
+                <div className="account-name">Nguyễn Vân Anh ADMIN</div>
+                <div className="account-email">nvanhtest1@gmail.com</div>
+              </div>
+
+              <button
+                type="button"
+                className="account-org-btn"
+                title={organization}
+                onClick={() => {
+                  setAccountOpen(false)
+                  setLanguageMenuOpen(false)
+                  setOrgMenuOpen(true)
+                }}
+              >
+                <Building2 size={16} />
+                <span>{organization}</span>
+                <ChevronRight size={15} />
+              </button>
+
+              <div className="account-menu-list">
+                <button type="button" className="account-menu-item" onClick={() => {
+                  setAccountOpen(false)
+                  setNotice('Đang mở màn hình Đổi mật khẩu.')
+                }}>
+                  <span className="account-menu-icon"><KeyRound size={16} /></span>
+                  <span className="account-menu-label">Đổi mật khẩu</span>
+                </button>
+                <button type="button" className="account-menu-item" onClick={() => {
+                  setAccountOpen(false)
+                  setNotice('Đang mở màn hình Xác thực số điện thoại.')
+                }}>
+                  <span className="account-menu-icon"><UserCheck size={16} /></span>
+                  <span className="account-menu-label">Xác thực số điện thoại</span>
+                </button>
+                <button type="button" className="account-menu-item" onClick={() => {
+                  setAccountOpen(false)
+                  setNotice('Đang mở Thiết lập tài khoản.')
+                }}>
+                  <span className="account-menu-icon"><CircleUser size={16} /></span>
+                  <span className="account-menu-label">Thiết lập tài khoản</span>
+                </button>
+                <button type="button" className="account-menu-item" onClick={() => {
+                  setAccountOpen(false)
+                  setNotice('Đang mở Thiết lập bảo mật.')
+                }}>
+                  <span className="account-menu-icon"><ShieldCheck size={16} /></span>
+                  <span className="account-menu-label">Thiết lập bảo mật</span>
+                </button>
+
+                <div className="account-lang-wrap">
+                  <button
+                    type="button"
+                    className={'account-menu-item' + (languageMenuOpen ? ' active' : '')}
+                    aria-expanded={languageMenuOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setLanguageMenuOpen(open => !open)}
+                  >
+                    <span className="account-menu-icon"><FlagIcon lang={language} /></span>
+                    <span className="account-menu-label">
+                      Ngôn ngữ: {languageOptions.find(opt => opt.id === language)?.label}
+                    </span>
+                    <ChevronDown size={15} className="account-menu-caret" />
+                  </button>
+
+                  {languageMenuOpen && (
+                    <div className="account-lang-submenu" role="menu" aria-label="Chọn ngôn ngữ">
+                      {languageOptions.map(opt => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={language === opt.id}
+                          className="account-lang-option"
+                          onClick={() => {
+                            const prevLang = language
+                            setLanguage(opt.id)
+                            setLanguageMenuOpen(false)
+                            if (opt.id === 'other') {
+                              setNotice(t('Hiện tại hệ thống hỗ trợ chuyển đổi Tiếng Việt và English.'))
+                              return
+                            }
+                            if ((prevLang === 'vi' && opt.id === 'en') || (prevLang === 'en' && opt.id === 'vi')) {
+                              let hidden = false
+                              try {
+                                hidden = localStorage.getItem(HIDE_LANG_HEADER_GUIDE_KEY) === 'true'
+                              } catch {
+                                // ignore storage errors
+                              }
+                              if (!hidden) {
+                                setAccountOpen(false)
+                                setLangGuideDialog(prevLang === 'vi' ? 'vi' : 'en')
+                              }
+                            }
+                            setNotice(
+                              opt.id === 'en'
+                                ? 'Switched language to: English'
+                                : `Đã chuyển ngôn ngữ sang: ${opt.label}`,
+                            )
+                          }}
+                        >
+                          <span className="account-menu-icon"><FlagIcon lang={opt.id} /></span>
+                          <span>{opt.label}</span>
+                          {language === opt.id && <Check size={15} className="account-lang-check" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="account-divider" />
+
+              <button type="button" className="account-logout-btn" onClick={() => {
+                setAccountOpen(false)
+                setLanguageMenuOpen(false)
+                setNotice('Đã đăng xuất phiên làm việc (demo).')
+              }}>
+                <LogOut size={16} />
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
     <aside className="rail">
@@ -634,6 +847,42 @@ export function App() {
       </main>
     </div>
     <AvaDrawer open={avaDrawerOpen} onClose={() => setAvaDrawerOpen(false)} />
+    <CustomizeInterfaceDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} onSaved={setNotice} />
+    <LanguageHeaderGuideDialog
+      open={langGuideDialog !== null}
+      dialogLang={langGuideDialog ?? 'vi'}
+      onResetDefaultNow={dontShowAgain => {
+        if (dontShowAgain) {
+          try {
+            localStorage.setItem(HIDE_LANG_HEADER_GUIDE_KEY, 'true')
+          } catch {
+            // ignore storage errors
+          }
+        }
+        try {
+          localStorage.removeItem('amis-ams-interface-columns:v1')
+        } catch {
+          // ignore storage errors
+        }
+        syncHeaderLanguage()
+        setLangGuideDialog(null)
+        setNotice(
+          language === 'en'
+            ? 'Default layout restored in the new language.'
+            : 'Đã lấy mẫu ngầm định theo ngôn ngữ mới.',
+        )
+      }}
+      onClose={dontShowAgain => {
+        if (dontShowAgain) {
+          try {
+            localStorage.setItem(HIDE_LANG_HEADER_GUIDE_KEY, 'true')
+          } catch {
+            // ignore storage errors
+          }
+        }
+        setLangGuideDialog(null)
+      }}
+    />
     {dialog && ('start' in dialog ? <CreateDialog start={dialog.start} end={dialog.end} {...directory} onSave={save} onClose={() => setDialog(null)} /> :
       'history' in dialog ? <ApprovalHistoryDialog booking={dialog.history} onClose={() => setDialog(null)} /> :
       <DetailDialog item={dialog.booking} vehicles={vehicles} people={directory.people} role={dialog.role} actor={dialog.actor} onSave={save} onClose={() => setDialog(null)} />)}

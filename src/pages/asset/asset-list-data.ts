@@ -239,4 +239,5 @@ export const importMenuOptions = [
   'Nhập khẩu ghi tăng tài sản số lượng',
   'Nhập khẩu tài sản hỏng, đang sửa chữa',
   'Nhập khẩu tài sản thanh lý',
+  'Nhập khẩu hợp đồng/giấy chứng nhận',
 ] as const
