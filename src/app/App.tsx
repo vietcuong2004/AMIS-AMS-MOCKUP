@@ -8,6 +8,7 @@ import {
 import { AssetListPage, type AssetPageAction } from '../pages/asset/page'
 import { AssetTypePage } from '../pages/asset-type/page'
 import { LocationDictionaryPage } from '../pages/location-dictionary/page'
+import { AccessLogPage } from '../pages/access-log/page'
 import { AuditPage } from '../pages/audit/page'
 import { CalendarPage, useCalendarState } from '../pages/car-management/car-assignment/page'
 import { FleetPage } from '../pages/car-management/car-list/page'
@@ -74,7 +75,7 @@ const systemMenuGroups = [
       { label: 'Trường mở rộng' },
       { label: 'Quản lý người dùng' },
       { label: 'Vai trò' },
-      { label: 'Nhật ký truy cập' },
+      { label: 'Nhật ký truy cập', destination: 'accessLog' as const },
       { label: 'Kết nối' },
       { label: 'Thông tin tùy chỉnh' },
       { label: 'Tùy chọn' },
@@ -689,7 +690,7 @@ export function App() {
             : isAudit
             ? page === 'audit'
             : isSystem
-            ? (page === 'assetType' || page === 'locationDictionary')
+            ? (page === 'assetType' || page === 'locationDictionary' || page === 'accessLog')
             : isCars && (page === 'calendar' || page === 'fleet' || page === 'dispatch')
           return <button key={label} ref={isAsset ? assetMenuTrigger : isCars ? carMenuTrigger : isSystem ? systemMenuTrigger : undefined} type="button"
             className={'rail-button' + (selected ? ' selected' : '')} disabled={!enabled}
@@ -804,6 +805,8 @@ export function App() {
           ? <AssetTypePage />
           : page === 'locationDictionary'
           ? <LocationDictionaryPage />
+          : page === 'accessLog'
+          ? <AccessLogPage />
           : page === 'audit'
           ? <AuditPage organization={organization} logId={auditLogId} onOpenLog={id => navigate('audit', { auditLogId: id })} onCloseLog={closeAuditLog} />
           : page === 'fleet'

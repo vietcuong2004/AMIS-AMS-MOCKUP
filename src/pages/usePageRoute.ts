@@ -7,6 +7,7 @@ const titles: Record<Page, string> = {
   asset: 'Tất cả tài sản',
   assetType: 'Loại tài sản',
   locationDictionary: 'Vị trí tài sản',
+  accessLog: 'Nhật ký truy cập',
   audit: 'Kiểm kê',
   calendar: 'Phân xe',
   fleet: 'Danh sách xe',
