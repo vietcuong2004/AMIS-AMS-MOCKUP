@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { ChevronDown, CircleHelp, Ellipsis, Info, Search, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, CircleHelp, Ellipsis, Info, Search, X } from 'lucide-react'
 import { Dialog } from '../../components/Dialog'
 import { useI18n } from '../../i18n/I18nContext'
 import { initialAssetGroups, initialAssetTypes } from '../asset-type/catalog-data'
 import { initialAssets } from '../asset/asset-list-data'
 import { useAuditCopy, type AuditCopy } from './audit-copy'
 import { assetsMatchingSchedule } from './audit-asset-scope'
-import { initialAuditRecords, type AuditAssetSource, type AuditKind, type AuditRecord } from './audit-data'
+import { initialAuditRecords, type AssetClassification, type AuditAssetSource, type AuditKind, type AuditRecord } from './audit-data'
 import { localDate } from './operation-log-data'
 
 const all = '*'
@@ -24,6 +24,80 @@ const matches = (selection: string[], value: string) => selection.includes(all) 
 
 function Required({ label }: { label: string }) {
   return <>{label} <span className="audit-schedule-required" aria-hidden="true">*</span></>
+}
+
+function SelectField({ label, options, value, onChange, required = false }: {
+  label: string
+  options: Option[]
+  value: string
+  onChange: (value: string) => void
+  required?: boolean
+}) {
+  const id = useId()
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const selected = options.find(option => option.value === value)
+
+  return (
+    <div className="audit-schedule-row">
+      <label className="audit-schedule-label" htmlFor={id}>
+        {required ? <Required label={label} /> : label}
+      </label>
+      <div
+        className="audit-schedule-picker"
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+        }}
+        onKeyDown={event => {
+          if (event.key === 'Escape' && open) {
+            event.preventDefault()
+            event.stopPropagation()
+            trigger.current?.focus()
+            setOpen(false)
+          }
+        }}
+      >
+        <div className={'audit-schedule-picker-control' + (open ? ' open' : '')}>
+          <button
+            type="button"
+            id={id}
+            ref={trigger}
+            className="audit-schedule-picker-trigger"
+            aria-label={label}
+            aria-expanded={open}
+            aria-haspopup="listbox"
+            onClick={() => setOpen(curr => !curr)}
+          >
+            <span>{selected?.label ?? ''}</span>
+            {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+          </button>
+        </div>
+        {open && (
+          <div className="audit-select-menu" role="listbox" aria-label={label}>
+            {options.map(option => {
+              const isSelected = option.value === value
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  className={'audit-select-option' + (isSelected ? ' selected' : '')}
+                  onClick={() => {
+                    onChange(option.value)
+                    setOpen(false)
+                    trigger.current?.focus()
+                  }}
+                >
+                  {option.label}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
 }
 
 function Picker({ label, options, values, onChange, t, multiple = false, browse = false, invalid = false }: {
@@ -123,6 +197,7 @@ export function ScheduleAuditDialog({ organization, initialKind, onClose, onSche
   const [date, setDate] = useState(() => localDate())
   const [kind, setKind] = useState(initialKind)
   const [source, setSource] = useState<AuditAssetSource>('all')
+  const [classification, setClassification] = useState<AssetClassification>('Tất cả')
   const [selectedAssets, setSelectedAssets] = useState([all])
   const [selectedLocations, setSelectedLocations] = useState([all])
   const [selectedGroups, setSelectedGroups] = useState([all])
@@ -139,6 +214,7 @@ export function ScheduleAuditDialog({ organization, initialKind, onClose, onSche
   const purpose = customPurpose ?? defaultPurpose
   const scope = {
     source,
+    classification,
     locations: withoutAll(selectedLocations),
     groups: withoutAll(selectedGroups),
     types: withoutAll(selectedTypes),
@@ -162,7 +238,8 @@ export function ScheduleAuditDialog({ organization, initialKind, onClose, onSche
       id: `audit-${crypto.randomUUID()}`,
       createdDate: formatDate(localDate()), purpose: purpose.trim(), toDate: formatDate(date),
       unit, location: displaySelection(selectedLocations), assetGroup: displaySelection(selectedGroups),
-      assetType: displaySelection(selectedTypes), status: 'Chưa kiểm kê', progress: 0, syncStatus: '-',
+      assetType: displaySelection(selectedTypes), assetClassification: classification,
+      status: 'Chưa kiểm kê', progress: 0, syncStatus: '-',
       schedule: {
         ...scope, kind, assetIds: chosenAssets.map(asset => asset.id), notifyEmployees,
       },
@@ -193,16 +270,19 @@ export function ScheduleAuditDialog({ organization, initialKind, onClose, onSche
             </label>)}
           </div>
         </div>
-        <div className="audit-schedule-row">
-          <label className="audit-schedule-label" htmlFor={id + '-source'}><Required label={t('assetSource')} /></label>
-          <select id={id + '-source'} value={source} required onChange={event => {
-            setSource(event.target.value as AuditAssetSource)
+        <SelectField
+          label={t('assetSource')}
+          required
+          value={source}
+          options={(Object.keys(assetSourceLabels) as AuditAssetSource[]).map(value => ({
+            value,
+            label: t(assetSourceLabels[value]),
+          }))}
+          onChange={value => {
+            setSource(value as AuditAssetSource)
             setSelectedAssets([all])
-          }}>
-            {(Object.keys(assetSourceLabels) as AuditAssetSource[]).map(value =>
-              <option key={value} value={value}>{t(assetSourceLabels[value])}</option>)}
-          </select>
-        </div>
+          }}
+        />
         <Picker label={t('selectAssets')} options={[allOption, ...scopedAssets.map(asset => ({ value: asset.id, label: asset.code + ' · ' + asset.name }))]}
           values={selectedAssets} onChange={setSelectedAssets} t={t} multiple invalid={submitted && !selectedAssets.length} />
         <Picker label={t('assetLocation')} options={[allOption, ...optionsFor(locations)]} values={selectedLocations}
@@ -211,6 +291,19 @@ export function ScheduleAuditDialog({ organization, initialKind, onClose, onSche
           onChange={values => { setSelectedGroups(values); setSelectedAssets([all]) }} t={t} multiple browse invalid={submitted && !selectedGroups.length} />
         <Picker label={t('assetType')} options={[allOption, ...optionsFor(types)]} values={selectedTypes}
           onChange={values => { setSelectedTypes(values); setSelectedAssets([all]) }} t={t} multiple browse invalid={submitted && !selectedTypes.length} />
+        <SelectField
+          label={t('assetClassification')}
+          value={classification}
+          options={[
+            { value: 'Tất cả', label: t('all') },
+            { value: 'TSCĐ', label: t('fixedAsset') },
+            { value: 'CCDC', label: t('toolsSupplies') },
+          ]}
+          onChange={value => {
+            setClassification(value as AssetClassification)
+            setSelectedAssets([all])
+          }}
+        />
         <div className="audit-schedule-row">
           <label className="audit-schedule-label" htmlFor={id + '-purpose'}><Required label={t('purpose')} /></label>
           <input id={id + '-purpose'} type="text" required pattern=".*\S.*" title={purpose}

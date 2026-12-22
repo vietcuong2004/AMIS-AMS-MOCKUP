@@ -2,10 +2,12 @@ export type AuditStatus = 'Chưa kiểm kê' | 'Đang kiểm kê' | 'Đã kiểm
 
 export type AuditKind = 'detail' | 'quantity'
 export type AuditAssetSource = 'all' | 'inUse' | 'unused'
+export type AssetClassification = 'Tất cả' | 'TSCĐ' | 'CCDC'
 
 export interface AuditSchedule {
   kind: AuditKind
   source: AuditAssetSource
+  classification?: AssetClassification
   assetIds: string[]
   locations: string[]
   groups: string[]
@@ -29,6 +31,7 @@ export interface AuditRecord {
   location: string
   assetGroup: string
   assetType: string
+  assetClassification?: AssetClassification
   status: AuditStatus
   progress: number
   syncStatus: string
@@ -37,7 +40,7 @@ export interface AuditRecord {
   participants?: AuditParticipant[]
 }
 
-export const initialAuditRecords: AuditRecord[] = [
+const seededAuditRecords: AuditRecord[] = [
   {
     id: 'audit-1',
     createdDate: '17/12/2026',
@@ -298,4 +301,94 @@ export const initialAuditRecords: AuditRecord[] = [
     progress: 100,
     syncStatus: '-',
   },
+  {
+    id: 'audit-qty-1',
+    createdDate: '16/11/2026',
+    purpose: 'Kiểm kê tài sản tại Công Ty Thương mại Dịch vụ Đông Phong (Test G1) đến ngày 30/11/2026',
+    toDate: '30/11/2026',
+    unit: 'Công Ty Thương mại Dịch vụ Đông Phong (Test G1)',
+    location: 'Tất cả',
+    assetGroup: 'Tất cả',
+    assetType: 'Tất cả',
+    status: 'Đã kiểm kê',
+    progress: 100,
+    syncStatus: '-',
+    schedule: { kind: 'quantity', source: 'all', assetIds: [], locations: ['Tất cả'], groups: ['Tất cả'], types: ['Tất cả'], notifyEmployees: true },
+  },
+  {
+    id: 'audit-qty-2',
+    createdDate: '21/09/2026',
+    purpose: 'Kiểm kê tài sản tại Công Ty Thương mại & Dịch vụ Đông Phong (Test G1) đến ngày 21/09/2026',
+    toDate: '21/09/2026',
+    unit: 'Công Ty Thương mại Dịch vụ Đông Phong (Test G1)',
+    location: 'Tất cả',
+    assetGroup: 'Tất cả',
+    assetType: 'Tất cả',
+    status: 'Đã kiểm kê',
+    progress: 100,
+    syncStatus: '-',
+    schedule: { kind: 'quantity', source: 'all', assetIds: [], locations: ['Tất cả'], groups: ['Tất cả'], types: ['Tất cả'], notifyEmployees: true },
+  },
+  {
+    id: 'audit-qty-3',
+    createdDate: '17/06/2026',
+    purpose: 'Kiểm kê tài sản tại Công Ty Thương mại & Dịch vụ Đông Phong (Test G1) đến ngày 17/06/2026',
+    toDate: '17/06/2026',
+    unit: 'Công Ty Thương mại Dịch vụ Đông Phong (Test G1)',
+    location: 'Tất cả',
+    assetGroup: 'Tất cả',
+    assetType: 'Tất cả',
+    status: 'Đã kiểm kê',
+    progress: 100,
+    syncStatus: '-',
+    schedule: { kind: 'quantity', source: 'all', assetIds: [], locations: ['Tất cả'], groups: ['Tất cả'], types: ['Tất cả'], notifyEmployees: true },
+  },
+  {
+    id: 'audit-qty-4',
+    createdDate: '30/11/2025',
+    purpose: 'linh dang test đến ngày 30/11/2025',
+    toDate: '30/11/2025',
+    unit: 'Công Ty Thương mại Dịch vụ Đông Phong (Test G1)',
+    location: 'Tất cả',
+    assetGroup: 'Tất cả',
+    assetType: 'Tất cả',
+    status: 'Đã kiểm kê',
+    progress: 100,
+    syncStatus: '-',
+    schedule: { kind: 'quantity', source: 'all', assetIds: [], locations: ['Tất cả'], groups: ['Tất cả'], types: ['Tất cả'], notifyEmployees: true },
+  },
+  {
+    id: 'audit-qty-5',
+    createdDate: '-',
+    purpose: 'Kiểm kê tài sản Công ty Thương mại & Dịch vụ Đông Phong (Test) đến ngày 28/02/2025',
+    toDate: '28/02/2025',
+    unit: 'Công Ty Thương mại Dịch vụ Đông Phong (Test G1)',
+    location: 'q',
+    assetGroup: 'Đồ dùng văn phòng',
+    assetType: 'Tất cả',
+    status: 'Đã kiểm kê',
+    progress: 100,
+    syncStatus: '-',
+    schedule: { kind: 'quantity', source: 'all', assetIds: [], locations: ['q'], groups: ['Đồ dùng văn phòng'], types: ['Tất cả'], notifyEmployees: true },
+  },
 ]
+
+const classificationPool: readonly AssetClassification[] = [
+  'TSCĐ',
+  'Tất cả',
+  'CCDC',
+  'TSCĐ',
+  'CCDC',
+  'Tất cả',
+  'CCDC',
+  'TSCĐ',
+]
+
+export const initialAuditRecords: AuditRecord[] = seededAuditRecords.map((record, index) => {
+  const assetClassification = record.assetClassification ?? classificationPool[(index * 3 + record.id.length) % classificationPool.length]
+  return {
+    ...record,
+    assetClassification,
+    ...(record.schedule ? { schedule: { ...record.schedule, classification: record.schedule.classification ?? assetClassification } } : {}),
+  }
+})

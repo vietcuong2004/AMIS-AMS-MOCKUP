@@ -8,6 +8,9 @@ export const VI_TO_EN: Record<string, string> = {
   // === Shell / Header / Account / Help / Settings ===
   'Tài sản': 'Assets',
   'Tổng quan': 'Dashboard',
+  'Phân loại tài sản': 'Asset Classification',
+  'TSCĐ': 'Fixed Asset',
+  'CCDC': 'Tools & Supplies',
   'Lập lịch kiểm kê': 'Schedule Inventory',
   'Kiểm kê chi tiết': 'Detailed Inventory',
   'Kiểm kê số lượng': 'Quantity Inventory',

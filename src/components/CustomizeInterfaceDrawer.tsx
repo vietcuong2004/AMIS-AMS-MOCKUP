@@ -19,6 +19,7 @@ const DEFAULT_COLUMNS: InterfaceColumnConfig[] = [
   { key: 'name', label: 'Tên tài sản', width: 300, visible: true, pinned: true },
   { key: 'typeCode', label: 'Mã loại tài sản', width: 150, visible: false, pinned: false },
   { key: 'typeName', label: 'Loại tài sản', width: 180, visible: true, pinned: false },
+  { key: 'assetClassification', label: 'Phân loại tài sản', width: 150, visible: true, pinned: false },
   { key: 'groupName', label: 'Nhóm tài sản', width: 300, visible: false, pinned: false },
   { key: 'assetSet', label: 'Bộ tài sản', width: 180, visible: false, pinned: false },
   { key: 'quantity', label: 'Số lượng', width: 100, visible: true, pinned: false },
@@ -38,6 +39,14 @@ function loadSavedColumns(): InterfaceColumnConfig[] {
     if (!raw) return DEFAULT_COLUMNS.map(c => ({ ...c }))
     const parsed = JSON.parse(raw)
     if (Array.isArray(parsed) && parsed.length > 0) {
+      const hasClassification = parsed.some((item: InterfaceColumnConfig) => item.key === 'assetClassification')
+      if (!hasClassification) {
+        const next = [...parsed]
+        const typeIdx = next.findIndex((item: InterfaceColumnConfig) => item.key === 'typeName')
+        const entry: InterfaceColumnConfig = { key: 'assetClassification', label: 'Phân loại tài sản', width: 150, visible: true, pinned: false }
+        next.splice(typeIdx >= 0 ? typeIdx + 1 : next.length, 0, entry)
+        return next
+      }
       return parsed
     }
   } catch {

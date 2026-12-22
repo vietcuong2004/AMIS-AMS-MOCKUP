@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download, Eye, History,
+  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download, Eye, Filter, History,
   Plus, RotateCw, Search, Settings, Trash2, X,
 } from 'lucide-react'
 import { initialAuditRecords, type AuditRecord, type AuditStatus } from './audit-data'
@@ -183,6 +183,18 @@ export function AuditPage({ organization, logId, onOpenLog, onCloseLog }: {
             </button>
             <button
               type="button"
+              className={'tool-square-btn' + (statusFilter !== 'all' ? ' active' : '')}
+              title="Bộ lọc"
+              aria-label="Bộ lọc"
+              onClick={() => {
+                setStatusFilter(curr => (curr === 'all' ? 'Đã kiểm kê' : 'all'))
+                setPageIndex(1)
+              }}
+            >
+              <Filter size={15} />
+            </button>
+            <button
+              type="button"
               className="tool-square-btn"
               title="Xuất khẩu"
               aria-label="Xuất khẩu"
@@ -213,16 +225,17 @@ export function AuditPage({ organization, logId, onOpenLog, onCloseLog }: {
                 <th>Vị trí tài sản</th>
                 <th>Nhóm tài sản</th>
                 <th>Loại tài sản</th>
+                <th>Phân loại tài sản</th>
                 <th>Trạng thái</th>
                 <th>Tiến độ</th>
-                <th>Trạng thái đồng bộ sang AMIS Kế toán</th>
+                {activeTab !== 'quantity' && <th>Trạng thái đồng bộ sang AMIS Kế toán</th>}
                 <th aria-label="Thao tác" />
               </tr>
             </thead>
             <tbody>
               {pageRows.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="audit-empty">
+                  <td colSpan={activeTab === 'quantity' ? 11 : 12} className="audit-empty">
                     {activeTab === 'quantity' && !query && statusFilter === 'all' ? 'Chưa có dữ liệu kiểm kê số lượng.' : 'Không tìm thấy lịch kiểm kê phù hợp.'}
                   </td>
                 </tr>
@@ -240,6 +253,7 @@ export function AuditPage({ organization, logId, onOpenLog, onCloseLog }: {
                     <td>{row.location}</td>
                     <td>{row.assetGroup}</td>
                     <td>{row.assetType}</td>
+                    <td>{row.assetClassification ?? 'Tất cả'}</td>
                     <td>
                       <span
                         className={
@@ -259,16 +273,18 @@ export function AuditPage({ organization, logId, onOpenLog, onCloseLog }: {
                         <div className="audit-progress-track" aria-hidden="true">
                           <div className="audit-progress-fill" style={{ width: `${row.progress}%` }} />
                         </div>
-                        <span>( {row.progress} %)</span>
+                        <span>({row.progress}%)</span>
                       </div>
                     </td>
-                    <td>
-                      {row.syncStatus === 'Đồng bộ lỗi' ? (
-                        <span className="audit-sync-error">{row.syncStatus}</span>
-                      ) : (
-                        row.syncStatus
-                      )}
-                    </td>
+                    {activeTab !== 'quantity' && (
+                      <td>
+                        {row.syncStatus === 'Đồng bộ lỗi' ? (
+                          <span className="audit-sync-error">{row.syncStatus}</span>
+                        ) : (
+                          row.syncStatus
+                        )}
+                      </td>
+                    )}
                     <td>
                       <div className="audit-row-actions">
                         <button
