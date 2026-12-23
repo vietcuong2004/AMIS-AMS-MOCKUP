@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight, BookOpen, Box, Check, ChevronDown, ExternalLink,
-  Folder, GraduationCap, Headphones, MapPin, Maximize2, MessageSquareText, Minimize2,
-  Play, Search, Settings, Sparkles, Tag, Users, Video, X,
+  Folder, GraduationCap, MapPin, Maximize2, MessageCircle, Minimize2,
+  Play, Plus, Search, Settings, Sparkles, Tag, Video, X,
 } from 'lucide-react'
 import {
   introArticles,
   loadSelfStudyProgress,
   onboardingSteps,
   saveSelfStudyProgress,
-  supportChannels,
 } from './self-study-data'
 import type { IntroArticle, RouteKey, SelfStudyLesson, SelfStudyProgress, ThumbVariant } from './self-study-data'
 import './self-study.css'
@@ -19,7 +18,7 @@ const stepMeta: Record<string, { icon: typeof Folder }> = {
   'step-2': { icon: Folder },
   'step-3': { icon: Tag },
   'step-4': { icon: MapPin },
-  'step-5': { icon: Box },
+  'step-5': { icon: Plus },
 }
 
 function StatusCheckCircle({
@@ -221,15 +220,13 @@ interface SelfStudyPageProps {
 }
 
 export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChange }: SelfStudyPageProps) {
-  const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({ 'step-1': true })
+  const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({})
   const [progress, setProgress] = useState<SelfStudyProgress>(() => loadSelfStudyProgress())
   const [activeLesson, setActiveLesson] = useState<SelfStudyLesson | null>(null)
   const [guideMaximized, setGuideMaximized] = useState(false)
   const [activeArticle, setActiveArticle] = useState<IntroArticle | null>(null)
   const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({})
   const [libraryOpen, setLibraryOpen] = useState(false)
-  const [libraryMaximized, setLibraryMaximized] = useState(false)
-  const [libraryTab, setLibraryTab] = useState<string>('all')
   const [librarySearch, setLibrarySearch] = useState('')
   const [libraryStatus, setLibraryStatus] = useState<'all' | 'unwatched' | 'watched'>('all')
   const [notice, setNotice] = useState('')
@@ -241,22 +238,21 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
   const readSet = useMemo(() => new Set(progress.readIds), [progress.readIds])
   const completedSet = useMemo(() => new Set(progress.completedIds), [progress.completedIds])
   const allLessons = useMemo(() => onboardingSteps.flatMap(step => step.lessons), [])
-  const viewedCount = useMemo(() => allLessons.filter(l => readSet.has(l.id)).length, [allLessons, readSet])
-  const viewedPercent = allLessons.length > 0 ? Math.round((viewedCount / allLessons.length) * 100) : 0
+  const libraryItems = useMemo(() => [...allLessons, ...introArticles], [allLessons])
+  const viewedCount = libraryItems.filter(item => readSet.has(item.id)).length
+  const viewedPercent = Math.round((viewedCount / libraryItems.length) * 100)
   const completedLessonsCount = useMemo(() => allLessons.filter(l => completedSet.has(l.id)).length, [allLessons, completedSet])
   const overallPercent = allLessons.length > 0 ? Math.round((completedLessonsCount / allLessons.length) * 100) : 0
 
-  const filteredLibraryLessons = useMemo(() => {
+  const filteredLibraryItems = useMemo(() => {
     const q = librarySearch.trim().toLowerCase()
-    return allLessons.filter(lesson => {
-      if (libraryTab !== 'all' && lesson.stepId !== libraryTab) return false
-      const watched = readSet.has(lesson.id)
+    return libraryItems.filter(item => {
+      const watched = readSet.has(item.id)
       if (libraryStatus === 'watched' && !watched) return false
       if (libraryStatus === 'unwatched' && watched) return false
-      if (q && !lesson.title.toLowerCase().includes(q)) return false
-      return true
+      return item.title.toLowerCase().includes(q)
     })
-  }, [allLessons, libraryTab, libraryStatus, librarySearch, readSet])
+  }, [libraryItems, libraryStatus, librarySearch, readSet])
 
   function updateProgress(updater: (current: SelfStudyProgress) => SelfStudyProgress) {
     setProgress(current => {
@@ -287,6 +283,7 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
 
   useEffect(() => {
     if (activeArticle && articleDialogRef.current && !articleDialogRef.current.open) {
+      if (activeArticle.embedUrl) markRead(activeArticle.id)
       articleDialogRef.current.showModal()
     }
   }, [activeArticle])
@@ -342,6 +339,19 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
     })
   }
 
+  function renderThumbnail(item: Pick<IntroArticle, 'id' | 'thumbnailUrl' | 'thumbnailVariant'>) {
+    return item.thumbnailUrl && !failedThumbs[item.id] ? (
+      <img
+        src={item.thumbnailUrl}
+        alt=""
+        className="overview-thumb-img"
+        onError={() => setFailedThumbs(curr => ({ ...curr, [item.id]: true }))}
+      />
+    ) : (
+      <GreenThumbnail variant={item.thumbnailVariant} />
+    )
+  }
+
   return (
     <div
       className="self-study-backdrop"
@@ -351,7 +361,7 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
       <div className="self-study-modal" role="dialog" aria-modal="true" aria-labelledby="ss-modal-title">
         <header className="ss-modal-header">
           <div>
-            <h1 id="ss-modal-title">Xin chào, Nguyễn Vân Anh ADMIN 👋</h1>
+            <h1 id="ss-modal-title">Xin chào, Nguyễn Thị Linh 👋</h1>
             <p>Để có thể bắt đầu sử dụng phần mềm AMIS Tài sản, bạn vui lòng thực hiện theo các bước sau</p>
           </div>
           <button
@@ -361,17 +371,16 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
             aria-label="Đóng hộp thoại Bắt đầu sử dụng"
             title="Đóng"
           >
-            <X size={20} />
+            <X size={16} />
           </button>
         </header>
 
         <div className="ss-modal-body">
-          {/* Left Card: Bắt đầu sử dụng + 5 Steps Accordion */}
           <section className="ss-left-card" aria-label="Bắt đầu sử dụng">
             <div className="ss-left-top">
               <h2>Bắt đầu sử dụng</h2>
               <div className="ss-overall-progress">
-                <div className="ss-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={overallPercent}>
+                <div className="ss-progress-bar" role="progressbar" aria-label="Tiến độ bắt đầu sử dụng" aria-valuenow={overallPercent}>
                   <div className="ss-progress-fill" style={{ width: `${overallPercent}%` }} />
                 </div>
                 <span>{overallPercent}%</span>
@@ -396,14 +405,14 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
                     >
                       <span className="ss-step-head-left">
                         <span className="ss-step-icon"><Icon size={16} /></span>
-                        <span className="ss-step-title">{step.order}. {step.title}</span>
+                        <span className="ss-step-title">{step.order}. <span>{step.title.replace(/^Bước \d+: /, '')}</span></span>
                       </span>
                       <span className="ss-step-head-right">
                         <span className="ss-step-mini-bar">
-                          <span className="ss-step-mini-fill" style={{ width: `${stepPct}%`, display: 'block' }} />
+                          <span className="ss-step-mini-fill" style={{ width: `${stepPct}%` }} />
                         </span>
                         <span className="ss-step-count">{doneCount}/{step.lessons.length}</span>
-                        <ChevronDown size={16} className={'ss-step-chevron' + (isOpen ? ' open' : '')} />
+                        <ChevronDown size={14} className={'ss-step-chevron' + (isOpen ? ' open' : '')} />
                       </span>
                     </button>
 
@@ -473,10 +482,9 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
             </div>
           </section>
 
-          {/* Right Column: 3 Compact Cards */}
           <aside className="ss-right-col" aria-label="Tài liệu và kênh hỗ trợ">
-            <section className="ss-right-card">
-              <h3>Giới thiệu tổng quan</h3>
+            <section className="ss-right-card" aria-labelledby="ss-overview-heading">
+              <h3 id="ss-overview-heading">Giới thiệu tổng quan</h3>
               <div className="ss-overview-list">
                 {introArticles.map(article => (
                   <button
@@ -485,23 +493,11 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
                     className="ss-overview-item"
                     onClick={() => setActiveArticle(article)}
                   >
-                    <span className="ss-overview-thumb">
-                      {article.thumbnailUrl && !failedThumbs[article.id] ? (
-                        <img
-                          src={article.thumbnailUrl}
-                          alt={article.title}
-                          className="overview-thumb-img"
-                          onError={() => setFailedThumbs(curr => ({ ...curr, [article.id]: true }))}
-                        />
-                      ) : (
-                        <GreenThumbnail variant={article.thumbnailVariant} />
-                      )}
-                      <span className="action-hover-image" />
-                      <span className="action-open-video">
-                        <Play size={10} fill="currentColor" style={{ marginLeft: 1 }} />
-                      </span>
+                    <span className="ss-overview-thumb" aria-hidden="true">
+                      {renderThumbnail(article)}
+                      <span className="action-open-video"><Play size={10} fill="currentColor" /></span>
                     </span>
-                    <span className="ss-overview-title" title={article.title}>{article.title}</span>
+                    <span>{article.title}</span>
                   </button>
                 ))}
               </div>
@@ -512,12 +508,10 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
               <div className="ss-link-list">
                 <button
                   type="button"
-                  className="ss-link-row"
+                  className="ss-link-row ss-video-link"
                   onClick={() => {
-                    setLibraryTab('all')
                     setLibrarySearch('')
                     setLibraryStatus('all')
-                    setLibraryMaximized(false)
                     setLibraryOpen(true)
                   }}
                 >
@@ -527,9 +521,9 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
                   </span>
                   <span className="ss-film-progress">
                     <span className="ss-film-progress-track">
-                      <span className="ss-film-progress-fill" style={{ width: `${viewedPercent}%`, display: 'block' }} />
+                      <span className="ss-film-progress-fill" style={{ width: `${viewedPercent}%` }} />
                     </span>
-                    <span>{viewedCount}/{allLessons.length}</span>
+                    <span>{viewedCount}/{libraryItems.length}</span>
                   </span>
                 </button>
 
@@ -561,46 +555,22 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
             <section className="ss-right-card">
               <h3>Kênh hỗ trợ phần mềm</h3>
               <div className="ss-link-list">
-                {supportChannels.map(channel => {
-                  const icon = channel.id === 'ava' ? (
+                <button type="button" className="ss-link-row ss-agent-link" onClick={onOpenAi}>
+                  <span className="ss-link-row-left">
                     <span className="ss-row-ava"><img src="/assets/icon-agent-ams.webp" alt="" /></span>
-                  ) : channel.id === 'support-chat' ? (
-                    <span className="ss-row-icon chat"><Headphones size={14} /></span>
-                  ) : channel.id === 'forum' ? (
-                    <span className="ss-row-icon forum"><MessageSquareText size={14} /></span>
-                  ) : (
-                    <span className="ss-row-icon community"><Users size={14} /></span>
-                  )
-                  return channel.url ? (
-                    <a
-                      key={channel.id}
-                      href={channel.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ss-link-row"
-                    >
-                      <span className="ss-link-row-left">
-                        {icon}
-                        <span>{channel.title}</span>
-                      </span>
-                    </a>
-                  ) : (
-                    <button
-                      key={channel.id}
-                      type="button"
-                      className="ss-link-row"
-                      onClick={() => {
-                        if (channel.id === 'ava') onOpenAi()
-                        else setNotice(`Đã mở ${channel.title}.`)
-                      }}
-                    >
-                      <span className="ss-link-row-left">
-                        {icon}
-                        <span>{channel.title}</span>
-                      </span>
-                    </button>
-                  )
-                })}
+                    <span className="ss-agent-label">Chat với Agent Tài sản</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="ss-link-row"
+                  onClick={() => setNotice('Đã mở Chat với nhân viên hỗ trợ.')}
+                >
+                  <span className="ss-link-row-left">
+                    <span className="ss-row-icon chat"><MessageCircle size={15} /></span>
+                    <span>Chat với nhân viên hỗ trợ</span>
+                  </span>
+                </button>
               </div>
             </section>
           </aside>
@@ -729,110 +699,85 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
       {libraryOpen && (
         <dialog
           ref={libraryDialogRef}
-          className={'study-library-dialog' + (libraryMaximized ? ' maximized' : '')}
+          className="study-library-dialog"
+          aria-labelledby="ss-library-title"
           onClose={() => setLibraryOpen(false)}
         >
           <div className="dialog-head library-modal-head">
-            <div className="library-head-left">
-              <h2>Phim hướng dẫn sử dụng</h2>
-              <div className="library-head-progress">
-                <span>Đã xem {viewedCount}/{allLessons.length} phim</span>
-                <div className="library-head-track" role="progressbar" aria-valuemin={0} aria-valuemax={allLessons.length} aria-valuenow={viewedCount}>
-                  <div className="library-head-fill" style={{ width: `${viewedPercent}%` }} />
-                </div>
+            <h2 id="ss-library-title">Phim hướng dẫn sử dụng</h2>
+            <div className="library-head-progress">
+              <div
+                className="library-head-track"
+                role="progressbar"
+                aria-label="Tiến độ xem phim"
+                aria-valuemax={libraryItems.length}
+                aria-valuenow={viewedCount}
+              >
+                <div className="library-head-fill" style={{ width: `${viewedPercent}%` }} />
               </div>
+              <span>{viewedCount}/{libraryItems.length}</span>
             </div>
-            <div className="study-preview-head-actions">
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => setLibraryMaximized(v => !v)}
-                aria-label={libraryMaximized ? 'Thu nhỏ' : 'Phóng to'}
-                title={libraryMaximized ? 'Thu nhỏ' : 'Phóng to'}
-              >
-                {libraryMaximized ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-              </button>
-              <button type="button" className="icon-button" onClick={() => setLibraryOpen(false)} aria-label="Đóng">
-                <X size={18} />
-              </button>
-            </div>
-          </div>
-
-          <div className="library-tabs" role="tablist" aria-label="Lọc phim theo bước">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={libraryTab === 'all'}
-              className={'library-tab' + (libraryTab === 'all' ? ' active' : '')}
-              onClick={() => setLibraryTab('all')}
-            >
-              Tất cả
+            <button type="button" className="icon-button" onClick={() => setLibraryOpen(false)} aria-label="Đóng">
+              <X size={18} />
             </button>
-            {onboardingSteps.map(step => (
-              <button
-                key={step.id}
-                type="button"
-                role="tab"
-                aria-selected={libraryTab === step.id}
-                className={'library-tab' + (libraryTab === step.id ? ' active' : '')}
-                onClick={() => setLibraryTab(step.id)}
-              >
-                {step.title}
-              </button>
-            ))}
           </div>
 
           <div className="library-toolbar">
             <label className="library-search">
-              <Search size={15} />
+              <Search size={16} />
               <input
                 type="search"
                 value={librarySearch}
-                onChange={e => setLibrarySearch(e.target.value)}
-                placeholder="Tìm kiếm"
+                onChange={event => setLibrarySearch(event.target.value)}
+                placeholder="Tìm kiếm theo tên..."
                 aria-label="Tìm kiếm phim hướng dẫn"
               />
             </label>
-            <div className="library-status-wrap">
+            <label className="library-status-wrap">
+              <span>Trạng thái:</span>
               <select
                 aria-label="Lọc theo trạng thái xem"
                 value={libraryStatus}
-                onChange={e => setLibraryStatus(e.target.value as 'all' | 'unwatched' | 'watched')}
+                onChange={event => setLibraryStatus(event.target.value as typeof libraryStatus)}
               >
-                <option value="all">Tất cả trạng thái</option>
-                <option value="unwatched">Chưa xem</option>
+                <option value="all">Tất cả</option>
                 <option value="watched">Đã xem</option>
+                <option value="unwatched">Chưa xem</option>
               </select>
               <ChevronDown size={15} className="library-status-caret" />
-            </div>
+            </label>
           </div>
 
           <div className="library-grid-body">
-            {filteredLibraryLessons.length === 0 ? (
+            {filteredLibraryItems.length === 0 ? (
               <div className="library-no-results">
                 Không tìm thấy phim hướng dẫn phù hợp với điều kiện lọc.
               </div>
             ) : (
               <div className="library-video-grid">
-                {filteredLibraryLessons.map(lesson => {
-                  const watched = readSet.has(lesson.id)
+                {filteredLibraryItems.map(item => {
+                  const lesson = 'stepId' in item ? item : null
+
                   return (
-                    <div key={lesson.id} className="library-video-card">
+                    <div key={item.id} className="library-video-card">
                       <button
                         type="button"
                         className="image-step-btn"
-                        onClick={() => setActiveLesson(lesson)}
-                        aria-label={`Xem phim hướng dẫn ${lesson.title}`}
+                        onClick={() => {
+                          if ('stepId' in item) setActiveLesson(item)
+                          else setActiveArticle(item)
+                        }}
+                        aria-label={`Xem phim hướng dẫn ${item.title}`}
                       >
-                        <GreenThumbnail variant={lesson.thumbnailVariant} />
+                        {renderThumbnail(item)}
                         <span className="action-hover-image" />
                         <span className="action-open-video">
-                          <Play size={13} fill="currentColor" style={{ marginLeft: 2 }} />
+                          <Play size={19} fill="currentColor" />
                         </span>
-                        {watched && <span className="status-viewed">Đã xem</span>}
+                        {readSet.has(item.id) && <span className="status-viewed">Đã xem</span>}
                       </button>
-                      <div className="library-card-title" title={lesson.title}>{lesson.title}</div>
-                      {lesson.externalUrl ? (
+                      <div className="library-card-title">{item.title}</div>
+                      {lesson?.externalUrl ? (
                         <a
                           href={lesson.externalUrl}
                           target="_blank"
@@ -842,7 +787,7 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
                           <span>Sử dụng ngay</span>
                           <ArrowRight size={13} />
                         </a>
-                      ) : (
+                      ) : lesson && (
                         <button
                           type="button"
                           className="use-now-btn"
@@ -860,12 +805,6 @@ export function SelfStudyPage({ onClose, onUseFeature, onOpenAi, onProgressChang
                 })}
               </div>
             )}
-          </div>
-
-          <div className="dialog-actions library-modal-foot">
-            <button type="button" className="button primary study-complete-btn" onClick={() => setLibraryOpen(false)}>
-              Đóng
-            </button>
           </div>
         </dialog>
       )}

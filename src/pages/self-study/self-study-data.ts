@@ -450,18 +450,6 @@ export const videoLibraryTopics = [
   'Mobile',
 ] as const
 
-export const supportChannels: readonly {
-  id: 'ava' | 'support-chat' | 'forum' | 'community'
-  title: string
-  description?: string
-  url?: string
-}[] = [
-  { id: 'ava', title: 'Trợ lý số MISA AVA', description: 'Hướng dẫn sử dụng phần mềm chi tiết' },
-  { id: 'support-chat', title: 'Chat với nhân viên hỗ trợ' },
-  { id: 'forum', title: 'Diễn đàn MISA', url: 'https://forum.misa.vn/' },
-  { id: 'community', title: 'Cộng đồng hỗ trợ MISA AMIS', url: 'https://www.facebook.com/groups/hotroamis/' },
-]
-
 export const SELF_STUDY_STORAGE_KEY = 'amis-ams-self-study-progress:3M78WFJS'
 
 export interface SelfStudyProgress {
