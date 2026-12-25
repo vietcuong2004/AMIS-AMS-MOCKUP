@@ -1,0 +1,1 @@
+export default { Common: { confirm: 'Đồng ý', cancel: 'Hủy' }, Login: { title: 'Đăng nhập', username: 'Tên đăng nhập', password: 'Mật khẩu', submit: 'Đăng nhập', failed: 'Đăng nhập không thành công' } };

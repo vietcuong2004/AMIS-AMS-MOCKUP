@@ -1,0 +1,28 @@
+export default {
+  Common: {
+    Close: 'Đóng',
+    Save: 'Lưu',
+    Cancel: 'Hủy',
+    Delete: 'Xóa',
+    Confirm: 'Xác nhận',
+    Search: 'Tìm kiếm',
+    Retry: 'Thử lại',
+    Loading: 'Đang tải dữ liệu…',
+    UnsavedChanges: 'Bỏ các thay đổi chưa lưu?',
+  },
+  Shell: {
+    AppTitle: 'Tài sản',
+    Dashboard: 'Tổng quan',
+    AssetList: 'Danh sách tài sản',
+    AssetType: 'Loại tài sản',
+    AssetLocation: 'Vị trí tài sản',
+    AccessLog: 'Nhật ký truy cập',
+    Audit: 'Kiểm kê',
+    CarCalendar: 'Phân xe',
+    FleetList: 'Danh sách xe',
+    Dispatch: 'Chờ điều phối',
+    WorkflowSettings: 'Quy trình đặt xe',
+    CompanyWorkflow: 'Đi xe công ty',
+    SelfManagedWorkflow: 'Bộ phận tự túc phương tiện',
+  },
+}

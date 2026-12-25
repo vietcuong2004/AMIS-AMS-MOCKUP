@@ -1,0 +1,28 @@
+export default {
+  Common: {
+    Close: 'Close',
+    Save: 'Save',
+    Cancel: 'Cancel',
+    Delete: 'Delete',
+    Confirm: 'Confirm',
+    Search: 'Search',
+    Retry: 'Retry',
+    Loading: 'Loading…',
+    UnsavedChanges: 'Discard unsaved changes?',
+  },
+  Shell: {
+    AppTitle: 'Assets',
+    Dashboard: 'Dashboard',
+    AssetList: 'Asset List',
+    AssetType: 'Asset Type',
+    AssetLocation: 'Asset Location',
+    AccessLog: 'Access Log',
+    Audit: 'Inventory',
+    CarCalendar: 'Vehicle Assignment',
+    FleetList: 'Fleet List',
+    Dispatch: 'Pending Dispatch',
+    WorkflowSettings: 'Booking Workflow',
+    CompanyWorkflow: 'Company Vehicle',
+    SelfManagedWorkflow: 'Self-Managed Vehicle',
+  },
+}

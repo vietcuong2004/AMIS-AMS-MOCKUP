@@ -1,0 +1,2 @@
+<template><button class="ms-button" :class="`ms-button--${variant}`" :type="type" :disabled="disabled || loading" @click="$emit('click', $event)"><slot>{{ label }}</slot></button></template>
+<script>export default { name: 'MsButton', props: { label: { type: String, default: '' }, variant: { type: String, default: 'primary' }, type: { type: String, default: 'button' }, disabled: Boolean, loading: Boolean }, emits: ['click'] };</script>

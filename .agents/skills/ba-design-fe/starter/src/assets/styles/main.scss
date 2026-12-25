@@ -1,0 +1,12 @@
+@use './tokens' as t;
+:root { font-family: system-ui, sans-serif; color: #1f2937; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+.ms-field { display: grid; gap: 5px; }
+.ms-field input, .ms-field select { min-height: 36px; padding: 7px 10px; border: 1px solid t.$border; border-radius: t.$radius; }
+.ms-error { color: t.$danger; font-size: 12px; }
+.ms-button { padding: 8px 14px; border: 0; border-radius: t.$radius; cursor: pointer; background: t.$primary; color: white; }
+.ms-button:disabled { opacity: .5; cursor: not-allowed; }
+.ms-button--secondary { background: #475569; }
+.ms-button--danger { background: t.$danger; }
