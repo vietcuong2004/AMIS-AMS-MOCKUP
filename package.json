@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch server/index.mjs --dev",
+    "dev": "node --watch-path=server server/index.mjs --dev",
     "build": "vite build",
     "test": "node --test",
     "start": "node server/index.mjs",

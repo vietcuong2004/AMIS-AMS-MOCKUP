@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMIS Tài sản — Kiểm kê chi tiết</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #089B62;
+      --primary-hover: #078653;
+      --primary-light: #E5F3ED;
+      --row-hover: #F5FAF7;
+      --bg: #F5F5F5;
+      --surface: #FFFFFF;
+      --text-primary: #212121;
+      --text-secondary: #666666;
+      --text-icon: #909090;
+      --text-placeholder: #BDBDBD;
+      --border: #E0E0E0;
+      --border-strong: #D5D5D5;
+      --table-header: #EBEDEF;
+      --error: #E54848;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-primary);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 4-Zone Root Layout */
+    .app-root {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .app-layout {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* 1. Global Header */
+    .global-header {
+      height: 56px;
+      flex-shrink: 0;
+      background: var(--primary);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: #fff;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .icon-btn-header {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .icon-btn-header:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .header-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: var(--error);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 16px;
+      text-align: center;
+      border: 1.5px solid var(--primary);
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-name {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 28px;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    .org-selector {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 340px;
+      max-width: 36vw;
+      height: 36px;
+      padding: 0 12px;
+      background: #fff;
+      color: var(--text-primary);
+      border: none;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .org-selector span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .ava-avatar, .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1.5px solid #fff;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 2. Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Navigation Sidebar */
+    .nav-sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: width 0.2s ease, padding 0.2s ease;
+      overflow: hidden;
+    }
+
+    .nav-sidebar.collapsed {
+      width: 64px;
+      padding: 16px 8px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1;
+      padding-right: 2px;
+    }
+
+    .nav-item {
+      height: 40px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px 0 12px;
+      border-radius: var(--radius);
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .nav-item:hover {
+      background: var(--bg);
+    }
+
+    .nav-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .nav-item.active .nav-icon {
+      color: var(--primary);
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--text-icon);
+      flex-shrink: 0;
+    }
+
+    .nav-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-suffix {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .nav-badge {
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: var(--error);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    .nav-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-icon);
+    }
+
+    .nav-sidebar.collapsed .nav-label,
+    .nav-sidebar.collapsed .nav-suffix {
+      display: none;
+    }
+
+    .nav-sidebar.collapsed .nav-item {
+      justify-content: center;
+      padding: 0;
+    }
+
+    .nav-sidebar.collapsed .nav-item-left {
+      justify-content: center;
+      flex: 0;
+    }
+
+    .sidebar-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 8px;
+      border-top: 1px solid var(--bg);
+    }
+
+    .nav-sidebar.collapsed .sidebar-footer {
+      justify-content: center;
+    }
+
+    .collapse-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .collapse-btn:hover {
+      background: #e9ecef;
+    }
+
+    /* 3. Main Content */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .page-header {
+      height: 56px;
+      flex-shrink: 0;
+      background: var(--surface);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 28px;
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      height: 36px;
+      padding: 0 14px 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Tab Navigation */
+    .tab-bar {
+      height: 40px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 8px;
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    .tab-item {
+      position: relative;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    .tab-item:hover {
+      color: var(--primary);
+    }
+
+    .tab-item.active {
+      color: var(--primary);
+    }
+
+    .tab-item.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    /* List Container */
+    .list-outer {
+      flex: 1;
+      min-height: 0;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .inventory-card {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      height: 60px;
+      flex-shrink: 0;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 270px;
+      max-width: 100%;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-icon);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-placeholder);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn-tool {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn-tool:hover {
+      background: var(--bg);
+      border-color: #bcbcbc;
+    }
+
+    /* Data Grid — Real Horizontal + Vertical Scroll */
+    .grid-scroll {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: auto;
+      border-top: 1px solid var(--border-strong);
+    }
+
+    .grid-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .grid-scroll::-webkit-scrollbar-track {
+      background: #F4F5F7;
+    }
+
+    .grid-scroll::-webkit-scrollbar-thumb {
+      background: #C9CDD4;
+      border-radius: 9999px;
+    }
+
+    .grid-scroll::-webkit-scrollbar-thumb:hover {
+      background: #A9B0BA;
+    }
+
+    table.data-grid {
+      width: 1646px;
+      min-width: 1646px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    table.data-grid thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 34px;
+      background: var(--table-header);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      padding: 0 14px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border-strong);
+    }
+
+    table.data-grid thead th:last-child {
+      border-right: none;
+    }
+
+    table.data-grid thead th.col-center,
+    table.data-grid tbody td.col-center {
+      text-align: center;
+    }
+
+    table.data-grid tbody tr {
+      background: var(--surface);
+      transition: background 0.12s;
+    }
+
+    table.data-grid tbody tr:hover {
+      background: var(--row-hover);
+    }
+
+    table.data-grid tbody td {
+      height: 35px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-bottom: 1px solid var(--border-strong);
+      vertical-align: middle;
+    }
+
+    .link-cell {
+      color: var(--primary);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .link-cell:hover {
+      text-decoration: underline;
+    }
+
+    /* Pagination */
+    .pagination {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .pag-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pag-label {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .page-size-select {
+      width: 86px;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .page-size-select:focus {
+      border-color: var(--primary);
+    }
+
+    .pag-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pag-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pag-btn:hover:not(:disabled) {
+      background: var(--bg);
+      color: var(--text-primary);
+    }
+
+    .pag-btn:disabled {
+      color: var(--text-placeholder);
+      cursor: not-allowed;
+    }
+
+    /* 4. Application Sidebar (Right Rail) */
+    .app-sidebar {
+      width: 60px;
+      flex-shrink: 0;
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .shortcut-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      overflow-y: auto;
+      padding: 2px 6px;
+    }
+
+    .shortcut-btn {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s;
+      flex-shrink: 0;
+    }
+
+    .shortcut-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .shortcut-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--error);
+      border: 1.5px solid #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-root">
+    <!-- Left Shell: Global Header + Workspace -->
+    <div class="app-layout">
+      <!-- 1. Global Header -->
+      <header class="global-header">
+        <div class="header-left">
+          <button class="icon-btn-header" title="Chuyển ứng dụng" aria-label="App Launcher">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/>
+              <circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>
+              <circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/>
+            </svg>
+          </button>
+
+          <div class="app-logo">
+            <div class="logo-mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+              </svg>
+            </div>
+            <span class="app-name">Tài sản</span>
+          </div>
+
+          <button class="org-selector" title="Công Ty Thương mại Dịch vụ Đông Phong">
+            <span>Công Ty Thương mại Dịch vụ Đông Phon...</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="header-right">
+          <button class="icon-btn-header" title="Thêm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+          <button class="icon-btn-header" title="Giỏ hàng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            <span class="header-badge">2</span>
+          </button>
+          <button class="ava-avatar" title="Trợ lý số MISA AVA">AI</button>
+          <button class="icon-btn-header" title="Thông báo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="header-badge">3</span>
+          </button>
+          <button class="icon-btn-header" title="Trợ giúp">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          </button>
+          <button class="icon-btn-header" title="Tùy chọn mở rộng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="8" cy="12" r="1"/></svg>
+          </button>
+          <button class="icon-btn-header" title="Thiết lập">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+          <button class="user-avatar" title="Tài khoản">NV</button>
+        </div>
+      </header>
+
+      <!-- 2. Workspace -->
+      <div class="workspace">
+        <!-- Navigation Sidebar -->
+        <aside class="nav-sidebar" id="navSidebar">
+          <nav class="nav-menu" id="navMenu"></nav>
+          <div class="sidebar-footer">
+            <button class="collapse-btn" id="btnCollapseNav" title="Thu gọn menu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+          <div class="page-header">
+            <h1 class="page-title">Kiểm kê</h1>
+            <button class="btn-primary" id="btnSchedule">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>Lập lịch kiểm kê</span>
+            </button>
+          </div>
+
+          <div class="tab-bar" role="tablist">
+            <button class="tab-item active" data-tab="detail">Kiểm kê chi tiết</button>
+            <button class="tab-item" data-tab="qty">Kiểm kê số lượng</button>
+            <button class="tab-item" data-tab="summary">Tổng hợp kiểm kê chi tiết</button>
+          </div>
+
+          <div class="list-outer">
+            <section class="inventory-card">
+              <div class="toolbar">
+                <div class="search-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input class="search-input" id="searchInput" type="text" placeholder="Tìm kiếm nội dung kiểm kê" />
+                </div>
+
+                <div class="toolbar-actions">
+                  <button class="icon-btn-tool" id="btnRefresh" title="Làm mới">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  </button>
+                  <button class="icon-btn-tool" title="Bộ lọc">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  </button>
+                  <button class="icon-btn-tool" title="Xuất dữ liệu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                  </button>
+                  <button class="icon-btn-tool" title="Thiết lập cột">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Real scrollable Data Grid -->
+              <div class="grid-scroll">
+                <table class="data-grid">
+                  <colgroup>
+                    <col style="width: 128px" />
+                    <col style="width: 380px" />
+                    <col style="width: 130px" />
+                    <col style="width: 216px" />
+                    <col style="width: 216px" />
+                    <col style="width: 216px" />
+                    <col style="width: 216px" />
+                    <col style="width: 144px" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th class="col-center">Ngày tạo lịch</th>
+                      <th>Mục đích</th>
+                      <th class="col-center">Đến ngày</th>
+                      <th>Đơn vị kiểm kê</th>
+                      <th>Vị trí tài sản</th>
+                      <th>Nhóm tài sản</th>
+                      <th>Loại tài sản</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableBody"></tbody>
+                </table>
+              </div>
+
+              <!-- Pagination -->
+              <div class="pagination">
+                <div>Tổng số: <strong id="totalCount">26</strong></div>
+                <div class="pag-right">
+                  <span class="pag-label">Số dòng/trang</span>
+                  <select class="page-size-select" id="pageSizeSelect">
+                    <option value="20" selected>20</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                  </select>
+                  <strong id="pageRange">1 - 20</strong>
+                  <div class="pag-btns">
+                    <button class="pag-btn" id="btnFirst" title="Trang đầu">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+                    </button>
+                    <button class="pag-btn" id="btnPrev" title="Trang trước">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <button class="pag-btn" id="btnNext" title="Trang sau">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                    <button class="pag-btn" id="btnLast" title="Trang cuối">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- 4. Application Sidebar (Right Utility Rail) -->
+    <aside class="app-sidebar">
+      <div class="shortcut-list" id="shortcutList"></div>
+      <button class="collapse-btn" title="Thu gọn thanh tiện ích">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </aside>
+  </div>
+
+  <script>
+    const MENU_ITEMS = [
+      { label: "Tổng quan", icon: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>' },
+      { label: "Tài sản", icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', arrow: true },
+      { label: "Vật tư - Linh kiện", icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>', arrow: true },
+      { label: "Cấp phát - Thu hồi", icon: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>' },
+      { label: "Điều chuyển...", icon: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>', badge: "14", arrow: true },
+      { label: "Sửa chữa", icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>', arrow: true },
+      { label: "Bảo dưỡng", icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>', arrow: true },
+      { label: "Mất - Hủy - Thanh lý", icon: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>' },
+      { label: "Việc cần làm", icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/>', badge: "21" },
+      { label: "Kiểm kê", icon: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>', active: true },
+      { label: "Kiểm đếm", icon: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>' },
+      { label: "Kiểm tra hàng ngày", icon: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>' },
+      { label: "Khấu hao - Phân ...", icon: '<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>', arrow: true },
+      { label: "Báo cáo", icon: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10Z"/>' },
+      { label: "Quá trình sử dụng", icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>' },
+      { label: "Hệ thống", icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>', arrow: true },
+      { label: "Thùng rác", icon: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>', arrow: true },
+    ];
+
+    const ROWS = [
+      ["25/12/2026", "Kiểm kê tài sản tại Công Ty Thương mại Dịch vụ Đông Phong", "25/12/2026", "Công Ty Thương mại Dịch vụ Đông Phong", "Tất cả", "Tất cả", "Tất cả", "Đang kiểm kê"],
+      ["25/12/2026", "Kiểm kê tài sản tại ĐƠN VỊ PDMANH 1 2 3 4 5 6 7", "25/12/2026", "ĐƠN VỊ PDMANH 1 2 3 4", "Tất cả", "Tất cả", "Tất cả", "Đang kiểm kê"],
+      ["06/11/2026", "Kiểm kê tài sản tại Đơn vị Hùng 1 đến ngày 06/11/2026", "06/11/2026", "Đơn vị Hùng 1", "Tất cả", "Tất cả", "Tất cả", "Đang kiểm kê"],
+      ["06/11/2026", "Kiểm kê tài sản tại Đơn vị Ptluyen 1 đến ngày 06/11/2026", "06/11/2026", "Đơn vị Ptluyen 1", "Tất cả", "Tất cả", "Tất cả", "Đang kiểm kê"],
+      ["06/11/2026", "Kiểm kê tài sản tại KHO Yên Nghĩa đến ngày 06/11/2026", "06/11/2026", "KHO Yên Nghĩa", "Tất cả", "Tất cả", "Tất cả", "Chưa kiểm kê"],
+      ["05/11/2026", "Kiểm kê tài sản tại ĐƠN VỊ PDMANH", "05/11/2026", "ĐƠN VỊ PDMANH", "Tất cả", "Tất cả", "Tất cả", "Đang kiểm kê"],
+      ["21/09/2026", "Kiểm kê tài sản tại Cơ cấu dtkien HN 1a", "21/09/2026", "Cơ cấu dtkien HN 1a", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["21/09/2026", "Kiểm kê tài sản tại Cơ cấu dtkien HN 1a (đợt 2)", "21/09/2026", "Cơ cấu dtkien HN 1a", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["21/09/2026", "Kiểm kê tài sản tại Đơn vị Ptluyen 1 đến ngày 21/09/2026", "21/09/2026", "Đơn vị Ptluyen 1", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["21/09/2026", "Kiểm kê tài sản tại uuuu test cập nhật đổi misacode", "21/09/2026", "uuuu test cập nhật đổi misacode", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["14/09/2026", "Kiểm kê tài sản tại Đơn vị PDMANH 1 1", "14/09/2026", "Đơn vị PDMANH 1 1", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["09/09/2026", "quang ngu", "09/09/2026", "Văn phòng Test Đồng bộ", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["12/08/2026", "Kiểm kê tài sản tại Đơn vị PDMANH 1 1 đến ngày 12/08/2026", "12/08/2026", "Đơn vị PDMANH 1 1", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["12/08/2026", "Kiểm kê tài sản tại ĐƠN VỊ PDMANH 1 2 3 4 5 6 7", "12/08/2026", "ĐƠN VỊ PDMANH 1 2 3 4", "-", "-", "-", "Đã kiểm kê"],
+      ["12/08/2026", "Kiểm kê tài sản tại Văn phòng Test Đồng bộ", "12/08/2026", "Văn phòng Test Đồng bộ", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["03/08/2026", "Kiểm kê tài sản tại ĐƠN VỊ PDMANH 1 2 3 4 5 6 7", "30/07/2026", "ĐƠN VỊ PDMANH 1 2 3 4", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["09/06/2026", "Kiểm kê tài sản tại Công Ty Thương mại & Dịch vụ", "09/06/2026", "Công Ty Thương mại Dịch vụ", "Tất cả", "Đồ dùng văn phòng", "TS theo số lượng", "Đã kiểm kê"],
+      ["-", "Kiểm kê tài sản tại 00 Công ty Thương mại & Dịch vụ", "05/02/2026", "Công Ty Thương mại Dịch vụ", "-", "-", "-", "Đã kiểm kê"],
+      ["30/12/2025", "Kiểm kê tài sản tại 00 Công ty Thương mại & Dịch vụ", "30/12/2025", "Công Ty Thương mại Dịch vụ", "-", "-", "-", "Đã kiểm kê"],
+      ["03/12/2025", "Kiểm kê tài sản tại 00 Công ty Thương mại & Dịch vụ", "03/12/2025", "Công Ty Thương mại Dịch vụ", "Tất cả", "Thảm", "-", "Đã kiểm kê"],
+      ["18/11/2025", "Kiểm kê tài sản tại Chi nhánh miền Trung đợt 4", "18/11/2025", "Chi nhánh miền Trung", "Tất cả", "Thiết bị văn phòng", "Tất cả", "Đã kiểm kê"],
+      ["05/11/2025", "Kiểm kê tài sản tại Văn phòng Hà Nội quý 4", "05/11/2025", "Văn phòng Hà Nội", "Tầng 3", "Máy tính & CNTT", "TS cố định", "Đã kiểm kê"],
+      ["20/10/2025", "Kiểm kê định kỳ kho vật tư Cầu Giấy", "20/10/2025", "Kho Cầu Giấy", "Khu A", "Công cụ dụng cụ", "TS theo số lượng", "Đã kiểm kê"],
+      ["02/10/2025", "Kiểm kê tài sản tại Chi nhánh miền Nam", "02/10/2025", "Chi nhánh miền Nam", "Tất cả", "Tất cả", "Tất cả", "Đã kiểm kê"],
+      ["15/09/2025", "Kiểm kê đột xuất phòng Kế toán", "15/09/2025", "Phòng Kế toán", "Tầng 2", "Đồ dùng văn phòng", "Tất cả", "Đã kiểm kê"],
+      ["01/09/2025", "Kiểm kê tài sản cố định đầu quý 3/2025", "01/09/2025", "Công Ty Thương mại Dịch vụ Đông Phong", "Tất cả", "Tất cả", "TS cố định", "Đã kiểm kê"],
+    ];
+
+    const SHORTCUTS = [
+      { bg: "#E0F2FE", color: "#0284C7", title: "Trợ lý", icon: '<circle cx="12" cy="12" r="9"/>' },
+      { bg: "#DBEAFE", color: "#2563EB", title: "Chat", dot: true, icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>' },
+      { bg: "#DBEAFE", color: "#1D4ED8", title: "Lịch", icon: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>' },
+      { bg: "#E0F2FE", color: "#0284C7", title: "Email", icon: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>' },
+      { bg: "#FEF3C7", color: "#D97706", title: "Ghi chú", icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>' },
+      { bg: "#DBEAFE", color: "#2563EB", title: "Tài liệu", icon: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/>' },
+      { bg: "#EDE9FE", color: "#7C3AED", title: "Danh bạ", icon: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>' },
+      { bg: "#EDE9FE", color: "#6D28D9", title: "Điện thoại", icon: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/>' },
+      { bg: "#FFEDD5", color: "#EA580C", title: "AI", icon: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>' },
+      { bg: "#DCFCE7", color: "#16A34A", title: "Tiện ích", icon: '<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>' },
+      { bg: "#E0E7FF", color: "#4338CA", title: "Hỗ trợ", icon: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>' },
+      { bg: "#F5F5F5", color: "#666666", title: "Thiết lập", icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/>' },
+    ];
+
+    // Render Menu
+    document.getElementById("navMenu").innerHTML = MENU_ITEMS.map(m => `
+      <button class="nav-item ${m.active ? "active" : ""}" title="${m.label}">
+        <span class="nav-item-left">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
+          <span class="nav-label">${m.label}</span>
+        </span>
+        ${m.badge || m.arrow ? `
+          <span class="nav-suffix">
+            ${m.badge ? `<span class="nav-badge">${m.badge}</span>` : ""}
+            ${m.arrow ? `<svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>` : ""}
+          </span>
+        ` : ""}
+      </button>
+    `).join("");
+
+    // Render Right QuickAppDock Shortcuts (12 original MISA SVGs from public/assets/rail-icons)
+    document.getElementById("shortcutList").innerHTML = `
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Quy trình"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgMjRDMCA0LjggNC44IDAgMjQgMEM0My4yIDAgNDggNC44IDQ4IDI0QzQ4IDQzLjIgNDMuMiA0OCAyNCA0OEM0LjggNDggMCA0My4yIDAgMjRaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMTc3XzI3KSIvPgo8cGF0aCBkPSJNMjQgMTAuMjAwMUMzMS42MjEzIDEwLjIwMDMgMzcuNzk5NSAxNi4zNzg3IDM3Ljc5OTUgMjQuMDAwMUMzNy43OTk1IDMxLjYyMTQgMzEuNjIxMyAzNy43OTk5IDI0IDM3LjhDMTYuMzc4NyAzNy44IDEwLjIgMzEuNjIxNSAxMC4yIDI0LjAwMDFDMTAuMiAxNi4zNzg2IDE2LjM3ODYgMTAuMjAwMSAyNCAxMC4yMDAxWk0yNCAxNS4wMDAxQzE5LjAyOTUgMTUuMDAwMSAxNSAxOS4wMjk1IDE1IDI0LjAwMDFDMTUuMDAwMSAyOC45NzA1IDE5LjAyOTUgMzMgMjQgMzNDMjguOTcwNSAzMi45OTk5IDMzIDI4Ljk3MDUgMzMuMDAwMSAyNC4wMDAxQzMzLjAwMDEgMTkuMDI5NiAyOC45NzA2IDE1LjAwMDIgMjQgMTUuMDAwMVoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIG9wYWNpdHk9IjAuNyIgZD0iTTM3LjggMjUuMzYwNkMzNy43NTkgMjcuMTgwNyAzNy4xMTkyIDI4Ljk2NTIgMzYuMyAzMC42QzM1LjQ4MDggMzIuMjM0OCAzMy43MjE3IDM0LjA1NzkgMzEuOCAzNS40TDI4LjIgMzEuOThDMjkuMzI5NCAzMS4zMTEzIDMyLjE1MyAyOS43MzMzIDMyLjY4IDI1LjJMMzcuOCAyNS4zNjA2WiIgZmlsbD0idXJsKCNwYWludDFfbGluZWFyXzE3N18yNykiIGZpbGwtb3BhY2l0eT0iMC4yNCIvPgo8cGF0aCBkPSJNMzMuNiAzNi44OTI5QzMzLjYgMzcuMDEyMSAzMy41Nzc5IDM3LjEzMDIgMzMuNTM0OCAzNy4yNDAzQzMzLjQ5MTggMzcuMzUwNCAzMy40Mjg3IDM3LjQ1MDUgMzMuMzQ5MiAzNy41MzQ3QzMzLjI2OTcgMzcuNjE5IDMzLjE3NTMgMzcuNjg1OCAzMy4wNzE0IDM3LjczMTNDMzIuOTY3NiAzNy43NzY4IDMyLjg1NjMgMzcuODAwMSAzMi43NDM5IDM3LjhIMjRDMjQgMzcuOCAyNCAzNC4xNTI1IDI0IDMzQzI1IDMzIDI2LjQgMzMgMjcuNjEyMyAzMi4yOEwyOC4xNTIyIDMxLjk5MjdDMjguMzExMSAzMS45MDM1IDI4LjUxODUgMzEuNzk3NiAyOC43NSAzMS44MDAyQzI4LjkyOTMgMzEuODEzOCAyOS4xODI4IDMxLjg4MDUgMjkuMzI4MSAzMS45OTI3TDI5LjUzNjcgMzIuMjE0TDMzLjM4MzggMzYuMjk1NEMzMy41MjIzIDM2LjQ1OTggMzMuNTk5MiAzNi42NzI0IDMzLjYgMzYuODkyOVoiIGZpbGw9IndoaXRlIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMTc3XzI3IiB4MT0iMjQiIHkxPSIwIiB4Mj0iMjQiIHkyPSI0OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjM0RDOUY5Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAyQTNFQyIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MV9saW5lYXJfMTc3XzI3IiB4MT0iMzEuNzY4OSIgeTE9IjM0LjA1NzkiIHgyPSIzNS40NDE5IiB5Mj0iMjguNTc1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMkUzRTUxIi8+CjxzdG9wIG9mZnNldD0iMC4wOSIgc3RvcC1jb2xvcj0iIzJFM0U1MSIgc3RvcC1vcGFjaXR5PSIwLjgzOSIvPgo8c3RvcCBvZmZzZXQ9IjAuNzYiIHN0b3AtY29sb3I9IiMyRTNFNTEiIHN0b3Atb3BhY2l0eT0iMC4wNzEiLz4KPHN0b3Agb2Zmc2V0PSIwLjg4IiBzdG9wLWNvbG9yPSIjMkUzRTUxIiBzdG9wLW9wYWNpdHk9IjAuMDIiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMkUzRTUxIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt="Quy trình" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Nhắn tin trao đổi"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgNDBDMCA4IDggMCA0MCAwQzcyIDAgODAgOCA4MCA0MEM4MCA3MiA3MiA4MCA0MCA4MEM4IDgwIDAgNzIgMCA0MFoiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl80MDk5XzExMDA4NikiLz4KPGcgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZF80MDk5XzExMDA4NikiPgo8bWFzayBpZD0icGF0aC0yLWluc2lkZS0xXzQwOTlfMTEwMDg2IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNNDAgNjRDNTMuMjU0OCA2NCA2NCA1My4yNTQ4IDY0IDQwQzY0IDI2Ljc0NTIgNTMuMjU0OCAxNiA0MCAxNkMyNi43NDUyIDE2IDE2IDI2Ljc0NTIgMTYgNDBDMTYgNDQuNDAxNCAxNy4xODQ4IDQ4LjUyNjEgMTkuMjUyOSA1Mi4wNzI1TDE2LjQ2MDUgNjIuMzExNUMxNi4yNTY5IDYzLjA1OCAxNi45NDE4IDYzLjc0MyAxNy42ODgzIDYzLjUzOTRMMjcuOTI3MyA2MC43NDdDMzEuNDczNyA2Mi44MTUxIDM1LjU5ODUgNjQgNDAgNjRaIi8+CjwvbWFzaz4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik00MCA2NEM1My4yNTQ4IDY0IDY0IDUzLjI1NDggNjQgNDBDNjQgMjYuNzQ1MiA1My4yNTQ4IDE2IDQwIDE2QzI2Ljc0NTIgMTYgMTYgMjYuNzQ1MiAxNiA0MEMxNiA0NC40MDE0IDE3LjE4NDggNDguNTI2MSAxOS4yNTI5IDUyLjA3MjVMMTYuNDYwNSA2Mi4zMTE1QzE2LjI1NjkgNjMuMDU4IDE2Ljk0MTggNjMuNzQzIDE3LjY4ODMgNjMuNTM5NEwyNy45MjczIDYwLjc0N0MzMS40NzM3IDYyLjgxNTEgMzUuNTk4NSA2NCA0MCA2NFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xOS4yNTI5IDUyLjA3MjVMMTkuNzM1MyA1Mi4yMDQxTDE5Ljc5MDUgNTIuMDAxOEwxOS42ODQ4IDUxLjgyMDdMMTkuMjUyOSA1Mi4wNzI1Wk0xNi40NjA1IDYyLjMxMTVMMTUuOTc4MSA2Mi4xOEgxNS45NzgxTDE2LjQ2MDUgNjIuMzExNVpNMTcuNjg4MyA2My41Mzk0TDE3LjgxOTkgNjQuMDIxOEgxNy44MTk5TDE3LjY4ODMgNjMuNTM5NFpNMjcuOTI3MyA2MC43NDdMMjguMTc5MSA2MC4zMTUxTDI3Ljk5OCA2MC4yMDk0TDI3Ljc5NTcgNjAuMjY0NkwyNy45MjczIDYwLjc0N1pNNjMuNSA0MEM2My41IDUyLjk3ODcgNTIuOTc4NyA2My41IDQwIDYzLjVWNjQuNUM1My41MzEgNjQuNSA2NC41IDUzLjUzMSA2NC41IDQwSDYzLjVaTTQwIDE2LjVDNTIuOTc4NyAxNi41IDYzLjUgMjcuMDIxMyA2My41IDQwSDY0LjVDNjQuNSAyNi40NjkgNTMuNTMxIDE1LjUgNDAgMTUuNVYxNi41Wk0xNi41IDQwQzE2LjUgMjcuMDIxMyAyNy4wMjEzIDE2LjUgNDAgMTYuNVYxNS41QzI2LjQ2OSAxNS41IDE1LjUgMjYuNDY5IDE1LjUgNDBIMTYuNVpNMTkuNjg0OCA1MS44MjA3QzE3LjY2MDEgNDguMzQ4NiAxNi41IDQ0LjMxMDYgMTYuNSA0MEgxNS41QzE1LjUgNDQuNDkyMyAxNi43MDk1IDQ4LjcwMzYgMTguODIxIDUyLjMyNDRMMTkuNjg0OCA1MS44MjA3Wk0xOC43NzA1IDUxLjk0MUwxNS45NzgxIDYyLjE4TDE2Ljk0MjggNjIuNDQzMUwxOS43MzUzIDUyLjIwNDFMMTguNzcwNSA1MS45NDFaTTE1Ljk3ODEgNjIuMThDMTUuNjcyNyA2My4yOTk3IDE2LjcwMDEgNjQuMzI3MiAxNy44MTk5IDY0LjAyMThMMTcuNTU2OCA2My4wNTdDMTcuMTgzNSA2My4xNTg4IDE2Ljg0MSA2Mi44MTYzIDE2Ljk0MjggNjIuNDQzMUwxNS45NzgxIDYyLjE4Wk0xNy44MTk5IDY0LjAyMThMMjguMDU4OCA2MS4yMjk0TDI3Ljc5NTcgNjAuMjY0NkwxNy41NTY4IDYzLjA1N0wxNy44MTk5IDY0LjAyMThaTTQwIDYzLjVDMzUuNjg5NCA2My41IDMxLjY1MTIgNjIuMzM5OCAyOC4xNzkxIDYwLjMxNTFMMjcuNjc1NCA2MS4xNzg5QzMxLjI5NjIgNjMuMjkwNCAzNS41MDc2IDY0LjUgNDAgNjQuNVY2My41WiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC40IiBtYXNrPSJ1cmwoI3BhdGgtMi1pbnNpZGUtMV80MDk5XzExMDA4NikiLz4KPC9nPgo8Y2lyY2xlIGN4PSIyOS41MDEyIiBjeT0iNDAuMDAwMiIgcj0iMy40OTk4MiIgZmlsbD0iIzM5NUZGOSIvPgo8Y2lyY2xlIGN4PSI0MC4wMDA3IiBjeT0iNDAuMDAwMSIgcj0iMy40OTk4MiIgZmlsbD0iIzM5NUZGOSIvPgo8Y2lyY2xlIGN4PSI1MC41MDAyIiBjeT0iMzkuOTk5OCIgcj0iMy40OTk4MiIgZmlsbD0iIzM5NUZGOSIvPgo8ZGVmcz4KPGZpbHRlciBpZD0iZmlsdGVyMF9kXzQwOTlfMTEwMDg2IiB4PSIxMiIgeT0iMTQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAxMjcgMCIgcmVzdWx0PSJoYXJkQWxwaGEiLz4KPGZlT2Zmc2V0IGR5PSIyIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjIiLz4KPGZlQ29tcG9zaXRlIGluMj0iaGFyZEFscGhhIiBvcGVyYXRvcj0ib3V0Ii8+CjxmZUNvbG9yTWF0cml4IHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAuMTgyMDgzIDAgMCAwIDAgMC4yNDMyNTggMCAwIDAgMCAwLjMxNjY2NyAwIDAgMCAwLjE2IDAiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfNDA5OV8xMTAwODYiLz4KPGZlQmxlbmQgbW9kZT0ibm9ybWFsIiBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJlZmZlY3QxX2Ryb3BTaGFkb3dfNDA5OV8xMTAwODYiIHJlc3VsdD0ic2hhcGUiLz4KPC9maWx0ZXI+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl80MDk5XzExMDA4NiIgeDE9IjQwIiB5MT0iMCIgeDI9IjQwIiB5Mj0iODAiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzVCN0NGRiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMTRCRjUiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt="Nhắn tin trao đổi" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /><span class="shortcut-dot"></span></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Lịch"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgMjRDMCA0LjggNC44IDAgMjQgMEM0My4yIDAgNDggNC44IDQ4IDI0QzQ4IDQzLjIgNDMuMiA0OCAyNCA0OEM0LjggNDggMCA0My4yIDAgMjRaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfODYyNF84MDE0KSIvPgo8cGF0aCBkPSJNMzMgMTMuOEMzNS42NTA5IDEzLjggMzcuOCAxNS45NDkgMzcuOCAxOC42VjMzQzM3LjggMzUuNjUxIDM1LjY1MDkgMzcuOCAzMyAzNy44SDE1QzEyLjM0OSAzNy44IDEwLjIgMzUuNjUxIDEwLjIgMzNWMTguNkMxMC4yIDE1Ljk0OSAxMi4zNDkgMTMuOCAxNSAxMy44SDMzWk0xNi44IDE4LjZDMTUuODA1OCAxOC42IDE1IDE5LjQwNTkgMTUgMjAuNFYzMS4yQzE1IDMyLjE5NDEgMTUuODA1OCAzMyAxNi44IDMzSDMxLjJDMzIuMTk0MSAzMyAzMyAzMi4xOTQxIDMzIDMxLjJWMjAuNEMzMyAxOS40MDU5IDMyLjE5NDEgMTguNiAzMS4yIDE4LjZIMTYuOFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xNy40IDIyLjJDMTcuNCAyMS41MzczIDE3LjkzNzMgMjEgMTguNiAyMUgxOS44QzIwLjQ2MjggMjEgMjEgMjEuNTM3MyAyMSAyMi4yVjIzLjRDMjEgMjQuMDYyNyAyMC40NjI4IDI0LjYgMTkuOCAyNC42SDE4LjZDMTcuOTM3MyAyNC42IDE3LjQgMjQuMDYyNyAxNy40IDIzLjRWMjIuMloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xNy40IDI3LjZDMTcuNCAyNi45MzczIDE3LjkzNzMgMjYuNCAxOC42IDI2LjRIMTkuOEMyMC40NjI4IDI2LjQgMjEgMjYuOTM3MyAyMSAyNy42VjI4LjhDMjEgMjkuNDYyOCAyMC40NjI4IDMwIDE5LjggMzBIMTguNkMxNy45MzczIDMwIDE3LjQgMjkuNDYyOCAxNy40IDI4LjhWMjcuNloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yMi44IDIyLjJDMjIuOCAyMS41MzczIDIzLjMzNzMgMjEgMjQgMjFIMjUuMkMyNS44NjI4IDIxIDI2LjQgMjEuNTM3MyAyNi40IDIyLjJWMjMuNEMyNi40IDI0LjA2MjcgMjUuODYyOCAyNC42IDI1LjIgMjQuNkgyNEMyMy4zMzczIDI0LjYgMjIuOCAyNC4wNjI3IDIyLjggMjMuNFYyMi4yWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE2LjIgMTJDMTYuMiAxMS4wMDU5IDE3LjAwNTggMTAuMiAxOCAxMC4yQzE4Ljk5NDEgMTAuMiAxOS44IDExLjAwNTkgMTkuOCAxMlYxNi4yQzE5LjggMTcuMTk0MSAxOC45OTQxIDE4IDE4IDE4QzE3LjAwNTggMTggMTYuMiAxNy4xOTQxIDE2LjIgMTYuMlYxMloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yOC4yIDEyQzI4LjIgMTEuMDA1OSAyOS4wMDU4IDEwLjIgMzAgMTAuMkMzMC45OTQxIDEwLjIgMzEuOCAxMS4wMDU5IDMxLjggMTJWMTYuMkMzMS44IDE3LjE5NDEgMzAuOTk0MSAxOCAzMCAxOEMyOS4wMDU4IDE4IDI4LjIgMTcuMTk0MSAyOC4yIDE2LjJWMTJaIiBmaWxsPSJ3aGl0ZSIvPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzg2MjRfODAxNCIgeDE9IjI0IiB5MT0iMCIgeDI9IjI0IiB5Mj0iNDgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzM5OTBGRiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyNjYyRkYiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt="Lịch" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Mail"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4NCjxwYXRoIGQ9Ik0wIDQwQzAgOCA4IDAgNDAgMEM3MiAwIDgwIDggODAgNDBDODAgNzIgNzIgODAgNDAgODBDOCA4MCAwIDcyIDAgNDBaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfNzYwNl83MjA0KSIvPg0KPHBhdGggZD0iTTU0IDIyQzU4Ljk3MDYgMjIgNjMgMjYuMDI5NCA2MyAzMVY0Ni4wNTYzQzYzIDQ2LjYzMDcgNjIuNTExNSA0Ny4wOTczIDYxLjk1MDcgNDYuOTczQzU4LjAwNzggNDYuMDk4OSA1NyA0MS41NTczIDU3IDM1VjMzLjA2NzRDNTcgMzIuMjM5OCA1Ni4wNTE4IDMxLjc3IDU1LjM5MzYgMzIuMjcxNUw0MC42MDY0IDQzLjUzODFDNDAuMjQ4NSA0My44MTA4IDM5Ljc1MTUgNDMuODEwOCAzOS4zOTM2IDQzLjUzODFMMjQuNjA2NCAzMi4yNzE1QzIzLjk0ODIgMzEuNzcgMjMgMzIuMjM5OCAyMyAzMy4wNjc0VjUwQzIzIDUxLjY1NjkgMjQuMzQzMSA1MyAyNiA1M0gzOEM0Ny40MjU3IDUzIDUwLjAyNjMgNTQuNDIxNyA1MC43MzYgNTcuOTA3OEM1MC44NTM5IDU4LjQ4NzEgNTAuMzgzMSA1OSA0OS43OTIgNTlIMjZDMjEuMDI5NCA1OSAxNyA1NC45NzA2IDE3IDUwVjMxQzE3IDI2LjAyOTQgMjEuMDI5NCAyMiAyNiAyMkg1NFoiIGZpbGw9IndoaXRlIi8+DQo8cGF0aCBkPSJNNTcuNjgxNiA0Ny42ODE0QzU1LjY3NTUgNDUuNjc1MyA1NS4zNTE5IDQyLjQ1OTYgNTUuMTQ0MiA0MC44ODE3QzU1LjExMDggNDAuNjI4MSA1NC44OTM1IDQwLjQ0MzIgNTQuNjM3NyA0MC40NDMyQzU0LjM4MTkgNDAuNDQzMiA1NC4xNjQ1IDQwLjYyODMgNTQuMTMzMSA0MC44ODIyQzUzLjkzNjMgNDIuNDc0IDUzLjY5MDIgNDUuNjcyOCA1MS42ODE2IDQ3LjY4MTRDNDkuNjc1NyA0OS42ODc0IDQ2LjQ2MDEgNDkuOTM5MiA0NC44ODIyIDUwLjEzMzNDNDQuNjI4MyA1MC4xNjQ1IDQ0LjQ0MzQgNTAuMzgxOCA0NC40NDM0IDUwLjYzNzVDNDQuNDQzNCA1MC44OTMzIDQ0LjYyODMgNTEuMTEwNiA0NC44ODE5IDUxLjE0NEM0Ni40NTk4IDUxLjM1MTcgNDkuNjc1NSA1MS42NzUzIDUxLjY4MTYgNTMuNjgxNEM1My42ODY3IDU1LjY4NjUgNTMuOTM5MSA1OC44MjgxIDU0LjEzMzIgNjAuMzkzMkM1NC4xNjQ2IDYwLjY0NyA1NC4zODE5IDYwLjgzMTkgNTQuNjM3NyA2MC44MzE5QzU0Ljg5MzUgNjAuODMxOSA1NS4xMTA4IDYwLjY0NyA1NS4xNDQ0IDYwLjM5MzVDNTUuMzUyMiA1OC44Mjg1IDU1LjY3NjQgNTUuNjg2NiA1Ny42ODE2IDUzLjY4MTRDNTkuNjg5NSA1MS42NzM2IDYyLjgxNDUgNTEuMzU0OSA2NC4zOTM0IDUxLjE0NDVDNjQuNjQ3IDUxLjExMDcgNjQuODMyIDUwLjg5MzMgNjQuODMyIDUwLjYzNzVDNjQuODMyIDUwLjM4MTggNjQuNjQ3MSA1MC4xNjQ1IDY0LjM5MzMgNTAuMTMzQzYyLjgyODMgNDkuOTM5IDU5LjY4NjcgNDkuNjg2NSA1Ny42ODE2IDQ3LjY4MTRaIiBmaWxsPSJ3aGl0ZSIvPg0KPGRlZnM+DQo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfNzYwNl83MjA0IiB4MT0iNDAiIHkxPSIwIiB4Mj0iNDAiIHkyPSI4MCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPg0KPHN0b3Agc3RvcC1jb2xvcj0iIzM5OTBGRiIvPg0KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjY2MkZGIi8+DQo8L2xpbmVhckdyYWRpZW50Pg0KPC9kZWZzPg0KPC9zdmc+" alt="Mail" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Ghi chép"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgMjRDMCA0LjggNC44IDAgMjQgMEM0My4yIDAgNDggNC44IDQ4IDI0QzQ4IDQzLjIgNDMuMiA0OCAyNCA0OEM0LjggNDggMCA0My4yIDAgMjRaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMTg0M180MikiLz4KPHBhdGggZD0iTTEwLjIgMTcuNEMxMC4yIDEzLjQyMzUgMTMuNDIzNiAxMC4yIDE3LjQgMTAuMkgzMC42QzM0LjU3NjUgMTAuMiAzNy44IDEzLjQyMzUgMzcuOCAxNy40VjMwLjZDMzcuOCAzNC41NzY0IDM0LjU3NjUgMzcuOCAzMC42IDM3LjhIMTcuNEMxMy40MjM2IDM3LjggMTAuMiAzNC41NzY0IDEwLjIgMzAuNlYxNy40WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEzLjggMjIuOEMxMy44IDIyLjQ2ODYgMTQuMDY4NiAyMi4yIDE0LjQgMjIuMkgzM0MzMy4zMzE0IDIyLjIgMzMuNiAyMi40Njg2IDMzLjYgMjIuOEMzMy42IDIzLjEzMTQgMzMuMzMxNCAyMy40IDMzIDIzLjRIMTQuNEMxNC4wNjg2IDIzLjQgMTMuOCAyMy4xMzE0IDEzLjggMjIuOFoiIGZpbGw9IiNGRkVCN0MiLz4KPHBhdGggZD0iTTEzLjggMTkuOEMxMy44IDE5LjQ2ODYgMTQuMDY4NiAxOS4yIDE0LjQgMTkuMkgzM0MzMy4zMzE0IDE5LjIgMzMuNiAxOS40Njg2IDMzLjYgMTkuOEMzMy42IDIwLjEzMTQgMzMuMzMxNCAyMC40IDMzIDIwLjRIMTQuNEMxNC4wNjg2IDIwLjQgMTMuOCAyMC4xMzE0IDEzLjggMTkuOFoiIGZpbGw9IiNGRkVCN0MiLz4KPHBhdGggZD0iTTEzLjggMjUuOEMxMy44IDI1LjQ2ODYgMTQuMDY4NiAyNS4yIDE0LjQgMjUuMkgyMy40QzIzLjczMTQgMjUuMiAyNCAyNS40Njg2IDI0IDI1LjhDMjQgMjYuMTMxNCAyMy43MzE0IDI2LjQgMjMuNCAyNi40SDE0LjRDMTQuMDY4NiAyNi40IDEzLjggMjYuMTMxNCAxMy44IDI1LjhaIiBmaWxsPSIjRkZFQjdDIi8+CjxwYXRoIGQ9Ik0yOS43NTAxIDMzLjM1QzI5Ljc1MDEgMzEuMzYxOCAzMS4zNjE4IDI5Ljc1IDMzLjM1MDEgMjkuNzVIMzcuODAwMUwzNy44IDMwLjZDMzcuOCAzNC41NzY0IDM0LjU3NjUgMzcuOCAzMC42IDM3LjhMMjkuNzUwMSAzNy44VjMzLjM1WiIgZmlsbD0iI0ZCREMyRiIvPgo8cGF0aCBkPSJNMjUuOCAxNC40QzI1LjggMTUuMzk0MSAyNC45OTQxIDE2LjIgMjQgMTYuMkMyMy4wMDU5IDE2LjIgMjIuMiAxNS4zOTQxIDIyLjIgMTQuNEMyMi4yIDEzLjQwNTkgMjMuMDA1OSAxMi42IDI0IDEyLjZDMjQuOTk0MSAxMi42IDI1LjggMTMuNDA1OSAyNS44IDE0LjRaIiBmaWxsPSIjRkJEQzJGIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMTg0M180MiIgeDE9IjI0IiB5MT0iMCIgeDI9IjI0IiB5Mj0iNDgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0ZCREQzMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGOEFBMEEiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt="Ghi chép" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Mạng xã hội"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgMjRDMCA0LjggNC44IDAgMjQgMEM0My4yIDAgNDggNC44IDQ4IDI0QzQ4IDQzLjIgNDMuMiA0OCAyNCA0OEM0LjggNDggMCA0My4yIDAgMjRaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMTc3XzMxKSIvPgo8cGF0aCBkPSJNMTAuMiAxOC45MjUxQzEwLjIgMTcuNTk5NiAxMS4yNzQ1IDE2LjUyNSAxMi41OTk5IDE2LjUyNUgxNC4zMTA2VjM1Ljc0NDlDMTQuMzEwNiAzNi44OCAxMy4zOTA0IDM3LjgwMDIgMTIuMjU1MyAzNy44MDAyQzExLjEyMDEgMzcuODAwMiAxMC4yIDM2Ljg4IDEwLjIgMzUuNzQ0OVYxOC45MjUxWiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4zMiIvPgo8cGF0aCBkPSJNMzQuMjAwMiAxMC4yQzM2LjE4ODMgMTAuMjAwMiAzNy44MDAyIDExLjgxMTkgMzcuODAwMiAxMy44VjM0LjIwMDFDMzcuODAwMiAzNi4xODgzIDM2LjE4ODMgMzcuOCAzNC4yMDAyIDM3LjgwMDJIMTIuNTYxN0MxMi41MjU1IDM3LjgwMDIgMTIuNDkwMSAzNy43OTY0IDEyLjQ1NTYgMzcuNzkwMkMxMy40OTY2IDM3LjY4OTQgMTQuMzEwNyAzNi44MTIyIDE0LjMxMDcgMzUuNzQ0N1YxMy44QzE0LjMxMDcgMTEuODExOCAxNS45MjI1IDEwLjIgMTcuOTEwNyAxMC4ySDM0LjIwMDJaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBvcGFjaXR5PSIwLjUiIGQ9Ik0yNS43ODA0IDMwLjMyNTRDMjYuMjU2NyAzMC4zMjU0IDI2LjY0MjkgMzAuNzExNiAyNi42NDI5IDMxLjE4NzlDMjYuNjQyOCAzMS42NjQyIDI2LjI1NjcgMzIuMDUwNCAyNS43ODA0IDMyLjA1MDRIMTguNjk3QzE4LjIyMDcgMzIuMDUwNCAxNy44MzQ2IDMxLjY2NDIgMTcuODM0NSAzMS4xODc5QzE3LjgzNDUgMzAuNzExNiAxOC4yMjA3IDMwLjMyNTQgMTguNjk3IDMwLjMyNTRIMjUuNzgwNFpNMzMuNDE0NSAyNi44NzU0QzMzLjg5MDggMjYuODc1NCAzNC4yNzcgMjcuMjYxNSAzNC4yNzcgMjcuNzM3OUMzNC4yNzY5IDI4LjIxNDEgMzMuODkwOCAyOC42MDA0IDMzLjQxNDUgMjguNjAwNEgxOC42OTdDMTguMjIwNyAyOC42MDA0IDE3LjgzNDYgMjguMjE0MSAxNy44MzQ1IDI3LjczNzlDMTcuODM0NSAyNy4yNjE1IDE4LjIyMDcgMjYuODc1NCAxOC42OTcgMjYuODc1NEgzMy40MTQ1Wk0zMy4wNzcgMTMuNjUwMUMzMy43Mzk3IDEzLjY1MDEgMzQuMjc3IDE0LjE4NzQgMzQuMjc3IDE0Ljg1MDFWMjMuOTUwNEMzNC4yNzY5IDI0LjYxMyAzMy43Mzk3IDI1LjE1MDQgMzMuMDc3IDI1LjE1MDRIMTkuMDM0NUMxOC4zNzE5IDI1LjE1MDQgMTcuODM0NiAyNC42MTMgMTcuODM0NSAyMy45NTA0VjE0Ljg1MDFDMTcuODM0NSAxNC4xODczIDE4LjM3MTggMTMuNjUwMSAxOS4wMzQ1IDEzLjY1MDFIMzMuMDc3WiIgZmlsbD0idXJsKCNwYWludDFfbGluZWFyXzE3N18zMSkiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8xNzdfMzEiIHgxPSIyNCIgeTE9IjAiIHgyPSIyNCIgeTI9IjQ4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiMzOTkwRkYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjY2MkZGIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQxX2xpbmVhcl8xNzdfMzEiIHgxPSIyNi4wNTU4IiB5MT0iMC45OTk4NjEiIHgyPSIyNi4wNTU4IiB5Mj0iNDYuNzEzMiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjNTA4QUZEIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzQ5NjdGQSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=" alt="Mạng xã hội" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Nhân viên"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgMjRDMCA0LjggNC44IDAgMjQgMEM0My4yIDAgNDggNC44IDQ4IDI0QzQ4IDQzLjIgNDMuMiA0OCAyNCA0OEM0LjggNDggMCA0My4yIDAgMjRaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMTc3XzM1KSIvPgo8cGF0aCBkPSJNMzAuNiAxMC4yQzM0LjU3NjUgMTAuMiAzNy44IDEzLjQyMzYgMzcuOCAxNy40VjMwLjZDMzcuOCAzNC41NzY1IDM0LjU3NjUgMzcuOCAzMC42IDM3LjhIMTcuNEMxMy40MjM2IDM3LjggMTAuMiAzNC41NzY1IDEwLjIgMzAuNlYxNy40QzEwLjIgMTMuNDIzNiAxMy40MjM2IDEwLjIgMTcuNCAxMC4ySDMwLjZaTTE4LjkgMTIuNkMxOC40MDMgMTIuNjAwMSAxOCAxMy4wMDMgMTggMTMuNUMxOCAxMy45OTcgMTguNDAzIDE0LjQgMTguOSAxNC40SDI5LjFDMjkuNTk3MSAxNC40IDMwIDEzLjk5NzEgMzAgMTMuNUMzMCAxMy4wMDMgMjkuNTk3MSAxMi42IDI5LjEgMTIuNkgxOC45WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTI0LjcxNTkgMjYuMjczQzI3LjUxNjYgMjYuMjczMSAyOS44OTA0IDI4LjA5MzcgMzAuNzIxNyAzMC42MTU5QzMwLjg5MTMgMzEuMTMwMiAzMC44NzA1IDMxLjcyODkgMzAuNDc4NiAzMi4xMDI1QzMwLjE1NjUgMzIuNDA5NCAyOS43MjA4IDMyLjU5ODIgMjkuMjQwNSAzMi41OTgySDE4Ljc1NEMxOC4yNzM2IDMyLjU5ODIgMTcuODM4IDMyLjQwOTQgMTcuNTE1OSAzMi4xMDI1QzE3LjEyMzkgMzEuNzI4OSAxNy4xMDMyIDMxLjEzMDIgMTcuMjcyNyAzMC42MTU5QzE4LjEwNDIgMjguMDkzNiAyMC40NzgzIDI2LjI3MyAyMy4yNzkyIDI2LjI3M0gyNC43MTU5Wk0yMy45OTk5IDE4LjIyMjhDMjUuOTA1MyAxOC4yMjI4IDI3LjQ0OTkgMTkuNzY3NCAyNy40NDk5IDIxLjY3MjhDMjcuNDQ5OSAyMy41NzgyIDI1LjkwNTMgMjUuMTIyOCAyMy45OTk5IDI1LjEyMjhDMjIuMDk0NSAyNS4xMjI3IDIwLjU0OTkgMjMuNTc4MSAyMC41NDk5IDIxLjY3MjhDMjAuNTQ5OSAxOS43Njc0IDIyLjA5NDUgMTguMjIyOSAyMy45OTk5IDE4LjIyMjhaIiBmaWxsPSJ1cmwoI3BhaW50MV9saW5lYXJfMTc3XzM1KSIvPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzE3N18zNSIgeDE9IjI0IiB5MT0iMCIgeDI9IjI0IiB5Mj0iNDgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzg1NzdGRiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2MTMwRTkiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzE3N18zNSIgeDE9IjIzLjk5NzIiIHkxPSIxOC4yMjI4IiB4Mj0iMjMuOTk3MiIgeTI9IjQ2Ljk3MzUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzg1NzdGRiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2MTMwRTkiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt="Nhân viên" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Tìm kiếm liên hệ"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgMjRDMCA0LjggNC44IDAgMjQgMEM0My4yIDAgNDggNC44IDQ4IDI0QzQ4IDQzLjIgNDMuMiA0OCAyNCA0OEM0LjggNDggMCA0My4yIDAgMjRaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMTc3XzQxKSIvPgo8cGF0aCBkPSJNMzAuNiAxMC4yQzM0LjU3NjUgMTAuMiAzNy44IDEzLjQyMzYgMzcuOCAxNy40VjMwLjZDMzcuOCAzNC41NzY1IDM0LjU3NjUgMzcuOCAzMC42IDM3LjhIMTcuNEMxMy40MjM2IDM3LjggMTAuMiAzNC41NzY1IDEwLjIgMzAuNkMxMC4yIDMwLjQ0ODIgMTAuMzIzIDMwLjMyNTIgMTAuNDc0OCAzMC4zMjUySDEyLjc4NzVDMTMuMjYzNyAzMC4zMjUxIDEzLjY0OTkgMjkuOTM4OSAxMy42NSAyOS40NjI3QzEzLjY1IDI4Ljk4NjQgMTMuMjYzNyAyOC42MDAzIDEyLjc4NzUgMjguNjAwMkgxMC44QzEwLjQ2ODYgMjguNjAwMiAxMC4yIDI4LjMzMTYgMTAuMiAyOC4wMDAyVjI1Ljc1MDJDMTAuMiAyNS40MTg4IDEwLjQ2ODYgMjUuMTUwMiAxMC44IDI1LjE1MDJIMTIuNzg3NUMxMy4yNjM3IDI1LjE1MDEgMTMuNjQ5OSAyNC43NjM5IDEzLjY1IDI0LjI4NzdDMTMuNjUgMjMuODExNCAxMy4yNjM3IDIzLjQyNTMgMTIuNzg3NSAyMy40MjUySDEwLjhDMTAuNDY4NiAyMy40MjUyIDEwLjIgMjMuMTU2NiAxMC4yIDIyLjgyNTJWMjAuNTc1MkMxMC4yIDIwLjI0MzggMTAuNDY4NiAxOS45NzUyIDEwLjggMTkuOTc1MkgxMi43ODc1QzEzLjI2MzcgMTkuOTc1MSAxMy42NDk5IDE5LjU4ODkgMTMuNjUgMTkuMTEyN0MxMy42NSAxOC42MzY0IDEzLjI2MzcgMTguMjUwMyAxMi43ODc1IDE4LjI1MDJIMTAuOEMxMC40Njg2IDE4LjI1MDIgMTAuMiAxNy45ODE2IDEwLjIgMTcuNjUwMlYxNy40QzEwLjIgMTMuNDIzNiAxMy40MjM2IDEwLjIgMTcuNCAxMC4ySDMwLjZaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMzAuNjUyOCAyNy4yOTNDMjkuNjQxNiAyNi40MjUgMjguNjE1NCAyNS44OTkyIDI3LjYxNjcgMjYuNzY1OUwyNy4wMjAzIDI3LjI4OTdDMjYuNTgzOSAyNy42NyAyNS43NzI3IDI5LjQ0NjcgMjIuNjM2IDI1LjgyNTFDMTkuNDk5OSAyMi4yMDggMjEuMzY2MSAyMS42NDQ5IDIxLjgwMzEgMjEuMjY3OUwyMi40MDI4IDIwLjc0MzRDMjMuMzk2MyAxOS44NzQ3IDIzLjAyMTQgMTguNzgxMSAyMi4zMDQ4IDE3LjY1NTRMMjEuODcyNCAxNi45NzM2QzIxLjE1MjUgMTUuODUwNSAyMC4zNjg3IDE1LjExMjkgMTkuMzcyNiAxNS45ODAzTDE4LjgzNDMgMTYuNDUyNEMxOC4zOTQgMTYuNzc0MyAxNy4xNjM0IDE3LjgyMDcgMTYuODY0OSAxOS44MDg1QzE2LjUwNTYgMjIuMTkzNiAxNy42Mzg5IDI0LjkyNDkgMjAuMjM1NCAyNy45MjE4QzIyLjgyODcgMzAuOTE5OSAyNS4zNjc3IDMyLjQyNTkgMjcuNzcyOCAzMi4zOTk2QzI5Ljc3MTYgMzIuMzc4IDMwLjk3ODcgMzEuMzAxNSAzMS4zNTYzIDMwLjkxMDFMMzEuODk2NSAzMC40Mzc0QzMyLjg5IDI5LjU3MDYgMzIuMjcyNyAyOC42ODgyIDMxLjI2MDkgMjcuODE4MkwzMC42NTI4IDI3LjI5M1oiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl8xNzdfNDEpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMTc3XzQxIiB4MT0iMjQiIHkxPSIwIiB4Mj0iMjQiIHkyPSI0OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjODU3N0ZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzYxMzBFOSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MV9saW5lYXJfMTc3XzQxIiB4MT0iMjQuNiIgeTE9IjE1LjYiIHgyPSIyNC42IiB5Mj0iNDkuMTk5OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjODU3N0ZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzYxMzBFOSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=" alt="Tìm kiếm liên hệ" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="oneAI — Chat với các AI hàng đầu"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgMjRDMCA0LjggNC44IDAgMjQgMEM0My4yIDAgNDggNC44IDQ4IDI0QzQ4IDQzLjIgNDMuMiA0OCAyNCA0OEM0LjggNDggMCA0My4yIDAgMjRaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMTg0M182OCkiLz4KPHBhdGggZD0iTTI4LjggMTkuMkMyNi4wOTE3IDE2LjQ5MTcgMjUuMDk0OSAxMi44MDU1IDI0LjcwNTkgMTAuNzg5OUMyNC42NDAzIDEwLjQ1IDI0LjM0NjIgMTAuMiAyNCAxMC4yQzIzLjY1MzggMTAuMiAyMy4zNTk2IDEwLjQ1MDIgMjMuMjk0MiAxMC43OTAyQzIyLjkwMjggMTIuODI1NSAyMS45MTIgMTYuNDg3OSAxOS4yIDE5LjJDMTYuNDkxNyAyMS45MDgyIDEyLjgwNTUgMjIuOTA1MSAxMC43ODk5IDIzLjI5NDFDMTAuNDUgMjMuMzU5NyAxMC4yIDIzLjY1MzggMTAuMiAyNEMxMC4yIDI0LjM0NjIgMTAuNDUgMjQuNjQwMyAxMC43ODk5IDI0LjcwNTlDMTIuODA1NSAyNS4wOTQ5IDE2LjQ5MTcgMjYuMDkxNyAxOS4yIDI4LjhDMjEuOTA4MiAzMS41MDgyIDIyLjkwNTEgMzUuMTk0NCAyMy4yOTQxIDM3LjIxMDFDMjMuMzU5NyAzNy41NSAyMy42NTM4IDM3LjggMjQgMzcuOEMyNC4zNDYyIDM3LjggMjQuNjQwMyAzNy41NSAyNC43MDU5IDM3LjIxMDFDMjUuMDk0OSAzNS4xOTQ0IDI2LjA5MTcgMzEuNTA4MiAyOC44IDI4LjhDMzEuNTEyIDI2LjA4NzkgMzUuMTc0NSAyNS4wOTcxIDM3LjIwOTggMjQuNzA1N0MzNy41NDk4IDI0LjY0MDMgMzcuOCAyNC4zNDYyIDM3LjggMjRDMzcuOCAyMy42NTM4IDM3LjU1IDIzLjM1OTcgMzcuMjEwMSAyMy4yOTQxQzM1LjE5NDUgMjIuOTA1MSAzMS41MDgzIDIxLjkwODIgMjguOCAxOS4yWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM1LjA5NzcgMTIuOTA4N0MzNC4yNDM0IDEyLjA1NDQgMzMuOTI5IDEwLjg5MTYgMzMuODA2MyAxMC4yNTU4QzMzLjc4NTYgMTAuMTQ4NiAzMy42OTI4IDEwLjA2OTcgMzMuNTgzNiAxMC4wNjk3QzMzLjQ3NDQgMTAuMDY5NyAzMy4zODE2IDEwLjE0ODYgMzMuMzYxIDEwLjI1NTlDMzMuMjM3NSAxMC44OTc5IDMyLjkyNSAxMi4wNTMyIDMyLjA2OTUgMTIuOTA4N0MzMS4yMTUyIDEzLjc2MjkgMzAuMDUyNSAxNC4wNzc0IDI5LjQxNjcgMTQuMjAwMUMyOS4zMDk0IDE0LjIyMDggMjkuMjMwNiAxNC4zMTM1IDI5LjIzMDYgMTQuNDIyOEMyOS4yMzA2IDE0LjUzMiAyOS4zMDk0IDE0LjYyNDcgMjkuNDE2NyAxNC42NDU0QzMwLjA1MjUgMTQuNzY4MSAzMS4yMTUyIDE1LjA4MjYgMzIuMDY5NSAxNS45MzY5QzMyLjkyMzggMTYuNzkxMSAzMy4yMzgyIDE3Ljk1MzkgMzMuMzYwOSAxOC41ODk3QzMzLjM4MTYgMTguNjk2OSAzMy40NzQ0IDE4Ljc3NTggMzMuNTgzNiAxOC43NzU4QzMzLjY5MjggMTguNzc1OCAzMy43ODU2IDE4LjY5NjkgMzMuODA2MyAxOC41ODk3QzMzLjkyOSAxNy45NTM5IDM0LjI0MzQgMTYuNzkxMSAzNS4wOTc3IDE1LjkzNjlDMzUuOTUzMiAxNS4wODE0IDM3LjEwODUgMTQuNzY4OCAzNy43NTA1IDE0LjY0NTRDMzcuODU3NyAxNC42MjQ3IDM3LjkzNjcgMTQuNTMyIDM3LjkzNjcgMTQuNDIyOEMzNy45MzY3IDE0LjMxMzUgMzcuODU3OCAxNC4yMjA4IDM3Ljc1MDYgMTQuMjAwMUMzNy4xMTQ4IDE0LjA3NzQgMzUuOTUyIDEzLjc2MjkgMzUuMDk3NyAxMi45MDg3WiIgZmlsbD0id2hpdGUiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8xODQzXzY4IiB4MT0iMjQiIHkxPSIwIiB4Mj0iMjQiIHkyPSI0OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRkY2RjU1Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y3NEMyRCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=" alt="oneAI — Chat với các AI hàng đầu" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="AMIS Support"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTAgMTBDMCAyIDIgMCAxMCAwQzE4IDAgMjAgMiAyMCAxMEMyMCAxOCAxOCAyMCAxMCAyMEMyIDIwIDAgMTggMCAxMFoiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8xNDIzXzkwNjYpIi8+CjxwYXRoIGQ9Ik0xMCA0LjVDMTIuNDQ4OCA0LjUgMTQuNTIyOSA2LjEwMDYyIDE1LjIzNTQgOC4zMTI1QzE1LjcwMzQgOC43MjQ4MiAxNiA5LjMyNzE5IDE2IDEwQzE2IDEwLjY3MjYgMTUuNzAzMSAxMS4yNzQyIDE1LjIzNTQgMTEuNjg2NUMxNC41MjMyIDEzLjg5ODkgMTIuNDQ5MSAxNS41IDEwIDE1LjVDNy41NTA3OCAxNS41IDUuNDc1NzIgMTMuODk5IDQuNzYzNjcgMTEuNjg2NUM0LjI5NjIxIDExLjI3NDIgNCAxMC42NzIzIDQgMTBDNCA5LjMyNzQ2IDQuMjk1OTMgOC43MjQ4IDQuNzYzNjcgOC4zMTI1QzUuNDc1OTkgNi4xMDA0OCA3LjU1MTExIDQuNSAxMCA0LjVaTTEwIDYuNUM4LjA2NzI0IDYuNTAwMTEgNi41MDAxMSA4LjA2NzI0IDYuNSAxMEM2LjUgMTEuODcyNiA3Ljk3MSAxMy40MDE1IDkuODIwMzEgMTMuNDk1MUwxMCAxMy41SDEzLjVMMTIuNDU3IDEyLjQ5MTJDMTMuMTAwNSAxMS44NTY2IDEzLjUgMTAuOTc1MiAxMy41IDEwQzEzLjQ5OTkgOC4wNjcxNyAxMS45MzI5IDYuNSAxMCA2LjVaIiBmaWxsPSJ3aGl0ZSIvPgo8Y2lyY2xlIGN4PSI4Ljc1IiBjeT0iMTAiIHI9IjAuNzUiIGZpbGw9IndoaXRlIi8+CjxjaXJjbGUgY3g9IjExLjI1IiBjeT0iMTAiIHI9IjAuNzUiIGZpbGw9IndoaXRlIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMTQyM185MDY2IiB4MT0iMTAiIHkxPSIwIiB4Mj0iMTAiIHkyPSIyMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMERENTdEIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBGQTk3NiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo=" alt="AMIS Support" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Trợ lý số MISA AVA"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTIiIGhlaWdodD0iNTIiIHZpZXdCb3g9IjAgMCA1MiA1MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgZmlsdGVyPSJ1cmwoI2ZpbHRlcjBfZF8zMTk4XzQ3MykiPgo8cGF0aCBkPSJNMiAyNUMyIDUuOCA2LjggMSAyNiAxQzQ1LjIgMSA1MCA1LjggNTAgMjVDNTAgNDQuMiA0NS4yIDQ5IDI2IDQ5QzYuOCA0OSAyIDQ0LjIgMiAyNVoiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8zMTk4XzQ3MykiLz4KPC9nPgo8cGF0aCBkPSJNMzYuODE4NSAyNC4zNjMyQzQwLjIzMjQgMjQuMzYzMiA0MyAyMS41OTU2IDQzIDE4LjE4MTZDNDMgMTQuNzY3NiA0MC4yMzI0IDEyIDM2LjgxODUgMTJDMzMuNDA0NCAxMiAzMC42MzY4IDE0Ljc2NzYgMzAuNjM2OCAxOC4xODE2QzMwLjYzNjggMjEuNTk1NiAzMy40MDQ0IDI0LjM2MzIgMzYuODE4NSAyNC4zNjMyWiIgZmlsbD0idXJsKCNwYWludDFfbGluZWFyXzMxOThfNDczKSIvPgo8cGF0aCBkPSJNMzYuODE5MiAyMy4xMDkzQzM5LjU0MDkgMjMuMTA5MyA0MS43NDczIDIwLjkwMjkgNDEuNzQ3MyAxOC4xODExQzQxLjc0NzMgMTUuNDU5NCAzOS41NDA5IDEzLjI1MyAzNi44MTkyIDEzLjI1M0MzNC4wOTc0IDEzLjI1MyAzMS44OTEgMTUuNDU5NCAzMS44OTEgMTguMTgxMUMzMS44OTEgMjAuOTAyOSAzNC4wOTc0IDIzLjEwOTMgMzYuODE5MiAyMy4xMDkzWiIgZmlsbD0idXJsKCNwYWludDJfcmFkaWFsXzMxOThfNDczKSIvPgo8cGF0aCBkPSJNMzYuODIyMiAyMi43NjAyQzM5LjM1MTQgMjIuNzYwMiA0MS40MDE4IDIwLjcwOTggNDEuNDAxOCAxOC4xODA2QzQxLjQwMTggMTUuNjUxMyAzOS4zNTE0IDEzLjYwMSAzNi44MjIyIDEzLjYwMUMzNC4yOTI5IDEzLjYwMSAzMi4yNDI2IDE1LjY1MTMgMzIuMjQyNiAxOC4xODA2QzMyLjI0MjYgMjAuNzA5OCAzNC4yOTI5IDIyLjc2MDIgMzYuODIyMiAyMi43NjAyWiIgZmlsbD0idXJsKCNwYWludDNfbGluZWFyXzMxOThfNDczKSIvPgo8cGF0aCBkPSJNMTUuMTgxNiAyNC4zNjMyQzExLjc2NzYgMjQuMzYzMiA5IDIxLjU5NTYgOSAxOC4xODE2QzkgMTQuNzY3NiAxMS43Njc2IDEyIDE1LjE4MTYgMTJDMTguNTk1NiAxMiAyMS4zNjMyIDE0Ljc2NzYgMjEuMzYzMiAxOC4xODE2QzIxLjM2MzIgMjEuNTk1NiAxOC41OTU2IDI0LjM2MzIgMTUuMTgxNiAyNC4zNjMyWiIgZmlsbD0idXJsKCNwYWludDRfbGluZWFyXzMxOThfNDczKSIvPgo8cGF0aCBkPSJNMTUuMTgxIDIzLjEwOTNDMTIuNDU5MiAyMy4xMDkzIDEwLjI1MjggMjAuOTAyOSAxMC4yNTI4IDE4LjE4MTFDMTAuMjUyOCAxNS40NTk0IDEyLjQ1OTIgMTMuMjUzIDE1LjE4MSAxMy4yNTNDMTcuOTAyNyAxMy4yNTMgMjAuMTA5MSAxNS40NTk0IDIwLjEwOTEgMTguMTgxMUMyMC4xMDkxIDIwLjkwMjkgMTcuOTAyNyAyMy4xMDkzIDE1LjE4MSAyMy4xMDkzWiIgZmlsbD0idXJsKCNwYWludDVfcmFkaWFsXzMxOThfNDczKSIvPgo8cGF0aCBkPSJNMTUuMTc3OCAyMi43NjAyQzEyLjY0ODUgMjIuNzYwMiAxMC41OTgxIDIwLjcwOTggMTAuNTk4MSAxOC4xODA2QzEwLjU5ODEgMTUuNjUxMyAxMi42NDg1IDEzLjYwMSAxNS4xNzc4IDEzLjYwMUMxNy43MDcxIDEzLjYwMSAxOS43NTc1IDE1LjY1MTMgMTkuNzU3NSAxOC4xODA2QzE5Ljc1NzUgMjAuNzA5OCAxNy43MDcxIDIyLjc2MDIgMTUuMTc3OCAyMi43NjAyWiIgZmlsbD0idXJsKCNwYWludDZfbGluZWFyXzMxOThfNDczKSIvPgo8cGF0aCBkPSJNMjguMzE2OSAxMy41NzI5SDIzLjY4MDdDMTYuODUyNyAxMy41NzI5IDExLjMxNzUgMTkuMTA4MSAxMS4zMTc1IDI1LjkzNjFWMjUuOTM2MkMxMS4zMTc1IDMyLjc2NDEgMTYuODUyNyAzOC4yOTkzIDIzLjY4MDcgMzguMjk5M0gyOC4zMTY5QzM1LjE0NDkgMzguMjk5MyA0MC42ODAxIDMyLjc2NDEgNDAuNjgwMSAyNS45MzYyVjI1LjkzNjFDNDAuNjgwMSAxOS4xMDgxIDM1LjE0NDkgMTMuNTcyOSAyOC4zMTY5IDEzLjU3MjlaIiBmaWxsPSJ1cmwoI3BhaW50N19saW5lYXJfMzE5OF80NzMpIi8+CjxwYXRoIGQ9Ik0zMC42MzUgMjAuNTYwNUgyMS4zNjI2QzE3LjUyMTkgMjAuNTYwNSAxNC40MDgzIDIzLjY3NCAxNC40MDgzIDI3LjUxNDhDMTQuNDA4MyAzMS4zNTU1IDE3LjUyMTkgMzQuNDY5MSAyMS4zNjI2IDM0LjQ2OTFIMzAuNjM1QzM0LjQ3NTggMzQuNDY5MSAzNy41ODkzIDMxLjM1NTUgMzcuNTg5MyAyNy41MTQ4QzM3LjU4OTMgMjMuNjc0IDM0LjQ3NTggMjAuNTYwNSAzMC42MzUgMjAuNTYwNVoiIGZpbGw9InVybCgjcGFpbnQ4X3JhZGlhbF8zMTk4XzQ3MykiLz4KPHBhdGggc3R5bGU9Im1peC1ibGVuZC1tb2RlOnNjcmVlbiIgZD0iTTMxLjQwNTcgMzEuMjk5MkMzMy45NjYyIDMxLjI5OTIgMzYuMDQxOSAyOS4yMjM1IDM2LjA0MTkgMjYuNjYzQzM2LjA0MTkgMjQuMTAyNSAzMy45NjYyIDIyLjAyNjggMzEuNDA1NyAyMi4wMjY4QzI4Ljg0NTIgMjIuMDI2OCAyNi43Njk1IDI0LjEwMjUgMjYuNzY5NSAyNi42NjNDMjYuNzY5NSAyOS4yMjM1IDI4Ljg0NTIgMzEuMjk5MiAzMS40MDU3IDMxLjI5OTJaIiBmaWxsPSJ1cmwoI3BhaW50OV9yYWRpYWxfMzE5OF80NzMpIi8+CjxwYXRoIGQ9Ik0zMS40MDY4IDI5LjgzMDJDMzMuMTU1OSAyOS44MzAyIDM0LjU3MzggMjguNDEyMyAzNC41NzM4IDI2LjY2MzJDMzQuNTczOCAyNC45MTQgMzMuMTU1OSAyMy40OTYgMzEuNDA2OCAyMy40OTZDMjkuNjU3NiAyMy40OTYgMjguMjM5NiAyNC45MTQgMjguMjM5NiAyNi42NjMyQzI4LjIzOTYgMjguNDEyMyAyOS42NTc2IDI5LjgzMDIgMzEuNDA2OCAyOS44MzAyWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTMxLjQwNjEgMjguOTE0N0MzMi42NDg5IDI4LjkxNDcgMzMuNjU2NCAyNy45MDcxIDMzLjY1NjQgMjYuNjY0MkMzMy42NTY0IDI1LjQyMTQgMzIuNjQ4OSAyNC40MTM5IDMxLjQwNjEgMjQuNDEzOUMzMC4xNjMyIDI0LjQxMzkgMjkuMTU1NiAyNS40MjE0IDI5LjE1NTYgMjYuNjY0MkMyOS4xNTU2IDI3LjkwNzEgMzAuMTYzMiAyOC45MTQ3IDMxLjQwNjEgMjguOTE0N1oiIGZpbGw9IiMwNzEyMzUiLz4KPHBhdGggZD0iTTMyLjEzMjIgMjUuNjI3QzMyLjIxODIgMjUuNDEzMSAzMi40MTcgMjUuMjY5MiAzMi42ODQ2IDI1LjMwMjRDMzIuOTkxOSAyNS4zNDAxIDMzLjE5ODMgMjUuNjA0NSAzMy4zMTMyIDI1Ljg3MzFDMzMuNTA0NiAyNi4zMjAyIDMzLjUxMjEgMjYuODQzNSAzMy4zMzM3IDI3LjI5NkMzMi45MDM4IDI4LjM4NTcgMzEuMzQ2NiAyOC45NTk2IDMwLjM3NCAyOC4yMTgxQzMwLjE0ODMgMjguMDQ2MiAyOS45MzAxIDI3Ljc4MzkgMjkuOTI2OSAyNy40ODUxQzI5LjkyMTUgMjcuMDYwNiAzMC4zMTgxIDI2Ljk5MTkgMzAuNjYwOSAyNy4wMDU4QzMxLjA3NzkgMjcuMDIzMSAzMS41NDMzIDI3LjE1OTUgMzEuODc4NSAyNi44MjUzQzMyLjE1NDcgMjYuNTUwMiAzMi4wOTU2IDI2LjI0ODIgMzIuMDg0OSAyNS45MDExQzMyLjA4MTcgMjUuODAzMyAzMi4wOTc4IDI1LjcwODcgMzIuMTMyMiAyNS42MjU5VjI1LjYyN1oiIGZpbGw9IiMyQzM1NTMiLz4KPHBhdGggZD0iTTMxLjQzMjkgMjcuMTI4NEMzMi4xNDYzIDI3LjEyODQgMzIuNzI0NyAyNi41NSAzMi43MjQ3IDI1LjgzNjZDMzIuNzI0NyAyNS4xMjMyIDMyLjE0NjMgMjQuNTQ0OCAzMS40MzI5IDI0LjU0NDhDMzAuNzE5NCAyNC41NDQ4IDMwLjE0MTEgMjUuMTIzMiAzMC4xNDExIDI1LjgzNjZDMzAuMTQxMSAyNi41NSAzMC43MTk0IDI3LjEyODQgMzEuNDMyOSAyNy4xMjg0WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTI5Ljg0NzEgMjcuNDY2QzMwLjExNDggMjcuNDY2IDMwLjMzMTggMjcuMjQ5IDMwLjMzMTggMjYuOTgxM0MzMC4zMzE4IDI2LjcxMzYgMzAuMTE0OCAyNi40OTY2IDI5Ljg0NzEgMjYuNDk2NkMyOS41Nzk0IDI2LjQ5NjYgMjkuMzYyNCAyNi43MTM2IDI5LjM2MjQgMjYuOTgxM0MyOS4zNjI0IDI3LjI0OSAyOS41Nzk0IDI3LjQ2NiAyOS44NDcxIDI3LjQ2NloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIHN0eWxlPSJtaXgtYmxlbmQtbW9kZTpzY3JlZW4iIGQ9Ik0yMC41OTIzIDMxLjI5OTJDMjMuMTUyOCAzMS4yOTkyIDI1LjIyODUgMjkuMjIzNSAyNS4yMjg1IDI2LjY2M0MyNS4yMjg1IDI0LjEwMjUgMjMuMTUyOCAyMi4wMjY4IDIwLjU5MjMgMjIuMDI2OEMxOC4wMzE4IDIyLjAyNjggMTUuOTU2MSAyNC4xMDI1IDE1Ljk1NjEgMjYuNjYzQzE1Ljk1NjEgMjkuMjIzNSAxOC4wMzE4IDMxLjI5OTIgMjAuNTkyMyAzMS4yOTkyWiIgZmlsbD0idXJsKCNwYWludDEwX3JhZGlhbF8zMTk4XzQ3MykiLz4KPHBhdGggZD0iTTIwLjU5MyAyOS44MzAyQzIyLjM0MjIgMjkuODMwMiAyMy43NjAxIDI4LjQxMjMgMjMuNzYwMSAyNi42NjMyQzIzLjc2MDEgMjQuOTE0IDIyLjM0MjIgMjMuNDk2IDIwLjU5MyAyMy40OTZDMTguODQzOSAyMy40OTYgMTcuNDI1OSAyNC45MTQgMTcuNDI1OSAyNi42NjMyQzE3LjQyNTkgMjguNDEyMyAxOC44NDM5IDI5LjgzMDIgMjAuNTkzIDI5LjgzMDJaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjAuNTkyNiAyOC45MTQ3QzIxLjgzNTQgMjguOTE0NyAyMi44NDI5IDI3LjkwNzEgMjIuODQyOSAyNi42NjQyQzIyLjg0MjkgMjUuNDIxNCAyMS44MzU0IDI0LjQxMzkgMjAuNTkyNiAyNC40MTM5QzE5LjM0OTcgMjQuNDEzOSAxOC4zNDIyIDI1LjQyMTQgMTguMzQyMiAyNi42NjQyQzE4LjM0MjIgMjcuOTA3MSAxOS4zNDk3IDI4LjkxNDcgMjAuNTkyNiAyOC45MTQ3WiIgZmlsbD0iIzA3MTIzNSIvPgo8cGF0aCBkPSJNMjEuMzE4NiAyNS42MjdDMjEuNDA0NiAyNS40MTMxIDIxLjYwMzQgMjUuMjY5MiAyMS44NzEgMjUuMzAyNEMyMi4xNzgzIDI1LjM0MDEgMjIuMzg0NyAyNS42MDQ1IDIyLjQ5OTcgMjUuODczMUMyMi42OTEgMjYuMzIwMiAyMi42OTg1IDI2Ljg0MzUgMjIuNTIwMSAyNy4yOTZDMjIuMDkwMiAyOC4zODU3IDIwLjUzMyAyOC45NTk2IDE5LjU2MDQgMjguMjE4MUMxOS4zMzQ3IDI4LjA0NjIgMTkuMTE2NiAyNy43ODM5IDE5LjExMzMgMjcuNDg1MUMxOS4xMDc5IDI3LjA2MDYgMTkuNTA0NSAyNi45OTE5IDE5Ljg0NzMgMjcuMDA1OEMyMC4yNjQzIDI3LjAyMzEgMjAuNzI5NyAyNy4xNTk1IDIxLjA2NSAyNi44MjUzQzIxLjM0MTEgMjYuNTUwMiAyMS4yODIgMjYuMjQ4MiAyMS4yNzEzIDI1LjkwMTFDMjEuMjY4MSAyNS44MDMzIDIxLjI4NDIgMjUuNzA4NyAyMS4zMTg2IDI1LjYyNTlWMjUuNjI3WiIgZmlsbD0iIzJDMzU1MyIvPgo8cGF0aCBkPSJNMjAuNjE5MyAyNy4xMjg0QzIxLjMzMjcgMjcuMTI4NCAyMS45MTExIDI2LjU1IDIxLjkxMTEgMjUuODM2NkMyMS45MTExIDI1LjEyMzIgMjEuMzMyNyAyNC41NDQ4IDIwLjYxOTMgMjQuNTQ0OEMxOS45MDU5IDI0LjU0NDggMTkuMzI3NSAyNS4xMjMyIDE5LjMyNzUgMjUuODM2NkMxOS4zMjc1IDI2LjU1IDE5LjkwNTkgMjcuMTI4NCAyMC42MTkzIDI3LjEyODRaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTkuMDMzNSAyNy40NjZDMTkuMzAxMiAyNy40NjYgMTkuNTE4MiAyNy4yNDkgMTkuNTE4MiAyNi45ODEzQzE5LjUxODIgMjYuNzEzNiAxOS4zMDEyIDI2LjQ5NjYgMTkuMDMzNSAyNi40OTY2QzE4Ljc2NTggMjYuNDk2NiAxOC41NDg4IDI2LjcxMzYgMTguNTQ4OCAyNi45ODEzQzE4LjU0ODggMjcuMjQ5IDE4Ljc2NTggMjcuNDY2IDE5LjAzMzUgMjcuNDY2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTI2LjAyNTYgMzIuODkwOUMyNC40NjQxIDMyLjg5MDkgMjMuNTA4NSAzMi4wNTMzIDIzLjQ2ODggMzIuMDE3OEMyMy4yNTM2IDMxLjgyNTYgMjMuMjM0OSAzMS40OTU1IDIzLjQyNyAzMS4yODA0QzIzLjYxODIgMzEuMDY2MyAyMy45NDcxIDMxLjA0NzUgMjQuMTYyMyAzMS4yMzY1QzI0LjE5NTcgMzEuMjY1OCAyNC44ODMgMzEuODQ2NSAyNi4wMjU2IDMxLjg0NjVDMjcuMTY4MiAzMS44NDY1IDI3Ljc4MjMgMzEuMjg2NyAyNy44MDYzIDMxLjI2MjZDMjguMDA0OCAzMS4wNTM4IDI4LjMzMzggMzEuMDQ4NSAyOC41NDI3IDMxLjI0OEMyOC43NTE2IDMxLjQ0NzUgMjguNzU2OCAzMS43Nzk2IDI4LjU1NzMgMzEuOTg4NUMyOC41MjE4IDMyLjAyNTEgMjcuNjc2OSAzMi44OTA5IDI2LjAyNTYgMzIuODkwOVoiIGZpbGw9IndoaXRlIi8+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2RfMzE5OF80NzMiIHg9IjAiIHk9IjAiIHdpZHRoPSI1MiIgaGVpZ2h0PSI1MiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAxMjcgMCIgcmVzdWx0PSJoYXJkQWxwaGEiLz4KPGZlT2Zmc2V0IGR5PSIxIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEiLz4KPGZlQ29tcG9zaXRlIGluMj0iaGFyZEFscGhhIiBvcGVyYXRvcj0ib3V0Ii8+CjxmZUNvbG9yTWF0cml4IHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwLjEgMCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9ImVmZmVjdDFfZHJvcFNoYWRvd18zMTk4XzQ3MyIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9ImVmZmVjdDFfZHJvcFNoYWRvd18zMTk4XzQ3MyIgcmVzdWx0PSJzaGFwZSIvPgo8L2ZpbHRlcj4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzMxOThfNDczIiB4MT0iMjYiIHkxPSIxIiB4Mj0iMjYiIHkyPSI0OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMEY1MkZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwM0NENSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MV9saW5lYXJfMzE5OF80NzMiIHgxPSI0MS4yMTQ2IiB5MT0iMTMuNzg1NCIgeDI9IjMyLjQyNDMiIHkyPSIyMi41NzU4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFRUY2RkYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjREVFREZGIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQyX3JhZGlhbF8zMTk4XzQ3MyIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgzNi44MTkyIDE4LjE4MTEpIHJvdGF0ZSgxODApIHNjYWxlKDQuOTI4MTYgNC45MjgxNikiPgo8c3RvcCBzdG9wLWNvbG9yPSJ3aGl0ZSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNERUVERkYiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDNfbGluZWFyXzMxOThfNDczIiB4MT0iMzMuNjY5MiIgeTE9IjIxLjMzMzUiIHgyPSIzOS45MzY0IiB5Mj0iMTUuMDY2MyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjM0Q5N0ZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0U5RjNGRiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50NF9saW5lYXJfMzE5OF80NzMiIHgxPSIxMC43ODU0IiB5MT0iMTMuNzg1NCIgeDI9IjE5LjU3NTgiIHkyPSIyMi41NzU4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFRUY2RkYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjREVFREZGIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQ1X3JhZGlhbF8zMTk4XzQ3MyIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgxNS4xODEgMTguMTgxMSkgc2NhbGUoNC45MjgxNiA0LjkyODE2KSI+CjxzdG9wIHN0b3AtY29sb3I9IndoaXRlIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RFRURGRiIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50Nl9saW5lYXJfMzE5OF80NzMiIHgxPSIxOC4zMzA3IiB5MT0iMjEuMzMzNSIgeDI9IjEyLjA2MzYiIHkyPSIxNS4wNjYzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiMzRDk3RkYiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTlGM0ZGIi8+CjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQ3X2xpbmVhcl8zMTk4XzQ3MyIgeDE9IjI1Ljk5ODgiIHkxPSIxMy41MTUiIHgyPSIyNS45OTg4IiB5Mj0iMzguMzE1NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSJ3aGl0ZSIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNERUVERkYiLz4KPC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJwYWludDhfcmFkaWFsXzMxOThfNDczIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDI1LjkwNyAyNy41MDE0KSByb3RhdGUoLTAuMzM1MzA2KSBzY2FsZSgxMi4yODc2IDguMTkzMzYpIj4KPHN0b3Agc3RvcC1jb2xvcj0iIzBBMTQ5NiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMjBENDIiLz4KPC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJwYWludDlfcmFkaWFsXzMxOThfNDczIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDMxLjQwNTcgMjYuNjYzKSBzY2FsZSg0LjYzNjE5IDQuNjM2MTkpIj4KPHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjMDAzQ0Q1Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwM0NENSIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQxMF9yYWRpYWxfMzE5OF80NzMiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjAuNTkyMyAyNi42NjMpIHNjYWxlKDQuNjM2MTkgNC42MzYxOSkiPgo8c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiMwMDNDRDUiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAzQ0Q1IiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K" alt="Trợ lý số MISA AVA" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+      <button class="shortcut-btn" style="background:transparent;padding:0;width:28px;height:28px;border-radius:10px" title="Thiết lập"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4NCjxwYXRoIGQ9Ik0xMC4zMjUgNC4zMTdDMTAuNzUxIDIuNTYxIDEzLjI0OSAyLjU2MSAxMy42NzUgNC4zMTdDMTMuNzM4OSA0LjU4MDggMTMuODY0MiA0LjgyNTc4IDE0LjA0MDcgNS4wMzJDMTQuMjE3MiA1LjIzODIyIDE0LjQzOTkgNS4zOTk4NSAxNC42OTA3IDUuNTAzNzVDMTQuOTQxNCA1LjYwNzY0IDE1LjIxMzIgNS42NTA4NSAxNS40ODM4IDUuNjI5ODdDMTUuNzU0NCA1LjYwODg5IDE2LjAxNjIgNS41MjQzIDE2LjI0OCA1LjM4M0MxNy43OTEgNC40NDMgMTkuNTU4IDYuMjA5IDE4LjYxOCA3Ljc1M0MxOC40NzY5IDcuOTg0NjYgMTguMzkyNCA4LjI0NjM0IDE4LjM3MTUgOC41MTY3N0MxOC4zNTA2IDguNzg3MjEgMTguMzkzOCA5LjA1ODc3IDE4LjQ5NzUgOS4zMDkzOEMxOC42MDEzIDkuNTU5OTkgMTguNzYyNyA5Ljc4MjU4IDE4Ljk2ODcgOS45NTkwNUMxOS4xNzQ3IDEwLjEzNTUgMTkuNDE5NCAxMC4yNjA5IDE5LjY4MyAxMC4zMjVDMjEuNDM5IDEwLjc1MSAyMS40MzkgMTMuMjQ5IDE5LjY4MyAxMy42NzVDMTkuNDE5MiAxMy43Mzg5IDE5LjE3NDIgMTMuODY0MiAxOC45NjggMTQuMDQwN0MxOC43NjE4IDE0LjIxNzIgMTguNjAwMSAxNC40Mzk5IDE4LjQ5NjMgMTQuNjkwN0MxOC4zOTI0IDE0Ljk0MTQgMTguMzQ5MSAxNS4yMTMyIDE4LjM3MDEgMTUuNDgzOEMxOC4zOTExIDE1Ljc1NDQgMTguNDc1NyAxNi4wMTYyIDE4LjYxNyAxNi4yNDhDMTkuNTU3IDE3Ljc5MSAxNy43OTEgMTkuNTU4IDE2LjI0NyAxOC42MThDMTYuMDE1MyAxOC40NzY5IDE1Ljc1MzcgMTguMzkyNCAxNS40ODMyIDE4LjM3MTVDMTUuMjEyOCAxOC4zNTA2IDE0Ljk0MTIgMTguMzkzOCAxNC42OTA2IDE4LjQ5NzVDMTQuNDQgMTguNjAxMyAxNC4yMTc0IDE4Ljc2MjcgMTQuMDQwOSAxOC45Njg3QzEzLjg2NDUgMTkuMTc0NyAxMy43MzkxIDE5LjQxOTQgMTMuNjc1IDE5LjY4M0MxMy4yNDkgMjEuNDM5IDEwLjc1MSAyMS40MzkgMTAuMzI1IDE5LjY4M0MxMC4yNjExIDE5LjQxOTIgMTAuMTM1OCAxOS4xNzQyIDkuOTU5MjkgMTguOTY4QzkuNzgyOCAxOC43NjE4IDkuNTYwMTEgMTguNjAwMSA5LjMwOTM1IDE4LjQ5NjNDOS4wNTg1OSAxOC4zOTI0IDguNzg2ODMgMTguMzQ5MSA4LjUxNjIxIDE4LjM3MDFDOC4yNDU1OSAxOC4zOTExIDcuOTgzNzUgMTguNDc1NyA3Ljc1MiAxOC42MTdDNi4yMDkgMTkuNTU3IDQuNDQyIDE3Ljc5MSA1LjM4MiAxNi4yNDdDNS41MjMxIDE2LjAxNTMgNS42MDc1NSAxNS43NTM3IDUuNjI4NDggMTUuNDgzMkM1LjY0OTQyIDE1LjIxMjggNS42MDYyNCAxNC45NDEyIDUuNTAyNDcgMTQuNjkwNkM1LjM5ODcgMTQuNDQgNS4yMzcyNiAxNC4yMTc0IDUuMDMxMjcgMTQuMDQwOUM0LjgyNTI5IDEzLjg2NDUgNC41ODA1NiAxMy43MzkxIDQuMzE3IDEzLjY3NUMyLjU2MSAxMy4yNDkgMi41NjEgMTAuNzUxIDQuMzE3IDEwLjMyNUM0LjU4MDggMTAuMjYxMSA0LjgyNTc4IDEwLjEzNTggNS4wMzIgOS45NTkyOUM1LjIzODIyIDkuNzgyOCA1LjM5OTg1IDkuNTYwMTEgNS41MDM3NSA5LjMwOTM1QzUuNjA3NjQgOS4wNTg1OSA1LjY1MDg1IDguNzg2ODMgNS42Mjk4NyA4LjUxNjIxQzUuNjA4ODkgOC4yNDU1OSA1LjUyNDMgNy45ODM3NSA1LjM4MyA3Ljc1MkM0LjQ0MyA2LjIwOSA2LjIwOSA0LjQ0MiA3Ljc1MyA1LjM4MkM4Ljc1MyA1Ljk5IDEwLjA0OSA1LjQ1MiAxMC4zMjUgNC4zMTdaIiBzdHJva2U9IiM2QjcwN0EiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCjxwYXRoIGQ9Ik05IDEyQzkgMTIuNzk1NiA5LjMxNjA3IDEzLjU1ODcgOS44Nzg2OCAxNC4xMjEzQzEwLjQ0MTMgMTQuNjgzOSAxMS4yMDQ0IDE1IDEyIDE1QzEyLjc5NTYgMTUgMTMuNTU4NyAxNC42ODM5IDE0LjEyMTMgMTQuMTIxM0MxNC42ODM5IDEzLjU1ODcgMTUgMTIuNzk1NiAxNSAxMkMxNSAxMS4yMDQ0IDE0LjY4MzkgMTAuNDQxMyAxNC4xMjEzIDkuODc4NjhDMTMuNTU4NyA5LjMxNjA3IDEyLjc5NTYgOSAxMiA5QzExLjIwNDQgOSAxMC40NDEzIDkuMzE2MDcgOS44Nzg2OCA5Ljg3ODY4QzkuMzE2MDcgMTAuNDQxMyA5IDExLjIwNDQgOSAxMloiIHN0cm9rZT0iIzZCNzA3QSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KPC9zdmc+DQo=" alt="Thiết lập" width="26" height="26" style="display:block;width:26px;height:26px;object-fit:contain" /></button>
+    `;
+
+    // State & Table Rendering
+    let currentPage = 1;
+    let pageSize = 20;
+    let searchTerm = "";
+
+    function getFilteredRows() {
+      const q = searchTerm.trim().toLowerCase();
+      if (!q) return ROWS;
+      return ROWS.filter(r => r.some(cell => cell.toLowerCase().includes(q)));
+    }
+
+    function renderTable() {
+      const filtered = getFilteredRows();
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageRows = filtered.slice(startIdx, startIdx + pageSize);
+
+      document.getElementById("tableBody").innerHTML = pageRows.map(r => `
+        <tr>
+          <td class="col-center">${r[0]}</td>
+          <td><a class="link-cell" title="${r[1]}">${r[1]}</a></td>
+          <td class="col-center">${r[2]}</td>
+          <td title="${r[3]}">${r[3]}</td>
+          <td title="${r[4]}">${r[4]}</td>
+          <td title="${r[5]}">${r[5]}</td>
+          <td title="${r[6]}">${r[6]}</td>
+          <td>${r[7]}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("totalCount").textContent = total;
+      const from = total === 0 ? 0 : startIdx + 1;
+      const to = Math.min(total, startIdx + pageSize);
+      document.getElementById("pageRange").textContent = `${from} - ${to}`;
+
+      document.getElementById("btnFirst").disabled = currentPage <= 1;
+      document.getElementById("btnPrev").disabled = currentPage <= 1;
+      document.getElementById("btnNext").disabled = currentPage >= totalPages;
+      document.getElementById("btnLast").disabled = currentPage >= totalPages;
+    }
+
+    // Wire interactions
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchTerm = e.target.value;
+      currentPage = 1;
+      renderTable();
+    });
+    document.getElementById("pageSizeSelect").addEventListener("change", (e) => {
+      pageSize = Number(e.target.value);
+      currentPage = 1;
+      renderTable();
+    });
+    document.getElementById("btnRefresh").addEventListener("click", () => {
+      searchTerm = "";
+      document.getElementById("searchInput").value = "";
+      currentPage = 1;
+      renderTable();
+    });
+    document.getElementById("btnFirst").addEventListener("click", () => { currentPage = 1; renderTable(); });
+    document.getElementById("btnPrev").addEventListener("click", () => { if (currentPage > 1) currentPage--; renderTable(); });
+    document.getElementById("btnNext").addEventListener("click", () => { currentPage++; renderTable(); });
+    document.getElementById("btnLast").addEventListener("click", () => {
+      currentPage = Math.max(1, Math.ceil(getFilteredRows().length / pageSize));
+      renderTable();
+    });
+
+    document.getElementById("btnCollapseNav").addEventListener("click", () => {
+      document.getElementById("navSidebar").classList.toggle("collapsed");
+    });
+
+    document.querySelectorAll(".tab-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
