@@ -45,7 +45,6 @@
 }
 
 .cid-head h2 {
-  font-size: 18px;
   font-weight: 700;
   color: #101828;
 }
@@ -86,7 +85,6 @@
   border: 0;
   background: transparent;
   padding: 4px 0;
-  font-size: 14.5px;
   font-weight: 600;
   color: #101828;
   text-align: left;
@@ -98,7 +96,6 @@
 }
 
 .cid-caret {
-  font-size: 10px;
   line-height: 1;
   color: #667085;
   transition: transform 0.14s ease;
@@ -133,7 +130,6 @@
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 13.5px;
   color: #101828;
 }
 
@@ -151,7 +147,6 @@
 .cid-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
 }
 
 .cid-table thead th {
@@ -193,7 +188,6 @@
 
 .cid-table tbody td {
   padding: 8px;
-  color: #1f2937;
   vertical-align: middle;
 }
 
@@ -245,7 +239,6 @@
   background: transparent;
   text-align: right;
   padding: 0 6px;
-  font-size: 13.5px;
   color: #1f2937;
   font-variant-numeric: tabular-nums;
 }
@@ -264,7 +257,6 @@
   background: #f8fafc;
   border: 1px dashed #d0d5dd;
   color: #667085;
-  font-size: 13px;
 }
 
 .cid-foot {
@@ -295,7 +287,6 @@
   border: 1px solid #d0d5dd;
   background: #fff;
   color: #1f2937;
-  font-size: 13.5px;
   font-weight: 500;
 }
 

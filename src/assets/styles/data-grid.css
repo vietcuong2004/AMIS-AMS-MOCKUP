@@ -1,0 +1,145 @@
+@media screen {
+  :where(tbody td, tfoot td, [role="cell"], [role="gridcell"]) {
+    color: #10141b;
+    font-size: var(--ui-font-size);
+    line-height: 18px;
+    font-optical-sizing: auto;
+    font-feature-settings: "liga" 1, "calt" 1, "tnum" 1, "lnum" 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    -webkit-font-smoothing: antialiased;
+    white-space: nowrap;
+    word-break: keep-all;
+  }
+}
+
+.tool-square-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+  background: #fff;
+  color: #475467;
+  padding: 0;
+}
+
+.tool-square-btn:hover {
+  background: #f5f7f9;
+  color: #101828;
+}
+
+.tool-square-btn.active {
+  border-color: #0e9a62;
+  background: #e6f5ef;
+  color: #0e9a62;
+}
+
+.filter-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0e9a62;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.row-act-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #475467;
+  padding: 0;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.14);
+}
+
+.row-act-btn:hover {
+  color: #0e9a62;
+  background: #f2fbf6;
+}
+
+.row-act-btn.danger {
+  color: #ef4444;
+}
+
+.row-act-btn.danger:hover {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.empty-table-cell {
+  text-align: center !important;
+  padding: 40px 16px !important;
+  color: #667085;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.page-size-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-size-select select {
+  height: 30px;
+  min-width: 62px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  padding: 0 8px;
+  background: #fff;
+  color: #101828;
+}
+
+.page-range {
+  font-weight: 600;
+  color: #101828;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-nav-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.page-nav-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #475467;
+  padding: 0;
+}
+
+.page-nav-btn:hover:not(:disabled) {
+  background: #f2f4f7;
+  color: #101828;
+}
+
+.page-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

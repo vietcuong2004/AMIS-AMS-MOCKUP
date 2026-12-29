@@ -36,7 +36,7 @@
     <div class="asset-type-card">
       <div ref="toolbarRef" class="asset-type-toolbar">
         <div class="asset-type-toolbar-left">
-          <label class="search-input loc-search">
+          <label class="search loc-search">
             <Search :size="15" />
             <input
               type="search"
@@ -227,7 +227,7 @@
       </div>
 
       <footer class="asset-type-footer">
-        <div>Tổng số: <strong>{{ displayRows.length }}</strong></div>
+        <div class="data-annotation">Tổng số: <strong>{{ displayRows.length }}</strong></div>
         <div class="pagination-controls">
           <label class="page-size-select">
             <span>Số dòng/trang</span>
@@ -256,81 +256,79 @@
       </footer>
     </div>
 
-    <div v-if="formOpen" class="dialog-backdrop" role="presentation" @click="e => { if (e.target === e.currentTarget) formOpen = false }">
-      <div class="dialog asset-type-dialog" role="dialog" aria-modal="true" aria-labelledby="loc-modal-title">
-        <div class="dialog-header asset-type-dialog-head">
-          <h2 id="loc-modal-title">{{ editingId ? 'Sửa vị trí tài sản' : 'Thêm mới vị trí' }}</h2>
-          <button type="button" class="icon-button" aria-label="Đóng" @click="formOpen = false">
-            <X :size="20" />
-          </button>
-        </div>
-        <form @submit.prevent="handleSave(false)">
-          <div class="asset-type-form-body">
-            <div v-if="formError" class="banner danger" role="alert">{{ formError }}</div>
+    <Dialog
+      v-if="formOpen"
+      :title="editingId ? 'Sửa vị trí tài sản' : 'Thêm mới vị trí'"
+      class-name="asset-type-dialog catalog-dialog"
+      closedby="any"
+      @close="formOpen = false"
+    >
+      <form @submit.prevent="handleSave(false)">
+        <div class="asset-type-form-body">
+          <div v-if="formError" class="banner danger" role="alert">{{ formError }}</div>
 
-            <div class="at-form-row">
-              <label for="loc-name">Tên vị trí <em class="req-star">*</em></label>
-              <input id="loc-name" v-model="form.name" class="at-input" placeholder="VD: Phòng 301" autofocus />
-            </div>
+          <div class="at-form-row">
+            <label for="loc-name">Tên vị trí <em class="req-star">*</em></label>
+            <input id="loc-name" v-model="form.name" class="at-input" placeholder="VD: Phòng 301" autofocus />
+          </div>
 
-            <div class="at-form-row">
-              <label for="loc-code">Mã vị trí <em class="req-star">*</em></label>
-              <input id="loc-code" v-model="form.code" class="at-input" placeholder="VD: P301" />
-            </div>
+          <div class="at-form-row">
+            <label for="loc-code">Mã vị trí <em class="req-star">*</em></label>
+            <input id="loc-code" v-model="form.code" class="at-input" placeholder="VD: P301" />
+          </div>
 
-            <div class="at-form-row">
-              <label for="loc-parent">Thuộc</label>
-              <select id="loc-parent" v-model="form.parentId" class="at-input">
-                <option value="">(Không thuộc vị trí cha)</option>
-                <option v-for="r in rows.filter(r => r.id !== editingId && !r.parentId)" :key="r.id" :value="r.id">
-                  {{ r.code }} - {{ r.name }}
-                </option>
-              </select>
-            </div>
+          <div class="at-form-row">
+            <label for="loc-parent">Thuộc</label>
+            <select id="loc-parent" v-model="form.parentId" class="at-input">
+              <option value="">(Không thuộc vị trí cha)</option>
+              <option v-for="r in rows.filter(r => r.id !== editingId && !r.parentId)" :key="r.id" :value="r.id">
+                {{ r.code }} - {{ r.name }}
+              </option>
+            </select>
+          </div>
 
-            <div class="at-form-row">
-              <span class="at-label">Quản lý</span>
-              <div class="loc-check-group">
-                <label :class="'loc-check-item' + (editingId ? ' disabled' : '')">
-                  <input v-model="form.manageAsset" type="checkbox" :disabled="Boolean(editingId)" />
-                  <span>Tài sản</span>
-                </label>
-                <label :class="'loc-check-item' + (editingId ? ' disabled' : '')">
-                  <input v-model="form.manageSupply" type="checkbox" :disabled="Boolean(editingId)" />
-                  <span>Vật tư</span>
-                </label>
-              </div>
-            </div>
-
-            <div class="at-form-row">
-              <label for="loc-unit">Đơn vị quản lý <em class="req-star">*</em></label>
-              <select id="loc-unit" v-model="form.managementUnit" class="at-input">
-                <option v-for="u in allUnits" :key="u" :value="u">{{ u }}</option>
-              </select>
-            </div>
-
-            <div class="at-form-row align-top">
-              <label for="loc-note">Ghi chú</label>
-              <textarea id="loc-note" v-model="form.note" class="at-textarea" rows="3" />
-            </div>
-
-            <div v-if="editingId" class="at-form-row">
-              <span />
-              <label class="loc-check-item">
-                <input v-model="form.inactive" type="checkbox" />
-                <span>Ngừng theo dõi</span>
+          <div class="at-form-row">
+            <span class="at-label">Quản lý</span>
+            <div class="loc-check-group">
+              <label :class="'loc-check-item' + (editingId ? ' disabled' : '')">
+                <input v-model="form.manageAsset" type="checkbox" :disabled="Boolean(editingId)" />
+                <span>Tài sản</span>
+              </label>
+              <label :class="'loc-check-item' + (editingId ? ' disabled' : '')">
+                <input v-model="form.manageSupply" type="checkbox" :disabled="Boolean(editingId)" />
+                <span>Vật tư</span>
               </label>
             </div>
           </div>
 
-          <div class="dialog-footer asset-type-dialog-foot">
-            <button type="button" class="button at-cancel-btn" @click="formOpen = false">Hủy</button>
-            <button v-if="!editingId" type="button" class="button" @click="handleSave(true)">Lưu và thêm mới</button>
-            <button type="submit" class="button primary at-save-btn">Lưu</button>
+          <div class="at-form-row">
+            <label for="loc-unit">Đơn vị quản lý <em class="req-star">*</em></label>
+            <select id="loc-unit" v-model="form.managementUnit" class="at-input">
+              <option v-for="u in allUnits" :key="u" :value="u">{{ u }}</option>
+            </select>
           </div>
-        </form>
-      </div>
-    </div>
+
+          <div class="at-form-row align-top">
+            <label for="loc-note">Ghi chú</label>
+            <textarea id="loc-note" v-model="form.note" class="at-textarea" rows="3" />
+          </div>
+
+          <div v-if="editingId" class="at-form-row">
+            <span />
+            <label class="loc-check-item">
+              <input v-model="form.inactive" type="checkbox" />
+              <span>Ngừng theo dõi</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="dialog-actions asset-type-dialog-foot">
+          <button type="button" class="button at-cancel-btn" @click="formOpen = false">Hủy</button>
+          <button v-if="!editingId" type="button" class="button" @click="handleSave(true)">Lưu và thêm mới</button>
+          <button type="submit" class="button primary at-save-btn">Lưu</button>
+        </div>
+      </form>
+    </Dialog>
 
     <div v-if="toast" class="toast" role="status">
       {{ toast }}
@@ -361,6 +359,8 @@ import {
   X,
 } from 'lucide-vue-next'
 import messageBox from '@/commons/messageBox'
+import Dialog from '@/components/Dialog.vue'
+import '@/assets/styles/catalog.css'
 import './location-dictionary.css'
 
 const ALL_COLUMNS = [
@@ -432,6 +432,7 @@ function createEmptyForm() {
 export default {
   name: 'LocationDictionaryPage',
   components: {
+    Dialog,
     ChevronDown,
     ChevronLeft,
     ChevronRight,

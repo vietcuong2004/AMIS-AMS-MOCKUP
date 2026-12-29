@@ -8,7 +8,7 @@
   >
     <header class="dialog-head">
       <div>
-        <h2 :id="titleId">{{ title }}</h2>
+        <h2 :id="titleId"><slot name="titleIcon" />{{ title }}</h2>
         <p v-if="subtitle">{{ subtitle }}</p>
       </div>
       <slot name="headerActions" />

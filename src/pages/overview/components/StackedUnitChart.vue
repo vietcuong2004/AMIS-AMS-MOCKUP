@@ -104,7 +104,7 @@ export default {
             :y2="padTop + plotH * (1 - tick / maxValue)"
           />
           <text
-            class="chart-axis-text"
+            class="chart-axis-text data-annotation"
             :x="padLeft - 8"
             :y="padTop + plotH * (1 - tick / maxValue) + 4"
             text-anchor="end"
@@ -131,7 +131,7 @@ export default {
             :opacity="hovered === null || hovered === index ? 1 : 0.65"
           />
           <text
-            class="chart-axis-text stacked-x-label"
+            class="chart-axis-text stacked-x-label data-annotation"
             :transform="`translate(${padLeft + slotW * index + slotW / 2 + 2}, ${padTop + plotH + 10}) rotate(-42)`"
             text-anchor="end"
           >
@@ -143,7 +143,7 @@ export default {
 
       <div
         v-if="activeDatum"
-        class="chart-tooltip"
+        class="chart-tooltip data-annotation"
         :style="{ left: `${Math.min(86, Math.max(14, activeX))}%`, top: `${activeY}%` }"
       >
         <strong>{{ activeDatum.fullName }}</strong>
@@ -167,7 +167,7 @@ export default {
         @click="toggleSeries(series.key)"
       >
         <i :style="{ background: series.color }" />
-        <span>{{ series.label }}</span>
+        <span class="data-annotation">{{ series.label }}</span>
       </button>
     </div>
   </div>

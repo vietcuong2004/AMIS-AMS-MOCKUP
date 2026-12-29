@@ -30,7 +30,7 @@ export default {
     <div class="dialog-head">
       <div>
         <h2>{{ title }}</h2>
-        <p>{{ subtitle }}</p>
+        <p class="data-annotation">{{ subtitle }}</p>
       </div>
       <button type="button" class="icon-button" aria-label="Đóng" @click="$emit('close')">
         <X :size="18" />

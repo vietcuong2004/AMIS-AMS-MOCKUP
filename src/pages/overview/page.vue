@@ -58,9 +58,10 @@ export default {
       openParam: null,
       maximizedChart: null,
       fluctuationPeriod: 'Năm 2026',
+      reportDate: '29/12/2026',
       costType: 'repair',
       updatedAt: {
-        ...Object.fromEntries(kpiItems.map(item => [item.id, '11:14'])),
+        ...Object.fromEntries(kpiItems.map(item => [item.id, '11:15'])),
         groupStats: '',
         monthlyTrend: '',
         unitUsage: '',
@@ -144,7 +145,7 @@ export default {
         </button>
       </div>
 
-      <button type="button" class="overview-start-btn" @click="startGuide">
+      <button type="button" class="overview-start-btn" aria-label="Bắt đầu sử dụng" @click="startGuide">
         <CirclePlay :size="16" />
         <span>Bắt đầu sử dụng</span>
       </button>
@@ -170,15 +171,15 @@ export default {
             Chào <b>chị Nguyễn Vân Anh ADMIN</b>,
           </p>
           <p>
-            Tính đến hiện tại, đơn vị đang quản lý tổng cộng <b>968 tài sản</b> với tổng giá trị
+            Tính đến hiện tại, đơn vị đang quản lý tổng cộng <b>998 tài sản</b> với tổng giá trị
             <b>3,5 tỷ đồng</b>, trải rộng trên các nhóm trạng thái sử dụng khác nhau.
           </p>
           <p>
-            Tháng này, tổng tài sản đã mua thêm <b>56 tài sản</b> (tương đương <b>5.79%</b> tổng tài sản), trong
+            Tháng này, tổng tài sản đã mua thêm <b>77 tài sản</b> (tương đương <b>7.72%</b> tổng tài sản), trong
             đó biến động chủ yếu đến từ loại <b>Bát</b>.
           </p>
           <p>
-            Đồng thời, công ty ghi nhận <b>5 tài sản</b> bị mất, hủy, thanh lý (tương đương <b>0.52%</b> tổng tài
+            Đồng thời, công ty ghi nhận <b>6 tài sản</b> bị mất, hủy, thanh lý (tương đương <b>0.60%</b> tổng tài
             sản), cần rà soát để giảm thất thoát.
           </p>
           <div class="ava-actions">
@@ -207,7 +208,7 @@ export default {
           </div>
           <div class="kpi-foot">
             <Clock :size="14" />
-            <span>Số liệu tính đến {{ updatedAt[item.id] }}</span>
+            <span class="data-annotation">Số liệu tính đến {{ updatedAt[item.id] }}</span>
             <button type="button" class="kpi-reload" @click="reloadCard(item.id)">
               Tải lại
             </button>
@@ -215,12 +216,12 @@ export default {
         </article>
       </section>
 
-      <section class="overview-charts-grid" aria-label="Biểu đồ thống kê tài sản">
+      <section class="overview-charts-grid overview-primary-charts" aria-label="Biểu đồ thống kê tài sản">
         <article class="chart-card">
           <div class="chart-header-row">
             <div class="chart-head">
               <h2>Thống kê tài sản</h2>
-              <p>{{ organization }}, theo Nhóm tài sản - Đến ngày 15/12/2026</p>
+              <p class="data-annotation">{{ organization }}, theo Nhóm tài sản - Đến ngày {{ reportDate }}</p>
             </div>
             <div :class="'chart-actions' + (openParam === 'groupStats' ? ' open' : '')">
               <button
@@ -269,14 +270,15 @@ export default {
             :data="groupStats"
             :max-value="800"
             :ticks="[0, 200, 400, 600, 800]"
-            :bar-width="56"
+            :bar-width="88"
+            :height="334"
             soft
             ariaLabel="Biểu đồ thống kê tài sản theo nhóm tài sản"
           />
           <div class="chart-footer-row">
             <div class="kpi-foot">
               <Clock :size="14" />
-              <span>Số liệu tính đến{{ updatedAt.groupStats ? ' ' + updatedAt.groupStats : '' }}</span>
+              <span class="data-annotation">Số liệu tính đến{{ updatedAt.groupStats ? ' ' + updatedAt.groupStats : '' }}</span>
               <button type="button" class="kpi-reload" @click="reloadCard('groupStats')">
                 Tải lại
               </button>
@@ -291,7 +293,7 @@ export default {
           <div class="chart-header-row">
             <div class="chart-head">
               <h2>Biến động tài sản</h2>
-              <p>{{ organization }}, {{ fluctuationPeriod }}</p>
+              <p class="data-annotation">{{ organization }}, {{ fluctuationPeriod }}</p>
             </div>
             <div :class="'chart-actions' + (openParam === 'monthlyTrend' ? ' open' : '')">
               <button
@@ -347,13 +349,14 @@ export default {
             :data="monthlyTrend"
             :max-value="1000"
             :ticks="[0, 200, 400, 600, 800, 1000]"
-            :bar-width="18"
+            :bar-width="36"
+            :height="334"
             ariaLabel="Biểu đồ biến động tài sản năm 2026"
           />
           <div class="chart-footer-row">
             <div class="kpi-foot">
               <Clock :size="14" />
-              <span>Số liệu tính đến{{ updatedAt.monthlyTrend ? ' ' + updatedAt.monthlyTrend : '' }}</span>
+              <span class="data-annotation">Số liệu tính đến{{ updatedAt.monthlyTrend ? ' ' + updatedAt.monthlyTrend : '' }}</span>
               <button type="button" class="kpi-reload" @click="reloadCard('monthlyTrend')">
                 Tải lại
               </button>
@@ -369,7 +372,7 @@ export default {
         <div class="chart-header-row">
           <div class="chart-head">
             <h2>Tổng hợp tình hình sử dụng tài sản theo đơn vị quản lý</h2>
-            <p>{{ organization }}</p>
+            <p class="data-annotation">{{ organization }}</p>
           </div>
           <div :class="'chart-actions' + (openParam === 'unitUsage' ? ' open' : '')">
             <button
@@ -422,7 +425,7 @@ export default {
         <div class="chart-footer-row">
           <div class="kpi-foot">
             <Clock :size="14" />
-            <span>Số liệu tính đến{{ updatedAt.unitUsage ? ' ' + updatedAt.unitUsage : '' }}</span>
+            <span class="data-annotation">Số liệu tính đến{{ updatedAt.unitUsage ? ' ' + updatedAt.unitUsage : '' }}</span>
             <button type="button" class="kpi-reload" @click="reloadCard('unitUsage')">
               Tải lại
             </button>
@@ -438,7 +441,7 @@ export default {
           <div class="chart-header-row">
             <div class="chart-head">
               <h2>{{ activeCostTitle }}</h2>
-              <p>{{ organization }}, Năm 2026</p>
+              <p class="data-annotation">{{ organization }}, Năm 2026</p>
             </div>
             <div :class="'chart-actions' + (openParam === 'repairCost' ? ' open' : '')">
               <button
@@ -505,7 +508,7 @@ export default {
           <div class="chart-footer-row">
             <div class="kpi-foot">
               <Clock :size="14" />
-              <span>Số liệu tính đến{{ updatedAt.repairCost ? ' ' + updatedAt.repairCost : '' }}</span>
+              <span class="data-annotation">Số liệu tính đến{{ updatedAt.repairCost ? ' ' + updatedAt.repairCost : '' }}</span>
               <button type="button" class="kpi-reload" @click="reloadCard('repairCost')">
                 Tải lại
               </button>
@@ -543,7 +546,7 @@ export default {
           </div>
           <div class="kpi-foot reminder-foot">
             <Clock :size="14" />
-            <span>Số liệu tính đến{{ updatedAt.reminders ? ' ' + updatedAt.reminders : '' }}</span>
+            <span class="data-annotation">Số liệu tính đến{{ updatedAt.reminders ? ' ' + updatedAt.reminders : '' }}</span>
             <button type="button" class="kpi-reload" @click="reloadCard('reminders')">
               Tải lại
             </button>
@@ -563,10 +566,10 @@ export default {
     <ChartModal
       v-if="maximizedChart === 'groupStats'"
       title="Thống kê tài sản"
-      :subtitle="`${organization}, theo Nhóm tài sản - Đến ngày 15/12/2026`"
+      :subtitle="`${organization}, theo Nhóm tài sản - Đến ngày ${reportDate}`"
       @close="maximizedChart = null"
     >
-      <BarChart :data="groupStats" :max-value="800" :ticks="[0, 200, 400, 600, 800]" :bar-width="64" soft ariaLabel="Thống kê tài sản phóng to" />
+      <BarChart :data="groupStats" :max-value="800" :ticks="[0, 200, 400, 600, 800]" :bar-width="88" soft ariaLabel="Thống kê tài sản phóng to" />
     </ChartModal>
 
     <ChartModal
@@ -575,7 +578,7 @@ export default {
       :subtitle="`${organization}, ${fluctuationPeriod}`"
       @close="maximizedChart = null"
     >
-      <BarChart :data="monthlyTrend" :max-value="1000" :ticks="[0, 200, 400, 600, 800, 1000]" :bar-width="24" ariaLabel="Biến động tài sản phóng to" />
+      <BarChart :data="monthlyTrend" :max-value="1000" :ticks="[0, 200, 400, 600, 800, 1000]" :bar-width="36" ariaLabel="Biến động tài sản phóng to" />
     </ChartModal>
 
     <ChartModal

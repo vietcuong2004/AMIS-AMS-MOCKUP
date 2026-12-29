@@ -346,7 +346,7 @@ export default {
       </div>
 
       <div v-if="notificationsOpen" ref="listRef" class="dispatch-list">
-        <h3 class="dispatch-notification-heading">Thông báo</h3>
+        <h3 class="dispatch-notification-heading ui-title-secondary">Thông báo</h3>
         <button
           v-for="{ booking, entry, index } in notifications"
           :key="booking.id + index"

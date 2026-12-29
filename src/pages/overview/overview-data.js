@@ -3,32 +3,32 @@ export const kpiItems = [
     {
         id: 'total',
         title: 'Tổng giá trị tài sản',
-        value: '3,515',
-        count: '968,00 tài sản',
+        value: '3,547',
+        count: '998,00 tài sản',
         tone: 'purple',
         icon: Wallet
     },
     {
         id: 'inUse',
         title: 'Đang sử dụng',
-        value: '0,234',
-        count: '187,00 tài sản',
+        value: '3,152',
+        count: '342,00 tài sản',
         tone: 'green',
         icon: PackageCheck
     },
     {
         id: 'unused',
         title: 'Chưa sử dụng',
-        value: '2,971',
-        count: '360,00 tài sản',
+        value: '0,076',
+        count: '229,00 tài sản',
         tone: 'blue',
         icon: Archive
     },
     {
         id: 'broken',
         title: 'Hỏng, sửa chữa, bảo dưỡng',
-        value: '0,102',
-        count: '80,00 tài sản',
+        value: '0,111',
+        count: '91,00 tài sản',
         tone: 'amber',
         icon: TriangleAlert
     },
@@ -36,7 +36,7 @@ export const kpiItems = [
         id: 'lost',
         title: 'Mất, hủy, thanh lý',
         value: '0,01',
-        count: '74,00 tài sản',
+        count: '75,00 tài sản',
         tone: 'red',
         icon: CircleMinus
     },
@@ -44,7 +44,7 @@ export const kpiItems = [
         id: 'other',
         title: 'Khác',
         value: '0,198',
-        count: '267,00 tài sản',
+        count: '261,00 tài sản',
         tone: 'gray',
         icon: Hash
     }

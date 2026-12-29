@@ -732,7 +732,7 @@ export default {
               </table>
             </div>
             <div class="audit-footer">
-              <div>{{ t('total') }}: <strong>{{ filtered.length }}</strong></div>
+              <div class="data-annotation">{{ t('total') }}: <strong>{{ filtered.length }}</strong></div>
               <div class="pagination-controls">
                 <label class="page-size-select">
                   {{ t('pageSize') }}

@@ -60,6 +60,7 @@ export default {
       activeTab: 'detail',
       query: '',
       statusFilter: 'all',
+      filterOpen: false,
       pageSize: 20,
       pageIndex: 1,
       layoutOpen: false,
@@ -172,6 +173,15 @@ export default {
       this.statusFilter = e.target.value
       this.pageIndex = 1
     },
+    closeFilters(event) {
+      if (!event.currentTarget.contains(event.relatedTarget)) this.filterOpen = false
+    },
+    dismissFilters(event) {
+      if (!this.filterOpen) return
+      event.stopPropagation()
+      this.filterOpen = false
+      this.$refs.filterButton?.focus()
+    },
     onPageSizeChange(e) {
       this.pageSize = Number(e.target.value)
       this.pageIndex = 1
@@ -263,28 +273,6 @@ export default {
               @input="onQueryInput"
             />
           </div>
-
-          <select
-            class="audit-status-filter"
-            :value="statusFilter"
-            aria-label="Lọc trạng thái kiểm kê"
-            @change="onStatusFilterChange"
-          >
-            <option value="all">Tất cả trạng thái</option>
-            <option value="Chưa kiểm kê">Chưa kiểm kê</option>
-            <option value="Đang kiểm kê">Đang kiểm kê</option>
-            <option value="Đã kiểm kê">Đã kiểm kê</option>
-            <option value="Đã hủy" data-no-translate>{{ t('cancelled') }}</option>
-          </select>
-
-          <label class="audit-role-picker" data-no-translate>
-            {{ t('role') }}
-            <select v-model="role" class="audit-status-filter">
-              <option v-for="value in Object.keys(operators)" :key="value" :value="value">
-                {{ t(value) }}
-              </option>
-            </select>
-          </label>
         </div>
 
         <div class="audit-toolbar-right">
@@ -297,15 +285,43 @@ export default {
           >
             <RotateCw :size="15" />
           </button>
-          <button
-            type="button"
-            :class="'tool-square-btn' + (statusFilter !== 'all' ? ' active' : '')"
-            title="Bộ lọc"
-            aria-label="Bộ lọc"
-            @click="statusFilter = statusFilter === 'all' ? 'Đã kiểm kê' : 'all'; pageIndex = 1"
-          >
-            <Filter :size="15" />
-          </button>
+          <div class="audit-list-filter" @focusout="closeFilters" @keydown.esc="dismissFilters">
+            <button
+              ref="filterButton"
+              type="button"
+              class="tool-square-btn"
+              :class="{ active: filterOpen || statusFilter !== 'all' }"
+              title="Bộ lọc"
+              aria-label="Bộ lọc"
+              :aria-expanded="filterOpen"
+              :aria-controls="filterOpen ? 'audit-list-filter-panel' : undefined"
+              @click="filterOpen = !filterOpen"
+            >
+              <Filter :size="15" />
+            </button>
+            <div v-if="filterOpen" id="audit-list-filter-panel" class="audit-list-filter-panel">
+              <select
+                class="audit-status-filter"
+                :value="statusFilter"
+                aria-label="Lọc trạng thái kiểm kê"
+                @change="onStatusFilterChange"
+              >
+                <option value="all">Tất cả trạng thái</option>
+                <option value="Chưa kiểm kê">Chưa kiểm kê</option>
+                <option value="Đang kiểm kê">Đang kiểm kê</option>
+                <option value="Đã kiểm kê">Đã kiểm kê</option>
+                <option value="Đã hủy" data-no-translate>{{ t('cancelled') }}</option>
+              </select>
+              <label class="audit-role-picker" data-no-translate>
+                {{ t('role') }}
+                <select v-model="role" class="audit-status-filter">
+                  <option v-for="value in Object.keys(operators)" :key="value" :value="value">
+                    {{ t(value) }}
+                  </option>
+                </select>
+              </label>
+            </div>
+          </div>
           <button
             type="button"
             class="tool-square-btn"
@@ -328,12 +344,23 @@ export default {
       </div>
 
       <div class="audit-table-wrap">
-        <table class="audit-table">
+        <table class="audit-table audit-list-table">
+          <colgroup>
+            <col class="audit-date-column" />
+            <col class="audit-purpose-column" />
+            <col class="audit-date-column" />
+            <col span="4" />
+            <col class="audit-classification-column" />
+            <col class="audit-status-column" />
+            <col class="audit-progress-column" />
+            <col v-if="activeTab !== 'quantity'" class="audit-sync-column" />
+            <col class="audit-actions-column" />
+          </colgroup>
           <thead>
             <tr>
-              <th>Ngày tạo lịch</th>
+              <th class="audit-date-cell">Ngày tạo lịch</th>
               <th>Mục đích</th>
-              <th>Đến ngày</th>
+              <th class="audit-date-cell">Đến ngày</th>
               <th>Đơn vị kiểm kê</th>
               <th>Vị trí tài sản</th>
               <th>Nhóm tài sản</th>
@@ -356,13 +383,13 @@ export default {
               </td>
             </tr>
             <tr v-for="row in pageRows" v-else :key="row.id">
-              <td>{{ row.createdDate }}</td>
+              <td class="audit-date-cell">{{ row.createdDate }}</td>
               <td class="audit-purpose-cell" :title="row.purpose">
                 <button type="button" class="audit-log-text-button audit-purpose-link" @click="selectedId = row.id">
                   {{ row.purpose }}
                 </button>
               </td>
-              <td>{{ row.toDate }}</td>
+              <td class="audit-date-cell">{{ row.toDate }}</td>
               <td class="audit-unit-cell" :title="row.unit">{{ row.unit }}</td>
               <td>{{ row.location }}</td>
               <td>{{ row.assetGroup }}</td>
@@ -390,7 +417,7 @@ export default {
                 <span v-if="row.syncStatus === 'Đồng bộ lỗi'" class="audit-sync-error">{{ row.syncStatus }}</span>
                 <template v-else>{{ row.syncStatus }}</template>
               </td>
-              <td>
+              <td class="audit-list-action-cell">
                 <div class="audit-row-actions">
                   <button
                     type="button"
@@ -430,7 +457,7 @@ export default {
       </div>
 
       <footer class="audit-footer">
-        <div>
+        <div class="data-annotation">
           <span>Tổng số:</span>
           <strong>{{ totalCount }}</strong>
         </div>

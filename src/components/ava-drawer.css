@@ -86,7 +86,6 @@
 }
 
 .ava-drawer-title {
-  font-size: 15px;
   font-weight: 700;
   background: linear-gradient(90deg, #2563eb 0%, #7c3aed 55%, #a855f7 100%);
   -webkit-background-clip: text;
@@ -104,12 +103,10 @@
   border: 1px solid #bfdbfe;
   background: #eff6ff;
   color: #2563eb;
-  font-size: 11px;
   font-weight: 600;
 }
 
 .ava-drawer-sub {
-  font-size: 12px;
   color: #667085;
   white-space: nowrap;
   overflow: hidden;
@@ -155,7 +152,6 @@
 }
 
 .ava-welcome h3 {
-  font-size: 16.5px;
   font-weight: 600;
   color: #1f2937;
   margin-bottom: 18px;
@@ -176,7 +172,6 @@
   border-radius: 999px;
   background: #fff;
   color: #1f2937;
-  font-size: 13px;
   font-weight: 500;
   line-height: 1.4;
   text-align: center;
@@ -220,7 +215,6 @@
   max-width: 85%;
   padding: 10px 13px;
   border-radius: 14px;
-  font-size: 13.5px;
   line-height: 1.5;
   white-space: pre-line;
 }
@@ -262,7 +256,6 @@
   outline: 0;
   resize: none;
   background: transparent;
-  font-size: 14px;
   color: #101828;
   line-height: 1.45;
   min-height: 36px;

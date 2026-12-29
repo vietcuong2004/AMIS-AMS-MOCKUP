@@ -1,6 +1,6 @@
 ---
 name: ba-design-fe
-description: Enforce scalable Vue 3 Options API and JavaScript frontend architecture using page-based organization and colocation. Use when initializing, designing, implementing, extending, reviewing, debugging or refactoring Vue frontend projects, routes, pages, components, API integration, state or UI from mockups. Applies to new and existing repositories; enforces the specified stack while preserving existing project conventions unless migration is approved.
+description: Design, implement, review, debug, or refactor Vue 3 Options API and JavaScript frontends using page-based architecture and colocation. Use for Vue pages, routes, components, state, API integration, and framework migrations that preserve an approved interface or match a visual reference.
 ---
 
 # BA Design FE
@@ -32,7 +32,7 @@ description: Enforce scalable Vue 3 Options API and JavaScript frontend architec
 - MUST NOT import nội bộ trang khác, tạo circular dependency hoặc để tầng dùng chung phụ thuộc vào trang. Router là ngoại lệ được import entry trang.
 - MUST NOT tự ý đổi route, stack, dependency, API contract, thiết kế, dữ liệu nghiệp vụ hoặc migration dự án cũ. Nếu dự án hiện hữu khác stack, báo xung đột và xin duyệt trước khi migration.
 - MUST kiểm tra dữ liệu đầu vào và contract; không bịa API, không đưa secret vào frontend.
-- MUST bám mockup và design system; xử lý trạng thái UI và accessibility phù hợp.
+- MUST bám giao diện tham chiếu đã được duyệt. Khi chuyển framework hoặc tái cấu trúc UI, giữ các đặc điểm thị giác và tương tác đã duyệt trong phạm vi yêu cầu. Xem quy tắc xác định mốc so sánh ở `references/ui-ux.md`.
 - MUST bảo toàn thay đổi của người dùng và kiểm tra kết quả thực tế trước khi báo hoàn thành.
 
 ## Quy trình thực thi

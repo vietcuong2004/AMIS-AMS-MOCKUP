@@ -805,7 +805,7 @@ export default {
               </table>
             </div>
             <div class="ad-grid-foot">
-              <span>Tổng số:<strong>0</strong></span>
+              <span class="data-annotation">Tổng số:<strong>0</strong></span>
             </div>
           </div>
 
@@ -831,7 +831,7 @@ export default {
               </table>
             </div>
             <div class="ad-grid-foot">
-              <span>Tổng số:<strong>0</strong></span>
+              <span class="data-annotation">Tổng số:<strong>0</strong></span>
             </div>
           </div>
         </section>

@@ -84,7 +84,7 @@ export default {
       @pointerenter="$emit('enter')"
       @pointerleave="$emit('leave')"
     >
-      <h3>{{ active.booking.title }}</h3>
+      <h3 class="ui-title-secondary">{{ active.booking.title }}</h3>
       <dl>
         <div><dt>Mã chuyến đi</dt><dd>{{ active.booking.id }}</dd></div>
         <div>

@@ -23,7 +23,7 @@
           <X :size="20" />
         </button>
       </div>
-      <div :style="{ padding: '4px 24px 18px', fontSize: '13.5px', color: '#344054', lineHeight: 1.5 }">
+      <div :style="{ padding: '4px 24px 18px', color: '#344054', lineHeight: 1.5 }">
         {{ current.message }}
       </div>
       <div class="dialog-footer asset-type-dialog-foot">

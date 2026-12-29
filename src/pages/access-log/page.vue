@@ -111,7 +111,7 @@
       </div>
 
       <footer class="access-log-footer">
-        <div>
+        <div class="data-annotation">
           <span>Tổng số:</span>
           <strong>{{ totalCount }}</strong>
         </div>

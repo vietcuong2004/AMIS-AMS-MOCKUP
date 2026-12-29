@@ -10,7 +10,7 @@
           <Grip :size="22" />
         </button>
         <img src="/assets/amis-ams-logo.svg" alt="" class="module-logo" />
-        <strong>Tài sản</strong>
+        <strong class="ui-title">Tài sản</strong>
         <div ref="orgPicker" class="org-picker">
           <button
             type="button"

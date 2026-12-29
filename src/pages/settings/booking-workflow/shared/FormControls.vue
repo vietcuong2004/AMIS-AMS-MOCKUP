@@ -4,6 +4,7 @@ import TableFieldControl from './TableFieldControl.vue'
 import PeoplePicker from '@/components/PeoplePicker.vue'
 import { formatDuration, todayKey, tripDuration } from '@/pages/car-management/car-assignment/booking/model.js'
 import { choiceTypes, numericTypes } from './workflow-demo.js'
+import '@/assets/styles/booking-controls.css'
 import { textValue } from './workflow-helpers.js'
 
 const parts = value => (Array.isArray(value) ? value : value ? [value] : [])

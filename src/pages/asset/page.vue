@@ -37,6 +37,8 @@ import {
 import AssetDetailDialog from './components/AssetDetailDialog.vue'
 import CustomizeInterfaceDrawer from '@/components/CustomizeInterfaceDrawer.vue'
 import messageBox from '@/commons/messageBox.js'
+import Dialog from '@/components/Dialog.vue'
+import '@/assets/styles/catalog.css'
 import './asset-list.css'
 
 const defaultVisibleCols = assetColumns.reduce((acc, col) => {
@@ -207,6 +209,7 @@ function emptyAssetForm(nextIndex) {
 export default {
   name: 'AssetListPage',
   components: {
+    Dialog,
     BarChart3,
     Check,
     CheckCircle2,
@@ -839,7 +842,7 @@ export default {
     <div class="asset-list-card">
       <div ref="toolbarRef" class="asset-list-toolbar">
         <div class="asset-list-toolbar-left">
-          <label class="search-input al-search-input">
+          <label class="search al-search-input">
             <Search :size="15" />
             <input
               type="search"
@@ -1189,16 +1192,16 @@ export default {
 
       <footer ref="footerRef" class="asset-list-footer">
         <div class="al-summary-strip">
-          <div class="al-summary-block">
+          <div class="al-summary-block data-annotation">
             <span>Tổng số bản ghi<strong>{{ formatMoney(summary.totalRecords) }}</strong></span>
           </div>
           <span class="al-summary-divider" aria-hidden="true" />
-          <div class="al-summary-block">
+          <div class="al-summary-block data-annotation">
             <span>Tổng TS<strong>{{ formatMoney(summary.totalAssets) }}</strong></span>
             <span>Tổng GTCL<strong>{{ formatMoney(summary.totalResidualValue) }}</strong></span>
           </div>
           <span class="al-summary-divider" aria-hidden="true" />
-          <div class="al-summary-block">
+          <div class="al-summary-block data-annotation">
             <span>Giá trị TS<strong>{{ formatMoney(summary.totalAssetValue) }}</strong></span>
             <span>Tổng giá trị HMLK<strong>{{ formatMoney(summary.totalAccumulatedDepreciation) }}</strong></span>
           </div>
@@ -1217,7 +1220,7 @@ export default {
             </button>
           </div>
           <div>
-            <div v-for="st in assetStatuses" :key="st" class="al-stats-row">
+            <div v-for="st in assetStatuses" :key="st" class="al-stats-row data-annotation">
               <span :class="'al-status-pill ' + statusClassName(st)">
                 <span class="al-status-dot" />
                 {{ st }}
@@ -1266,294 +1269,283 @@ export default {
       @close="detailDialog = null"
     />
 
-    <div v-if="formOpen" class="dialog-backdrop" role="presentation" @click="e => { if (e.target === e.currentTarget) formOpen = false }">
-      <div class="dialog al-asset-dialog" role="dialog" aria-modal="true" aria-labelledby="al-asset-modal-title">
-        <div class="dialog-header asset-type-dialog-head">
-          <h2 id="al-asset-modal-title">
-            {{ editingId ? 'Sửa thông tin tài sản' : batchMode ? 'Thêm hàng loạt tài sản theo mã' : 'Thêm tài sản' }}
-          </h2>
-          <button type="button" class="icon-button" aria-label="Đóng" @click="formOpen = false">
-            <X :size="20" />
-          </button>
-        </div>
-        <form @submit.prevent="handleSaveAsset(false)">
-          <div class="asset-type-form-body">
-            <div v-if="formError" class="banner danger" role="alert">{{ formError }}</div>
-            <div class="al-form-grid">
-              <div class="al-form-field">
-                <label for="al-name">Tên tài sản <em class="req-star">*</em></label>
-                <input id="al-name" v-model="form.name" class="at-input" placeholder="VD: Laptop Dell Latitude 5440" autofocus />
-              </div>
-              <div class="al-form-field">
-                <label for="al-code">
-                  {{ batchMode ? 'Tiền tố mã tài sản' : 'Mã tài sản' }} <em class="req-star">*</em>
-                </label>
-                <input id="al-code" v-model="form.code" class="at-input" placeholder="VD: TS-0021" />
-              </div>
-
-              <div class="al-form-field">
-                <label for="al-type">Loại tài sản <em class="req-star">*</em></label>
-                <select id="al-type" v-model="form.assetType" class="al-form-select">
-                  <option v-for="t in assetTypeOptions" :key="t" :value="t">{{ t }}</option>
-                </select>
-              </div>
-              <div class="al-form-field">
-                <label for="al-status">Tình trạng</label>
-                <select id="al-status" v-model="form.status" class="al-form-select">
-                  <option v-for="st in assetStatuses" :key="st" :value="st">{{ st }}</option>
-                </select>
-              </div>
-
-              <div v-if="batchMode" class="al-form-field">
-                <label for="al-batch-count">Số lượng mã cần sinh</label>
-                <input id="al-batch-count" v-model.number="form.batchCount" type="number" :min="2" :max="20" class="at-input" />
-              </div>
-
-              <div class="al-form-field">
-                <label for="al-qty">Số lượng</label>
-                <input id="al-qty" v-model.number="form.quantity" type="number" :min="1" class="at-input" />
-              </div>
-              <div class="al-form-field">
-                <label for="al-value">Giá trị (VNĐ)</label>
-                <input id="al-value" v-model.number="form.value" type="number" :min="0" :step="100000" class="at-input" />
-              </div>
-
-              <div class="al-form-field">
-                <label for="al-unit">Đơn vị quản lý</label>
-                <select id="al-unit" v-model="form.managementUnit" class="al-form-select">
-                  <option v-for="u in unitOptions" :key="u" :value="u">{{ u }}</option>
-                </select>
-              </div>
-              <div class="al-form-field">
-                <label for="al-manager">Người quản lý</label>
-                <input id="al-manager" v-model="form.manager" class="at-input" />
-              </div>
-
-              <div class="al-form-field">
-                <label for="al-loc">Vị trí tài sản</label>
-                <input id="al-loc" v-model="form.location" class="at-input" placeholder="VD: Kho tổng công ty" />
-              </div>
-              <div class="al-form-field">
-                <label for="al-pdate">Ngày mua</label>
-                <input id="al-pdate" v-model="form.purchaseDate" class="at-input" placeholder="dd/mm/yyyy" />
-              </div>
-
-              <div class="al-form-field">
-                <label for="al-serial">Số serial</label>
-                <input id="al-serial" v-model="form.serialNo" class="at-input" />
-              </div>
-              <div class="al-form-field">
-                <label for="al-contract">Số hợp đồng</label>
-                <input id="al-contract" v-model="form.contractNo" class="at-input" />
-              </div>
-
-              <div class="al-form-field span-2">
-                <label for="al-note">Ghi chú</label>
-                <textarea id="al-note" v-model="form.note" class="at-textarea" rows="2" placeholder="Nhập thông tin bổ sung về tài sản..." />
-              </div>
-            </div>
-          </div>
-
-          <div class="dialog-footer asset-type-dialog-foot">
-            <button type="button" class="button at-cancel-btn" @click="formOpen = false">Hủy</button>
-            <button v-if="!editingId" type="button" class="button" @click="handleSaveAsset(true)">Lưu và thêm mới</button>
-            <button type="submit" class="button primary at-save-btn">Lưu</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <div v-if="importOpen" class="dialog-backdrop" role="presentation" @click="e => { if (e.target === e.currentTarget) importOpen = false }">
-      <div class="dialog al-import-dialog" role="dialog" aria-modal="true" aria-labelledby="al-import-title">
-        <div class="dialog-header asset-type-dialog-head">
-          <h2 id="al-import-title">{{ importMode }}</h2>
-          <button type="button" class="icon-button" aria-label="Đóng" @click="importOpen = false">
-            <X :size="20" />
-          </button>
-        </div>
-
-        <div class="al-wizard-steps" aria-label="Các bước nhập khẩu">
-          <div
-            v-for="item in [
-              { step: 1, label: 'Tải lên tệp' },
-              { step: 2, label: 'Ghép trường' },
-              { step: 3, label: 'Kiểm tra dữ liệu' },
-              { step: 4, label: 'Kết quả' },
-            ]"
-            :key="item.step"
-            :class="'al-wizard-step' + (importStep === item.step ? ' active' : importStep > item.step ? ' done' : '')"
-          >
-            <span class="al-wizard-num">
-              <Check v-if="importStep > item.step" :size="13" />
-              <template v-else>{{ item.step }}</template>
-            </span>
-            <span>{{ item.label }}</span>
-          </div>
-        </div>
-
-        <div class="al-wizard-body">
-          <template v-if="importStep === 1">
-            <div :style="{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }">
-              <span :style="{ fontSize: '13.5px', color: '#344054' }">
-                Chọn tệp Excel (.xlsx, .xls) chứa danh sách tài sản cần nhập khẩu.
-              </span>
-              <button type="button" class="button" @click="toast = 'Đã tải tệp mẫu Danh_sach_tai_san_mau.xlsx'">
-                <Download :size="14" /> Tải tệp mẫu
-              </button>
-            </div>
-
-            <div class="al-dropzone" @click="$refs.fileInputRef?.click()">
-              <div class="al-dropzone-icon"><Upload :size="22" /></div>
-              <div class="al-dropzone-title">Kéo và thả tệp vào đây hoặc bấm để chọn tệp</div>
-              <div class="al-dropzone-sub">Hỗ trợ định dạng .xlsx, .xls (tối đa 5MB)</div>
-              <div v-if="importFileName" class="al-file-pill">
-                <FileSpreadsheet :size="15" />
-                <span>{{ importFileName }}</span>
-              </div>
-              <input ref="fileInputRef" type="file" accept=".xlsx,.xls,.csv" :style="{ display: 'none' }" @change="onImportFileChange" />
-            </div>
-          </template>
-
-          <template v-else-if="importStep === 2">
-            <p :style="{ fontSize: '13.5px', color: '#344054' }">
-              Hệ thống đã tự động ghép các cột từ tệp <strong>{{ importFileName }}</strong> với trường thông tin trên AMIS Tài sản:
-            </p>
-            <table class="al-mini-table">
-              <thead>
-                <tr>
-                  <th>Cột trên phần mềm</th>
-                  <th>Cột trên tệp Excel</th>
-                  <th>Trạng thái</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="[sysCol, excelCol] in [
-                    ['Mã tài sản (*)', 'Ma_tai_san'],
-                    ['Tên tài sản (*)', 'Ten_tai_san'],
-                    ['Loại tài sản (*)', 'Loai_tai_san'],
-                    ['Số lượng', 'So_luong'],
-                    ['Giá trị', 'Gia_tri'],
-                    ['Vị trí tài sản', 'Vi_tri'],
-                  ]"
-                  :key="sysCol"
-                >
-                  <td>{{ sysCol }}</td>
-                  <td><code>{{ excelCol }}</code></td>
-                  <td :style="{ color: '#0b8454', fontWeight: 600 }">Đã ghép</td>
-                </tr>
-              </tbody>
-            </table>
-          </template>
-
-          <template v-else-if="importStep === 3">
-            <div class="bulk-bar" :style="{ justifyContent: 'space-between', width: '100%' }">
-              <span>Tổng số dòng kiểm tra: <strong>3</strong></span>
-              <span :style="{ color: '#0b8454', fontWeight: 650 }">Hợp lệ: 3 • Không hợp lệ: 0</span>
-            </div>
-            <table class="al-mini-table">
-              <thead>
-                <tr>
-                  <th>Mã tài sản</th>
-                  <th>Tên tài sản</th>
-                  <th>Loại tài sản</th>
-                  <th>Giá trị</th>
-                  <th>Kết quả</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in sampleImportRows" :key="item.code">
-                  <td><strong>{{ item.code }}</strong></td>
-                  <td>{{ item.name }}</td>
-                  <td>{{ item.assetType }}</td>
-                  <td>{{ formatMoney(item.value) }}</td>
-                  <td :style="{ color: '#0b8454', fontWeight: 600 }">Hợp lệ</td>
-                </tr>
-              </tbody>
-            </table>
-          </template>
-
-          <div v-else class="al-result-box">
-            <CheckCircle2 :size="38" color="#0e9a62" />
-            <h3>Sẵn sàng hoàn tất nhập khẩu</h3>
-            <p :style="{ fontSize: '13.5px', color: '#344054' }">
-              <strong>3 tài sản hợp lệ</strong> từ tệp <code>{{ importFileName }}</code> sẽ được thêm vào danh sách <strong>Tất cả tài sản</strong> với tình trạng <em>Chưa sử dụng</em>.
-            </p>
-          </div>
-        </div>
-
-        <div class="dialog-footer asset-type-dialog-foot">
-          <button type="button" class="button at-cancel-btn" @click="importOpen = false">Hủy</button>
-          <button v-if="importStep > 1" type="button" class="button" @click="importStep = importStep - 1">
-            Quay lại
-          </button>
-          <button v-if="importStep < 4" type="button" class="button primary" @click="importStep = importStep + 1">
-            Tiếp tục
-          </button>
-          <button v-else type="button" class="button primary" @click="handleCompleteImport">
-            Hoàn thành nhập khẩu
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div v-if="aiOpen" class="dialog-backdrop" role="presentation" @click="e => { if (e.target === e.currentTarget) aiOpen = false }">
-      <div class="dialog al-asset-dialog" role="dialog" aria-modal="true" aria-labelledby="al-ai-title">
-        <div class="dialog-header asset-type-dialog-head">
-          <h2 id="al-ai-title" :style="{ display: 'inline-flex', alignItems: 'center', gap: '8px' }">
-            <Sparkles :size="19" color="#0e9a62" />
-            <span>AI thêm mới tài sản</span>
-          </h2>
-          <button type="button" class="icon-button" aria-label="Đóng" @click="aiOpen = false">
-            <X :size="20" />
-          </button>
-        </div>
+    <Dialog
+      v-if="formOpen"
+      :title="editingId ? 'Sửa thông tin tài sản' : batchMode ? 'Thêm hàng loạt tài sản theo mã' : 'Thêm tài sản'"
+      class-name="al-asset-dialog catalog-dialog"
+      closedby="any"
+      @close="formOpen = false"
+    >
+      <form @submit.prevent="handleSaveAsset(false)">
         <div class="asset-type-form-body">
-          <div class="al-form-field">
-            <label for="al-ai-prompt">Nhập mô tả tài sản hoặc tải hóa đơn/chứng từ để AI tự động trích xuất</label>
-            <textarea
-              id="al-ai-prompt"
-              v-model="aiPrompt"
-              class="at-textarea"
-              rows="3"
-              placeholder="VD: Mua 1 Laptop Dell Latitude 5440 giá 24.500.000đ cho Phòng CNTT..."
-            />
-          </div>
+          <div v-if="formError" class="banner danger" role="alert">{{ formError }}</div>
+          <div class="al-form-grid">
+            <div class="al-form-field">
+              <label for="al-name">Tên tài sản <em class="req-star">*</em></label>
+              <input id="al-name" v-model="form.name" class="at-input" placeholder="VD: Laptop Dell Latitude 5440" autofocus />
+            </div>
+            <div class="al-form-field">
+              <label for="al-code">
+                {{ batchMode ? 'Tiền tố mã tài sản' : 'Mã tài sản' }} <em class="req-star">*</em>
+              </label>
+              <input id="al-code" v-model="form.code" class="at-input" placeholder="VD: TS-0021" />
+            </div>
 
-          <div :style="{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }">
-            <span :style="{ fontSize: '12.5px', color: '#667085' }">
-              Trợ lý MISA AVA tự động nhận diện Tên, Loại tài sản, Giá trị, Đơn vị & Vị trí.
+            <div class="al-form-field">
+              <label for="al-type">Loại tài sản <em class="req-star">*</em></label>
+              <select id="al-type" v-model="form.assetType" class="al-form-select">
+                <option v-for="t in assetTypeOptions" :key="t" :value="t">{{ t }}</option>
+              </select>
+            </div>
+            <div class="al-form-field">
+              <label for="al-status">Tình trạng</label>
+              <select id="al-status" v-model="form.status" class="al-form-select">
+                <option v-for="st in assetStatuses" :key="st" :value="st">{{ st }}</option>
+              </select>
+            </div>
+
+            <div v-if="batchMode" class="al-form-field">
+              <label for="al-batch-count">Số lượng mã cần sinh</label>
+              <input id="al-batch-count" v-model.number="form.batchCount" type="number" :min="2" :max="20" class="at-input" />
+            </div>
+
+            <div class="al-form-field">
+              <label for="al-qty">Số lượng</label>
+              <input id="al-qty" v-model.number="form.quantity" type="number" :min="1" class="at-input" />
+            </div>
+            <div class="al-form-field">
+              <label for="al-value">Giá trị (VNĐ)</label>
+              <input id="al-value" v-model.number="form.value" type="number" :min="0" :step="100000" class="at-input" />
+            </div>
+
+            <div class="al-form-field">
+              <label for="al-unit">Đơn vị quản lý</label>
+              <select id="al-unit" v-model="form.managementUnit" class="al-form-select">
+                <option v-for="u in unitOptions" :key="u" :value="u">{{ u }}</option>
+              </select>
+            </div>
+            <div class="al-form-field">
+              <label for="al-manager">Người quản lý</label>
+              <input id="al-manager" v-model="form.manager" class="at-input" />
+            </div>
+
+            <div class="al-form-field">
+              <label for="al-loc">Vị trí tài sản</label>
+              <input id="al-loc" v-model="form.location" class="at-input" placeholder="VD: Kho tổng công ty" />
+            </div>
+            <div class="al-form-field">
+              <label for="al-pdate">Ngày mua</label>
+              <input id="al-pdate" v-model="form.purchaseDate" class="at-input" placeholder="dd/mm/yyyy" />
+            </div>
+
+            <div class="al-form-field">
+              <label for="al-serial">Số serial</label>
+              <input id="al-serial" v-model="form.serialNo" class="at-input" />
+            </div>
+            <div class="al-form-field">
+              <label for="al-contract">Số hợp đồng</label>
+              <input id="al-contract" v-model="form.contractNo" class="at-input" />
+            </div>
+
+            <div class="al-form-field span-2">
+              <label for="al-note">Ghi chú</label>
+              <textarea id="al-note" v-model="form.note" class="at-textarea" rows="2" placeholder="Nhập thông tin bổ sung về tài sản..." />
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-actions asset-type-dialog-foot">
+          <button type="button" class="button at-cancel-btn" @click="formOpen = false">Hủy</button>
+          <button v-if="!editingId" type="button" class="button" @click="handleSaveAsset(true)">Lưu và thêm mới</button>
+          <button type="submit" class="button primary at-save-btn">Lưu</button>
+        </div>
+      </form>
+    </Dialog>
+
+    <Dialog
+      v-if="importOpen"
+      :title="importMode"
+      class-name="al-import-dialog catalog-dialog"
+      closedby="any"
+      @close="importOpen = false"
+    >
+      <div class="al-wizard-steps" aria-label="Các bước nhập khẩu">
+        <div
+          v-for="item in [
+            { step: 1, label: 'Tải lên tệp' },
+            { step: 2, label: 'Ghép trường' },
+            { step: 3, label: 'Kiểm tra dữ liệu' },
+            { step: 4, label: 'Kết quả' },
+          ]"
+          :key="item.step"
+          :class="'al-wizard-step' + (importStep === item.step ? ' active' : importStep > item.step ? ' done' : '')"
+        >
+          <span class="al-wizard-num">
+            <Check v-if="importStep > item.step" :size="13" />
+            <template v-else>{{ item.step }}</template>
+          </span>
+          <span>{{ item.label }}</span>
+        </div>
+      </div>
+
+      <div class="al-wizard-body">
+        <template v-if="importStep === 1">
+          <div :style="{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }">
+            <span :style="{ color: '#344054' }">
+              Chọn tệp Excel (.xlsx, .xls) chứa danh sách tài sản cần nhập khẩu.
             </span>
-            <button type="button" class="button primary" @click="aiExtracted = true">
-              <Sparkles :size="14" /> Trích xuất bằng AI
+            <button type="button" class="button" @click="toast = 'Đã tải tệp mẫu Danh_sach_tai_san_mau.xlsx'">
+              <Download :size="14" /> Tải tệp mẫu
             </button>
           </div>
 
-          <table v-if="aiExtracted" class="al-mini-table">
+          <div class="al-dropzone" @click="$refs.fileInputRef?.click()">
+            <div class="al-dropzone-icon"><Upload :size="22" /></div>
+            <div class="al-dropzone-title">Kéo và thả tệp vào đây hoặc bấm để chọn tệp</div>
+            <div class="al-dropzone-sub">Hỗ trợ định dạng .xlsx, .xls (tối đa 5MB)</div>
+            <div v-if="importFileName" class="al-file-pill">
+              <FileSpreadsheet :size="15" />
+              <span>{{ importFileName }}</span>
+            </div>
+            <input ref="fileInputRef" type="file" accept=".xlsx,.xls,.csv" :style="{ display: 'none' }" @change="onImportFileChange" />
+          </div>
+        </template>
+
+        <template v-else-if="importStep === 2">
+          <p :style="{ color: '#344054' }">
+            Hệ thống đã tự động ghép các cột từ tệp <strong>{{ importFileName }}</strong> với trường thông tin trên AMIS Tài sản:
+          </p>
+          <table class="al-mini-table">
             <thead>
               <tr>
-                <th>Trường thông tin</th>
-                <th>Giá trị AI đề xuất</th>
+                <th>Cột trên phần mềm</th>
+                <th>Cột trên tệp Excel</th>
+                <th>Trạng thái</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Tên tài sản</td><td><strong>Laptop Dell Latitude 5440</strong></td></tr>
-              <tr><td>Loại tài sản</td><td>Laptop văn phòng</td></tr>
-              <tr><td>Số lượng / Giá trị</td><td>1 • 24.500.000 ₫</td></tr>
-              <tr><td>Đơn vị quản lý</td><td>Công Ty Thương mại Dịch vụ Đông Phong (Test G1)</td></tr>
-              <tr><td>Vị trí tài sản</td><td>Kho tổng công ty</td></tr>
-              <tr><td>Tình trạng</td><td>Chưa sử dụng</td></tr>
+              <tr
+                v-for="[sysCol, excelCol] in [
+                  ['Mã tài sản (*)', 'Ma_tai_san'],
+                  ['Tên tài sản (*)', 'Ten_tai_san'],
+                  ['Loại tài sản (*)', 'Loai_tai_san'],
+                  ['Số lượng', 'So_luong'],
+                  ['Giá trị', 'Gia_tri'],
+                  ['Vị trí tài sản', 'Vi_tri'],
+                ]"
+                :key="sysCol"
+              >
+                <td>{{ sysCol }}</td>
+                <td><code>{{ excelCol }}</code></td>
+                <td :style="{ color: '#0b8454', fontWeight: 600 }">Đã ghép</td>
+              </tr>
             </tbody>
           </table>
-        </div>
-        <div class="dialog-footer asset-type-dialog-foot">
-          <button type="button" class="button at-cancel-btn" @click="aiOpen = false">Hủy</button>
-          <button type="button" class="button primary" :disabled="!aiExtracted" @click="handleSaveAiAsset">
-            Lưu tài sản
-          </button>
+        </template>
+
+        <template v-else-if="importStep === 3">
+          <div class="bulk-bar" :style="{ justifyContent: 'space-between', width: '100%' }">
+            <span class="data-annotation">Tổng số dòng kiểm tra: <strong>3</strong></span>
+            <span :style="{ color: '#0b8454', fontWeight: 650 }">Hợp lệ: 3 • Không hợp lệ: 0</span>
+          </div>
+          <table class="al-mini-table">
+            <thead>
+              <tr>
+                <th>Mã tài sản</th>
+                <th>Tên tài sản</th>
+                <th>Loại tài sản</th>
+                <th>Giá trị</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in sampleImportRows" :key="item.code">
+                <td><strong>{{ item.code }}</strong></td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.assetType }}</td>
+                <td>{{ formatMoney(item.value) }}</td>
+                <td :style="{ color: '#0b8454', fontWeight: 600 }">Hợp lệ</td>
+              </tr>
+            </tbody>
+          </table>
+        </template>
+
+        <div v-else class="al-result-box">
+          <CheckCircle2 :size="38" color="#0e9a62" />
+          <h3>Sẵn sàng hoàn tất nhập khẩu</h3>
+          <p :style="{ color: '#344054' }">
+            <strong>3 tài sản hợp lệ</strong> từ tệp <code>{{ importFileName }}</code> sẽ được thêm vào danh sách <strong>Tất cả tài sản</strong> với tình trạng <em>Chưa sử dụng</em>.
+          </p>
         </div>
       </div>
-    </div>
+
+      <div class="dialog-actions asset-type-dialog-foot">
+        <button type="button" class="button at-cancel-btn" @click="importOpen = false">Hủy</button>
+        <button v-if="importStep > 1" type="button" class="button" @click="importStep = importStep - 1">
+          Quay lại
+        </button>
+        <button v-if="importStep < 4" type="button" class="button primary" @click="importStep = importStep + 1">
+          Tiếp tục
+        </button>
+        <button v-else type="button" class="button primary" @click="handleCompleteImport">
+          Hoàn thành nhập khẩu
+        </button>
+      </div>
+    </Dialog>
+
+    <Dialog
+      v-if="aiOpen"
+      title="AI thêm mới tài sản"
+      class-name="al-asset-dialog catalog-dialog"
+      closedby="any"
+      @close="aiOpen = false"
+    >
+      <template #titleIcon><Sparkles :size="19" color="#0e9a62" aria-hidden="true" /></template>
+      <div class="asset-type-form-body">
+        <div class="al-form-field">
+          <label for="al-ai-prompt">Nhập mô tả tài sản hoặc tải hóa đơn/chứng từ để AI tự động trích xuất</label>
+          <textarea
+            id="al-ai-prompt"
+            v-model="aiPrompt"
+            class="at-textarea"
+            rows="3"
+            placeholder="VD: Mua 1 Laptop Dell Latitude 5440 giá 24.500.000đ cho Phòng CNTT..."
+          />
+        </div>
+
+        <div :style="{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }">
+          <span :style="{ color: '#667085' }">
+            Trợ lý MISA AVA tự động nhận diện Tên, Loại tài sản, Giá trị, Đơn vị & Vị trí.
+          </span>
+          <button type="button" class="button primary" @click="aiExtracted = true">
+            <Sparkles :size="14" /> Trích xuất bằng AI
+          </button>
+        </div>
+
+        <table v-if="aiExtracted" class="al-mini-table">
+          <thead>
+            <tr>
+              <th>Trường thông tin</th>
+              <th>Giá trị AI đề xuất</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Tên tài sản</td><td><strong>Laptop Dell Latitude 5440</strong></td></tr>
+            <tr><td>Loại tài sản</td><td>Laptop văn phòng</td></tr>
+            <tr><td>Số lượng / Giá trị</td><td>1 • 24.500.000 ₫</td></tr>
+            <tr><td>Đơn vị quản lý</td><td>Công Ty Thương mại Dịch vụ Đông Phong (Test G1)</td></tr>
+            <tr><td>Vị trí tài sản</td><td>Kho tổng công ty</td></tr>
+            <tr><td>Tình trạng</td><td>Chưa sử dụng</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dialog-actions asset-type-dialog-foot">
+        <button type="button" class="button at-cancel-btn" @click="aiOpen = false">Hủy</button>
+        <button type="button" class="button primary" :disabled="!aiExtracted" @click="handleSaveAiAsset">
+          Lưu tài sản
+        </button>
+      </div>
+    </Dialog>
 
     <div v-if="toast" class="toast" role="status">
       {{ toast }}

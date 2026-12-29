@@ -200,7 +200,7 @@ export default {
             </button>
           </div>
           <label class="date-control">
-            <span>{{ period }}</span>
+            <span class="ui-title">{{ period }}</span>
             <ChevronDown :size="15" />
             <input
               type="date"

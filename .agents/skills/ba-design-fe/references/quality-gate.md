@@ -6,7 +6,9 @@
 - Không sửa test chỉ để che lỗi; không tắt lint để build qua.
 - Bổ sung hoặc cập nhật test cho logic nghiệp vụ, component hoặc luồng quan trọng bị thay đổi. Test colocated hoặc `tests/` theo convention repository; không duy trì hai bộ test trùng nhau.
 - Chạy các script thực sự tồn tại trong package.json: lint, unit test, build và E2E phù hợp phạm vi. Dùng đúng package manager của repository.
-- Kiểm tra route, import, UI, loading/error/empty state, regression liên quan. Nếu không thể chạy hoặc kiểm chứng, báo rõ lý do; không tuyên bố đã pass khi chưa chạy.
+- Kiểm tra route, import, UI, loading/error/empty state và các luồng liên quan. Ghi rõ bước nào thiếu môi trường hoặc công cụ để kiểm chứng.
+- Với thay đổi UI, khi có trình duyệt, mở trực tiếp route được chỉnh trong tab mới rồi kiểm tra điều hướng trong ứng dụng. Với thay đổi font hoặc CSS dùng chung, kiểm tra thêm ít nhất một màn hình sử dụng phần đó.
+- Khi đối chiếu layout, dùng cùng viewport, dữ liệu và trạng thái với giao diện tham chiếu. Kiểm tra font thực tế đã tải, khoảng cách, căn lề, cuộn và các control nổi sau tương tác. Chọn thêm một kích thước nhỏ phù hợp nếu chỉnh bố cục responsive.
 
 
 ## Checklist bắt buộc trước khi hoàn thành

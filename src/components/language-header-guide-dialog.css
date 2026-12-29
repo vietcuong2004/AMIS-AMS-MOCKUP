@@ -35,7 +35,6 @@
 }
 
 .lhg-head h2 {
-  font-size: 18px;
   font-weight: 700;
   color: #101828;
   line-height: 1.35;
@@ -64,7 +63,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 13.5px;
   line-height: 1.55;
   color: #1f2937;
 }
@@ -78,7 +76,6 @@
 
 .lhg-note {
   color: #667085;
-  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -87,7 +84,6 @@
   align-items: center;
   gap: 8px;
   margin-top: 4px;
-  font-size: 13px;
   color: #344054;
   cursor: pointer;
   user-select: none;
@@ -119,7 +115,6 @@
   border: 1px solid #d0d5dd;
   background: #fff;
   color: #1f2937;
-  font-size: 13.5px;
   font-weight: 500;
 }
 

@@ -3,6 +3,7 @@ import { CalendarDays, ChevronDown, Clock3, Info, MapPin, Plus, Upload, X } from
 import Dialog from '@/components/Dialog.vue'
 import PeoplePicker from '@/components/PeoplePicker.vue'
 import { addDays, dispatchMethods, formatDuration, matches, message, transportTypes, tripDuration } from './model.js'
+import '@/assets/styles/booking-controls.css'
 import './booking-form.css'
 
 const allowedImages = ['image/jpeg', 'image/png', 'image/webp']

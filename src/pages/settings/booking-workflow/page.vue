@@ -4,6 +4,7 @@ import { ArrowLeft, Columns3, FolderOpen, Pencil, RefreshCw, Search } from 'luci
 import { matches } from '@/pages/car-management/car-assignment/booking/model.js'
 import { observedRuns, processDetails, processGroup, processIds, settingsBusiness } from './shared/workflow-processes.js'
 import { readSettings } from './shared/workflow-demo.js'
+import './shared/workflow-layout.css'
 import './workflow-process-list.css'
 
 const columns = [

@@ -116,3 +116,37 @@ export default {
     </footer>
   </dialog>
 </template>
+
+<style>
+.booking-people-picker {
+  position: fixed;
+  inset: auto;
+  width: min(500px, calc(100% - 24px));
+  margin: 0;
+  padding: 16px 4px 4px;
+  border: 0;
+  border-radius: 8px;
+  overflow: auto;
+  box-shadow: 0 7px 28px #0002;
+}
+.booking-people-picker::backdrop { background: transparent; }
+.booking-people-picker > input { display: block; width: calc(100% - 24px); margin: 0 12px 5px; }
+.booking-people-list { max-height: min(300px, calc(100dvh - 164px)); min-height: 100px; overflow-y: auto; scrollbar-width: thin; }
+.booking-person-columns { display: grid; grid-template-columns: 1fr 1.55fr 1.45fr; align-items: center; column-gap: 12px; padding: 5px 8px; text-align: left; }
+.booking-person-columns > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.booking-person-columns .person-name { display: flex; align-items: center; gap: 8px; }
+.booking-person-columns .booking-avatar { width: 28px; height: 28px; }
+.people-head { position: sticky; top: 0; z-index: 1; min-height: 30px; border-bottom: 1px solid #e7e8eb; color: #717680; background: #fff; font-weight: 600; }
+.person-option { width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid #eeeff1; background: #fff; color: #101828; }
+.person-option:hover, .person-option[aria-pressed=true] { background: #e3f4ee; }
+.person-option:nth-child(3n) .booking-avatar { background: #35ae9f; }
+.person-option:nth-child(4n) .booking-avatar { background: #976adb; }
+.person-option:nth-child(5n) .booking-avatar { background: #d85475; }
+.people-empty { padding: 12px 8px; color: #717680; }
+.booking-people-picker .dialog-actions { border: 0; padding: 8px 12px; }
+.booking-people-picker .dialog-actions .button { min-width: 80px; min-height: 32px; font-weight: 540; }
+
+@media (max-width: 570px) {
+  .booking-person-columns { grid-template-columns: minmax(45px, .7fr) minmax(100px, 1.6fr) minmax(70px, 1fr); gap: 4px; }
+}
+</style>

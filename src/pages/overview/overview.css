@@ -4,7 +4,6 @@
   min-height: calc(100svh - var(--header));
 }
 
-/* Sub-header 2-tab bar */
 .overview-tabs {
   position: sticky;
   top: 0;
@@ -39,7 +38,6 @@
   margin-bottom: -1px;
   background: transparent;
   color: #101828;
-  font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -77,7 +75,6 @@
   border-radius: 4px;
   background-image: linear-gradient(180deg, #ff9f1a 0%, #f5820d 100%);
   color: #fff;
-  font-size: 11px;
   font-weight: 700;
   line-height: 1.15;
 }
@@ -92,7 +89,6 @@
   border-radius: 6px;
   background: transparent;
   color: #0e9a62;
-  font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -101,23 +97,20 @@
   background: #e6f5ef;
 }
 
-/* Main Dashboard Canvas — matches Dashboard-BF2lPZSZ.css */
 .overview-page {
-  padding: 16px 24px 28px;
+  padding: 16px 16px 28px 12px;
   max-width: none;
   display: grid;
-  gap: 16px;
+  gap: 15px;
 }
 
 .overview-heading {
-  font-size: 20px;
   font-weight: 700;
-  color: #101828;
+  color: #212121;
   line-height: 30px;
   letter-spacing: -0.015em;
 }
 
-/* AVA AI Banner — matches AvaAnalysisBlock-BcoqVmAG.css */
 .ava-banner {
   position: relative;
   display: flex;
@@ -127,8 +120,10 @@
   border-radius: 12px;
   border: 2px solid transparent;
   background:
-    linear-gradient(104deg, #eae6fd 0%, #f4ecfb 32%, #fdf0f4 62%, #e6f8f1 100%) padding-box,
-    linear-gradient(97.21deg, rgb(132, 45, 255), rgb(84, 221, 255), rgb(25, 176, 108) 58.81%) border-box;
+    radial-gradient(ellipse at 10% 100%, #f7d9e2, transparent 48%) padding-box,
+    radial-gradient(ellipse at 100% 95%, #deedf1, transparent 44%) padding-box,
+    linear-gradient(104deg, #e5edf7, #fbf3df 49%, #f6dce6) padding-box,
+    linear-gradient(97deg, #842dff, #43e0f3 31%, #0daf6c 63%) border-box;
   overflow: hidden;
 }
 
@@ -154,17 +149,18 @@
 
 .ava-avatar-col {
   flex: none;
-  width: 112px;
+  width: 120px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .ava-avatar-img {
-  width: 108px;
-  height: 108px;
+  width: 120px;
+  height: 120px;
   object-fit: contain;
   display: block;
+  border: 2px solid #ffffffb3;
   border-radius: 50%;
 }
 
@@ -172,9 +168,7 @@
   min-width: 0;
   flex: 1;
   display: grid;
-  gap: 2px;
-  font-size: 13px;
-  line-height: 1.6;
+  line-height: 21px;
   color: #333333;
 }
 
@@ -184,21 +178,20 @@
 }
 
 .ava-actions {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .ava-chat-button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 34px;
-  padding: 0 14px;
+  min-height: 32px;
+  padding: 0 8px;
   border-radius: 8px;
   border: 1px solid transparent;
   background:
     linear-gradient(#fff, #fff) padding-box,
     linear-gradient(97.76deg, rgb(20, 130, 255) 8.87%, rgb(207, 17, 255)) border-box;
-  font-size: 13px;
   font-weight: 600;
   box-shadow: 0 1px 3px #1482ff18;
   transition: box-shadow 0.15s ease, transform 0.12s ease;
@@ -220,20 +213,32 @@
   box-shadow: 0 2px 10px #7c3aed2e;
 }
 
-/* KPI Grid — matches Dashboard-BF2lPZSZ.css (.data-containter / .wrapper) */
 .overview-kpi-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 14px 15px;
 }
 
 .kpi-card {
   background: #fff;
+  border: 1px solid #e6e6e8;
   border-radius: 12px;
-  box-shadow: rgba(0, 0, 0, 0.1) 0 0 2px;
+  min-width: 0;
+  min-height: 167px;
   padding: 16px;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 1181px) {
+  .kpi-card:nth-child(n + 4) {
+    min-height: 180px;
+    padding-block-start: 22px;
+  }
+
+  .kpi-card:nth-child(n + 4) .kpi-metric {
+    margin-top: 22px;
+  }
 }
 
 .kpi-head {
@@ -274,7 +279,7 @@
 .kpi-value-row {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 9px;
 }
 
 .kpi-value {
@@ -287,13 +292,11 @@
 }
 
 .kpi-unit {
-  font-size: 13px;
   color: #717680;
   font-weight: 400;
 }
 
 .kpi-count {
-  font-size: 13px;
   font-weight: 500;
   color: #717680;
   font-variant-numeric: tabular-nums;
@@ -303,8 +306,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
-  font-size: 13px;
+  margin-top: 14px;
   color: #717680;
 }
 
@@ -318,7 +320,6 @@
   background: none;
   padding: 0;
   color: #0b7d52;
-  font-size: 13px;
   font-weight: 400;
 }
 
@@ -326,18 +327,17 @@
   text-decoration: underline;
 }
 
-/* Charts Row — matches ChartAssetCategory / ChartAssetFluctuation / ChartCompareManagementUnit CSS */
 .overview-charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 15px;
 }
 
 .chart-card {
   position: relative;
   background: #fff;
+  border: 1px solid #e6e6e8;
   border-radius: 12px;
-  box-shadow: rgba(0, 0, 0, 0.1) 0 0 2px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -356,7 +356,6 @@
 }
 
 .chart-head h2 {
-  font-size: 18px;
   font-weight: 700;
   color: #101828;
   line-height: 1.35;
@@ -364,7 +363,6 @@
 
 .chart-head p {
   margin-top: 2px;
-  font-size: 13px;
   line-height: 22px;
   color: #4b5563;
 }
@@ -409,6 +407,10 @@
   flex: 1;
 }
 
+.overview-primary-charts .chart-stage {
+  margin-top: 28px;
+}
+
 .chart-svg {
   display: block;
   width: 100%;
@@ -423,7 +425,6 @@
 
 .chart-axis-text {
   fill: #374151;
-  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -465,7 +466,6 @@
   border-radius: 8px;
   background: #fff;
   color: #0e9a62;
-  font-size: 12px;
   font-weight: 500;
   opacity: 0;
   transition: opacity 0.15s ease, background 0.15s ease;
@@ -491,7 +491,6 @@
   color: #101828;
   border-radius: 6px;
   padding: 8px 12px;
-  font-size: 12.5px;
   line-height: 1.45;
   white-space: nowrap;
   box-shadow: 0 2px 16px rgba(16, 24, 40, 0.16);
@@ -544,7 +543,6 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px 12px;
-  font-size: 18px;
   font-weight: 700;
   color: #101828;
 }
@@ -560,7 +558,6 @@
   grid-template-columns: 118px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  font-size: 13px;
   color: #344054;
 }
 
@@ -577,14 +574,12 @@
   padding: 0 10px;
   background: #fff;
   color: #101828;
-  font-size: 13px;
 }
 
 .param-radios {
   display: flex;
   align-items: center;
   gap: 18px;
-  font-size: 13px;
   color: #101828;
 }
 
@@ -618,7 +613,6 @@
 }
 
 .stacked-x-label {
-  font-size: 11px;
   fill: #374151;
 }
 
@@ -666,7 +660,6 @@
   background: transparent;
   padding: 2px 4px;
   border-radius: 4px;
-  font-size: 13px;
   color: #344054;
 }
 
@@ -712,7 +705,6 @@
   border: 0;
   background: transparent;
   color: #101828;
-  font-size: 13.5px;
   text-align: left;
 }
 
@@ -741,14 +733,12 @@
   border: 1px solid #fecdca;
   background: #fff;
   color: #e5484d;
-  font-size: 12px;
   font-weight: 600;
   line-height: 1;
 }
 
 .reminder-details {
   padding: 2px 12px 12px 28px;
-  font-size: 13px;
   color: #475467;
 }
 
@@ -789,7 +779,6 @@
 .ava-bubble {
   padding: 10px 12px;
   border-radius: 10px;
-  font-size: 0.84rem;
   line-height: 1.5;
   max-width: 90%;
 }
@@ -819,7 +808,6 @@
   color: #5b21b6;
   border-radius: 999px;
   padding: 4px 10px;
-  font-size: 0.75rem;
   font-weight: 550;
 }
 
@@ -838,7 +826,6 @@
   border: 1px solid #d0d5dd;
   border-radius: 8px;
   padding: 7px 10px;
-  font-size: 0.875rem;
 }
 
 .guide-steps {
@@ -846,7 +833,6 @@
   padding-left: 20px;
   display: grid;
   gap: 8px;
-  font-size: 0.875rem;
   color: #344054;
   line-height: 1.5;
 }
@@ -944,7 +930,6 @@
 }
 
 .ai-hero-greeting {
-  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
   font-weight: 700;
   color: #101828;
   letter-spacing: -0.02em;
@@ -973,7 +958,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12.5px;
   font-weight: 600;
   color: #475467;
   padding-bottom: 8px;
@@ -985,7 +969,6 @@
   background: none;
   padding: 0;
   color: #0e9a62;
-  font-size: 12.5px;
   font-weight: 550;
 }
 
@@ -1026,7 +1009,6 @@
   resize: none;
   background: transparent;
   color: #101828;
-  font-size: 0.9375rem;
   line-height: 1.5;
   min-height: 66px;
 }
@@ -1082,7 +1064,6 @@
   background: rgba(255, 255, 255, 0.95);
   color: #1d2939;
   padding: 8px 16px;
-  font-size: 13px;
   font-weight: 480;
   line-height: 1.35;
   box-shadow: 0 2px 6px rgba(16, 24, 40, 0.04);
@@ -1147,7 +1128,6 @@
 }
 
 .process-card-head h2 {
-  font-size: 16px;
   font-weight: 700;
   color: #101828;
   line-height: 1.3;
@@ -1155,7 +1135,6 @@
 
 .process-card-head p {
   margin-top: 3px;
-  font-size: 13px;
   color: #667085;
   line-height: 1.4;
 }
@@ -1204,7 +1183,6 @@
   border-radius: 50%;
   background: #0e9a62;
   color: #fff;
-  font-size: 13px;
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -1230,13 +1208,11 @@
 }
 
 .flow-step-text small {
-  font-size: 12px;
   color: #667085;
   font-weight: 450;
 }
 
 .flow-step-text strong {
-  font-size: 14.5px;
   font-weight: 700;
   color: #101828;
   white-space: nowrap;
@@ -1296,7 +1272,6 @@
 }
 
 .flow-final-head strong {
-  font-size: 16px;
   font-weight: 700;
   color: #101828;
 }
@@ -1312,7 +1287,6 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
   color: #475467;
   white-space: nowrap;
 }
@@ -1389,7 +1363,6 @@
 }
 
 .setup-card h3 {
-  font-size: 15px;
   font-weight: 700;
   color: #101828;
   line-height: 1.35;
@@ -1397,7 +1370,6 @@
 
 .setup-card p {
   margin-top: 8px;
-  font-size: 13px;
   color: #667085;
   line-height: 1.48;
 }
@@ -1418,7 +1390,6 @@
   border-radius: 8px;
   background: #f6fbf8;
   border: 1px solid #e1f2ea;
-  font-size: 13.5px;
   color: #1d2939;
 }
 
@@ -1432,7 +1403,6 @@
   background: #e6f7ef;
   border-radius: 8px;
   padding: 8px 12px;
-  font-size: 13px;
   font-weight: 500;
 }
 
@@ -1463,13 +1433,12 @@
   }
   .overview-tab {
     padding: 0 10px;
-    font-size: 0.8125rem;
   }
   .overview-start-btn span {
     display: none;
   }
   .overview-page {
-    padding: 12px;
+    padding: 8px 12px 24px;
   }
   .ava-banner {
     flex-direction: column;

@@ -8,7 +8,7 @@
         <img src="/assets/icon-agent-ams.webp" alt="AVA Tài sản" class="ava-drawer-avatar" />
         <div class="ava-drawer-ident">
           <div class="ava-drawer-title-row">
-            <span class="ava-drawer-title">AVA Tài sản</span>
+            <span class="ava-drawer-title ui-title-secondary">AVA Tài sản</span>
             <span class="ava-beta-pill">Beta</span>
           </div>
           <span class="ava-drawer-sub" title="Agent hỗ trợ doanh nghiệp quản lý và vận hành tài sản">

@@ -62,6 +62,7 @@ import {
   sharedFormIds,
   sharedSteps,
 } from './workflow-processes.js'
+import './workflow-layout.css'
 import './workflow-settings.css'
 
 const dragMime = 'application/x-amis-form-field'

@@ -257,7 +257,7 @@
       </div>
 
       <footer class="asset-type-footer">
-        <div>
+        <div class="data-annotation">
           Tổng số: <strong>{{ filteredRows.length }}</strong>
         </div>
         <div class="pagination-controls">
@@ -329,6 +329,7 @@ import {
 import messageBox from '@/commons/messageBox'
 import AssetTypeDialog from './components/AssetTypeDialog.vue'
 import { initialAssetGroups, initialAssetTypes } from './catalog-data'
+import '@/assets/styles/catalog.css'
 import './asset-type.css'
 
 const ALL_COLUMNS = [

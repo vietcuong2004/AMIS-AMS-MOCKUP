@@ -1,7 +1,7 @@
 main.wf-process-list { max-width: none; min-height: 100dvh; padding: 0; background: #f0f2f1; }
 .wf-process-layout { display: grid; grid-template-columns: minmax(190px, 225px) minmax(0, 1fr); gap: 12px; padding: 12px; }
 .wf-process-groups { align-self: start; padding: 14px; }
-.wf-process-groups h2 { margin: 0 0 12px; font-size: 1rem; }
+.wf-process-groups h2 { margin: 0 0 12px; }
 .wf-process-group { display: flex; align-items: center; gap: 8px; padding: 9px; border-radius: 6px; background: #e7f6ed; color: #076943; font-weight: 650; }
 .wf-process-groups ul { display: grid; gap: 4px; margin: 7px 0 0; padding: 0 0 0 12px; list-style: none; }
 .wf-process-groups button { width: 100%; border: 0; border-radius: 5px; padding: 8px; background: #fff; text-align: left; }

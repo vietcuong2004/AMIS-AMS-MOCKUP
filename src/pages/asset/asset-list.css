@@ -17,7 +17,6 @@
 }
 
 .asset-list-head h1 {
-  font-size: 20px;
   font-weight: 700;
   color: #101828;
   line-height: 1.3;
@@ -82,7 +81,6 @@
   border-radius: 6px 0 0 6px;
   background: #fff;
   color: #0e9a62;
-  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -130,7 +128,6 @@
   border-radius: 8px 0 0 8px;
   background: transparent;
   color: #fff;
-  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -148,7 +145,6 @@
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.88);
   color: #6344f5;
-  font-size: 11px;
   font-weight: 700;
   line-height: 1;
 }
@@ -221,7 +217,6 @@
   border-radius: 6px;
   background: transparent;
   color: #101828;
-  font-size: 13px;
   text-align: left;
   white-space: nowrap;
 }
@@ -292,7 +287,6 @@
   appearance: none;
   background: transparent;
   padding: 0 30px 0 11px;
-  font-size: 13px;
   color: #101828;
   cursor: pointer;
 }
@@ -338,7 +332,6 @@
   min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 13px;
   color: #101828;
 }
 
@@ -351,7 +344,6 @@
   background: #f5f6f8;
   border-bottom: 1px solid #e4e7ec;
   border-right: 1px solid #eceef2;
-  font-size: 12.5px;
   font-weight: 650;
   color: #101828;
   text-align: left;
@@ -361,7 +353,6 @@
 .asset-list-table thead th.num,
 .asset-list-table tbody td.num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .asset-list-table th.col-check,
@@ -454,7 +445,6 @@
 
 .al-code-text {
   font-weight: 550;
-  color: #101828;
 }
 
 /* Status badges */
@@ -464,7 +454,6 @@
   gap: 6px;
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
@@ -582,13 +571,11 @@
 }
 
 .al-detail-item-code {
-  font-size: 13px;
   font-weight: 700;
   color: #101828;
 }
 
 .al-detail-item-name {
-  font-size: 13px;
   color: #344054;
   white-space: nowrap;
   overflow: hidden;
@@ -596,7 +583,6 @@
 }
 
 .al-detail-item-meta {
-  font-size: 12px;
   color: #667085;
   display: flex;
   justify-content: space-between;
@@ -622,7 +608,6 @@
 }
 
 .al-detail-pane-head h2 {
-  font-size: 18px;
   font-weight: 700;
   color: #101828;
   margin-bottom: 6px;
@@ -633,12 +618,10 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  font-size: 13px;
   color: #475467;
 }
 
 .al-detail-section h3 {
-  font-size: 13px;
   font-weight: 700;
   color: #0e9a62;
   text-transform: uppercase;
@@ -661,12 +644,10 @@
 }
 
 .al-detail-field span {
-  font-size: 12px;
   color: #667085;
 }
 
 .al-detail-field strong {
-  font-size: 13px;
   font-weight: 550;
   color: #101828;
 }
@@ -675,7 +656,6 @@
 .al-group-row td {
   background: #f4f7f6 !important;
   font-weight: 650;
-  color: #101828;
   border-bottom: 1px solid #e4e7ec;
 }
 
@@ -687,7 +667,6 @@
   background: transparent;
   padding: 0;
   color: #101828;
-  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -700,7 +679,6 @@
   border-radius: 999px;
   background: #e2f5ec;
   color: #0b8454;
-  font-size: 12px;
   font-weight: 700;
 }
 
@@ -715,7 +693,6 @@
   padding: 10px 16px;
   border-top: 1px solid #e6e8ec;
   background: #fff;
-  font-size: 12.5px;
   color: #475467;
   flex-wrap: wrap;
 }
@@ -754,7 +731,6 @@
   border: 0;
   background: transparent;
   color: #0e9a62;
-  font-size: 13px;
   font-weight: 600;
   padding: 4px 8px;
   border-radius: 6px;
@@ -783,7 +759,6 @@
   align-items: center;
   justify-content: space-between;
   padding: 7px 14px;
-  font-size: 13px;
   border-bottom: 1px solid #f2f4f7;
 }
 
@@ -819,7 +794,6 @@
 }
 
 .al-form-field label {
-  font-size: 13px;
   font-weight: 550;
   color: #344054;
 }
@@ -832,7 +806,6 @@
   padding: 0 10px;
   background: #fff;
   color: #101828;
-  font-size: 13.5px;
 }
 
 .al-form-select:focus {
@@ -859,7 +832,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
   color: #667085;
   font-weight: 500;
 }
@@ -879,7 +851,6 @@
   border-radius: 50%;
   display: inline-grid;
   place-items: center;
-  font-size: 12px;
   font-weight: 700;
   background: #f2f4f7;
   color: #667085;
@@ -931,13 +902,11 @@
 }
 
 .al-dropzone-title {
-  font-size: 14px;
   font-weight: 650;
   color: #101828;
 }
 
 .al-dropzone-sub {
-  font-size: 12.5px;
   color: #667085;
 }
 
@@ -949,14 +918,12 @@
   border-radius: 999px;
   background: #e6f6ee;
   color: #0b8454;
-  font-size: 13px;
   font-weight: 600;
 }
 
 .al-mini-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
   border: 1px solid #e6e8ec;
   border-radius: 8px;
   overflow: hidden;
@@ -972,7 +939,6 @@
 .al-mini-table th {
   background: #f5f6f8;
   font-weight: 650;
-  font-size: 12.5px;
   color: #344054;
 }
 
@@ -988,7 +954,6 @@
 }
 
 .al-result-box h3 {
-  font-size: 16px;
   font-weight: 700;
   color: #0b8454;
 }

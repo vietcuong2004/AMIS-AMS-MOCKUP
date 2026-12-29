@@ -20,6 +20,10 @@ export default {
       type: Number,
       required: true,
     },
+    height: {
+      type: Number,
+      default: 246,
+    },
     soft: {
       type: Boolean,
       default: false,
@@ -37,7 +41,6 @@ export default {
     return {
       hovered: null,
       width: 560,
-      height: 246,
       padTop: 14,
       padRight: 14,
       padBottom: 34,
@@ -95,7 +98,7 @@ export default {
           :y2="padTop + plotH * (1 - tick / maxValue)"
         />
         <text
-          class="chart-axis-text"
+          class="chart-axis-text data-annotation"
           :x="padLeft - 8"
           :y="padTop + plotH * (1 - tick / maxValue) + 4"
           text-anchor="end"
@@ -109,7 +112,7 @@ export default {
           :class="'chart-bar' + (soft ? ' soft' : '') + (hovered === index ? ' hovered' : '')"
         />
         <text
-          class="chart-axis-text"
+          class="chart-axis-text data-annotation"
           :x="padLeft + slotW * index + slotW / 2"
           :y="height - 10"
           text-anchor="middle"
@@ -121,7 +124,7 @@ export default {
     </svg>
     <div
       v-if="activeDatum"
-      class="chart-tooltip"
+      class="chart-tooltip data-annotation"
       :style="{ left: `${Math.min(86, Math.max(14, activeX))}%`, top: `${activeY}%` }"
     >
       <strong>{{ activeDatum.label }}</strong>

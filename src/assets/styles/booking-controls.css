@@ -1,0 +1,58 @@
+.booking-input, .booking-requester {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid #caced5;
+  border-radius: 8px;
+  color: #101828;
+  background: #fff;
+  line-height: 1.25;
+}
+.booking-notes { resize: vertical; }
+.booking-input::placeholder { color: #a3aab6; opacity: 1; }
+.booking-input:focus { outline: none; border-color: #0e9a62; }
+.booking-input:focus-visible { outline: 2px solid #0e9a622b; outline-offset: 0; }
+.booking-requester { display: flex; align-items: center; gap: 8px; padding-block: 4px; color: #8f97a3; background: #f4f4f5; }
+.booking-avatar { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid #ffffff9e; border-radius: 50%; color: #fff; background: #5776ba; font-weight: 700; }
+.booking-requester .booking-avatar { width: 20px; height: 20px; background: #477664; }
+.booking-route { position: relative; display: grid; gap: 20px; }
+.booking-route::before { content: ""; position: absolute; top: 25px; left: 10px; bottom: 24px; border-left: 1px dashed #caced5; pointer-events: none; }
+.booking-route label { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 10px; }
+.route-origin { display: grid; place-items: center; justify-self: start; width: 14px; height: 14px; margin-left: 3px; border-radius: 50%; background: #245ee8; }
+.route-origin::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+.route-destination { justify-self: center; color: #f04438; fill: #f04438; }
+.route-destination circle { fill: #fff; stroke: #fff; }
+.booking-times { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; gap: 6px; }
+.booking-clock, .booking-select { position: relative; min-width: 0; display: block; }
+.booking-clock .booking-input { padding-right: 25px; }
+.booking-clock svg, .booking-select svg { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); pointer-events: none; color: #656a73; }
+.booking-clock input::-webkit-calendar-picker-indicator { position: absolute; inset: 0 0 0 auto; width: 25px; height: auto; opacity: 0; cursor: pointer; }
+.booking-clock input::-webkit-datetime-edit { padding: 0; }
+.booking-time-separator { color: #717680; }
+.booking-duration { margin-top: 3px; color: #68768c; }
+.booking-select select { appearance: none; padding-right: 29px; }
+.booking-select select:invalid { color: #717680; }
+.booking-attachments { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.booking-attachments .booking-upload { min-height: 32px; font-weight: 540; }
+.booking-upload svg { color: #686e75; }
+.booking-file { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 29px; padding: 3px 7px; border-radius: 6px; background: #eef6f3; }
+.booking-file > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.booking-file button, .booking-selected-person button { display: grid; place-items: center; flex: none; padding: 2px; border: 0; background: transparent; color: #647583; }
+.booking-people { display: flex; flex-direction: column; gap: 21px; padding: 12px; background: #e3f4ee; }
+.booking-people h3 { display: flex; align-items: center; gap: 2px; margin: 0 0 9px; color: #69747e; font-weight: 600; }
+.booking-people h3 .booking-required { margin: 0 3px 0 0; }
+.booking-add-person { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 0; border: 0; background: none; color: #008d5a; }
+.booking-add-person:hover { text-decoration: underline; }
+.booking-people input + .booking-add-person { margin-top: 5px; }
+.booking-selected-person { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.booking-selected-person button { margin-left: auto; }
+
+@media (max-width: 780px) {
+  .booking-times { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .booking-time-separator { display: none; }
+}
+
+@media (max-width: 570px) {
+  .booking-people { padding-inline: 18px; }
+}

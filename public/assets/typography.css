@@ -1,0 +1,42 @@
+@font-face {
+  font-family: InterVariable;
+  src: url("./InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --ui-font-size: 14px;
+  --ui-title-font-size: 20px;
+  --ui-title-secondary-font-size: 18px;
+  --ui-data-annotation-font-size: 13px;
+  font-family: InterVariable, sans-serif;
+  font-synthesis: none;
+}
+
+body,
+:where(h3, h4, h5, h6, small, sub, sup, code, kbd, samp, pre) {
+  font-size: var(--ui-font-size);
+}
+
+:where(button, input, select, textarea, option, optgroup, code, kbd, samp, pre),
+::file-selector-button {
+  font-family: inherit;
+  font-size: var(--ui-font-size);
+}
+
+h1,
+.ui-title {
+  font-size: var(--ui-title-font-size);
+}
+
+h2,
+.ui-title-secondary {
+  font-size: var(--ui-title-secondary-font-size);
+}
+
+.data-annotation {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: var(--ui-data-annotation-font-size);
+}
