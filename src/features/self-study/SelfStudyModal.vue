@@ -49,6 +49,7 @@
                   <span class="ss-step-mini-bar">
                     <span
                       class="ss-step-mini-fill"
+                      :class="{ complete: step.lessons.every(lesson => completedSet.has(lesson.id)) }"
                       :style="{
                         width: `${step.lessons.length > 0 ? Math.round((step.lessons.filter(l => completedSet.has(l.id)).length / step.lessons.length) * 100) : 0}%`,
                       }"
@@ -60,7 +61,18 @@
               </button>
 
               <div v-if="expandedSteps[step.id]" class="ss-lesson-list">
-                <div v-for="lesson in step.lessons" :key="lesson.id" class="ss-lesson-row">
+                <div v-for="(lesson, index) in step.lessons" :key="lesson.id" class="ss-lesson-row" :class="{ 'ss-lesson-highlight': step.id === 'step-1' && index === 1 }">
+                  <button
+                    type="button"
+                    role="checkbox"
+                    class="status-check-circle"
+                    :class="{ checked: completedSet.has(lesson.id) }"
+                    :aria-checked="completedSet.has(lesson.id)"
+                    :aria-label="$t('SelfStudy.CompleteLesson', { title: lesson.title })"
+                    @click="toggleLessonComplete(lesson.id)"
+                  >
+                    <Check :size="10" :stroke-width="2.6" />
+                  </button>
                   <div class="ss-lesson-info">
                     <span class="ss-lesson-name">{{ lesson.title }}</span>
                     <a
@@ -84,36 +96,27 @@
                     </button>
                   </div>
 
-                  <div class="ss-lesson-controls">
-                    <button
-                      type="button"
-                      class="ss-mini-thumb"
-                      :aria-label="`Xem phim hướng dẫn ${lesson.title}`"
-                      title="Xem phim hướng dẫn"
-                      @click="activeLesson = lesson"
-                    >
-                      <GreenThumbnail :variant="lesson.thumbnailVariant" />
-                      <span class="action-hover-image" />
-                      <span class="action-open-video">
-                        <Play :size="10" fill="currentColor" :style="{ marginLeft: '1px' }" />
-                      </span>
-                    </button>
-
-                    <span
-                      role="checkbox"
-                      tabindex="0"
-                      :aria-checked="completedSet.has(lesson.id)"
-                      :aria-label="completedSet.has(lesson.id) ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu hoàn thành'"
-                      :title="completedSet.has(lesson.id) ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu hoàn thành'"
-                      :class="'status-check-circle' + (completedSet.has(lesson.id) ? ' checked' : '')"
-                      :style="{ width: '20px', height: '20px' }"
-                      @click.stop="toggleLessonComplete(lesson.id)"
-                      @keydown.enter.prevent="toggleLessonComplete(lesson.id)"
-                      @keydown.space.prevent="toggleLessonComplete(lesson.id)"
-                    >
-                      <Check :size="12" :stroke-width="2.6" />
-                    </span>
-                  </div>
+                  <button
+                    v-if="lesson.videoUrl"
+                    type="button"
+                    class="ss-mini-thumb"
+                    :aria-label="`Xem phim hướng dẫn ${lesson.title}`"
+                    title="Xem phim hướng dẫn"
+                    @click="activeVideo = lesson"
+                  >
+                    <span class="ss-play-icon" aria-hidden="true"><Play :size="12" fill="currentColor" /></span>
+                  </button>
+                  <a
+                    v-else
+                    :href="lesson.helpUrl || defaultHelpUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="ss-read-guide"
+                    @click="markRead(lesson.id)"
+                  >
+                    <BookOpen :size="13" aria-hidden="true" />
+                    <span>{{ $t('SelfStudy.ReadGuide') }}</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -129,20 +132,12 @@
                 :key="article.id"
                 type="button"
                 class="ss-overview-item"
-                @click="activeArticle = article"
+                @click="activeVideo = article"
               >
+                <span class="ss-overview-title">{{ $t(`SelfStudy.Intro.${article.id}`) }}</span>
                 <span class="ss-overview-thumb" aria-hidden="true">
-                  <img
-                    v-if="article.thumbnailUrl && !failedThumbs[article.id]"
-                    :src="article.thumbnailUrl"
-                    alt=""
-                    class="overview-thumb-img"
-                    @error="failedThumbs = { ...failedThumbs, [article.id]: true }"
-                  />
-                  <GreenThumbnail v-else :variant="article.thumbnailVariant" />
-                  <span class="action-open-video"><Play :size="10" fill="currentColor" /></span>
+                  <span class="ss-play-icon"><Play :size="12" fill="currentColor" /></span>
                 </span>
-                <span>{{ article.title }}</span>
               </button>
             </div>
           </section>
@@ -178,17 +173,6 @@
                   <span>Xem bài viết hướng dẫn</span>
                 </span>
               </a>
-
-              <button
-                type="button"
-                class="ss-link-row"
-                @click="notice = 'Đã mở trang đăng ký khóa đào tạo với giảng viên MISA.'"
-              >
-                <span class="ss-link-row-left">
-                  <span class="ss-row-icon grad"><GraduationCap :size="14" /></span>
-                  <span>Học với giảng viên MISA</span>
-                </span>
-              </button>
             </div>
           </section>
 
@@ -197,7 +181,7 @@
             <div class="ss-link-list">
               <button type="button" class="ss-link-row ss-agent-link" @click="$emit('openAi')">
                 <span class="ss-link-row-left">
-                  <span class="ss-row-ava"><img src="/assets/icon-agent-ams.webp" alt="" /></span>
+                  <img class="ss-row-ava" src="/assets/icon-agent-ams.webp" alt="" />
                   <span class="ss-agent-label">Chat với Agent Tài sản</span>
                 </span>
               </button>
@@ -218,104 +202,98 @@
     </div>
 
     <dialog
-      v-if="activeLesson"
-      ref="guideDialogRef"
-      :class="'study-preview-dialog' + (guideMaximized ? ' maximized' : '')"
-      @close="activeLesson = null"
+      v-if="activeVideo"
+      ref="previewDialog"
+      class="ss-media-preview"
+      :class="{ maximized: previewMaximized }"
+      aria-labelledby="ss-preview-title"
+      @cancel.prevent="activeVideo = null"
+      @close="activeVideo = null"
     >
-      <div class="dialog-head study-preview-head">
-        <h2>Xem phim hướng dẫn</h2>
-        <div class="study-preview-head-actions">
+      <div class="ss-preview-header">
+        <h2 id="ss-preview-title">Xem phim hướng dẫn</h2>
+        <div class="ss-preview-header-actions">
           <button
             type="button"
-            class="icon-button"
-            :aria-label="guideMaximized ? 'Thu nhỏ' : 'Phóng to'"
-            :title="guideMaximized ? 'Thu nhỏ' : 'Phóng to'"
-            @click="guideMaximized = !guideMaximized"
+            class="ss-preview-icon"
+            :aria-label="previewMaximized ? 'Thu nhỏ' : 'Phóng to'"
+            :title="previewMaximized ? 'Thu nhỏ' : 'Phóng to'"
+            @click="previewMaximized = !previewMaximized"
           >
-            <Minimize2 v-if="guideMaximized" :size="16" />
+            <Minimize2 v-if="previewMaximized" :size="16" />
             <Maximize2 v-else :size="16" />
           </button>
-          <button type="button" class="icon-button" aria-label="Đóng" @click="activeLesson = null">
-            <X :size="18" />
+          <button type="button" class="ss-preview-icon" aria-label="Đóng" @click="activeVideo = null">
+            <X :size="16" />
           </button>
         </div>
       </div>
 
-      <div class="study-preview-body">
-        <div v-if="activeLesson.videoUrl" class="vimeo-player-frame">
+      <div class="ss-preview-body">
+        <div v-if="previewSrc" class="ss-preview-player">
           <iframe
-            :src="activeLesson.videoUrl"
-            :title="activeLesson.title"
+            :src="previewSrc"
+            :title="activeVideo.title"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerpolicy="strict-origin-when-cross-origin"
             allowfullscreen
           />
         </div>
-        <VideoUpdatingIllustration v-else />
-        <div class="study-preview-caption">{{ activeLesson.title }}</div>
-      </div>
-
-      <div class="dialog-actions study-preview-foot">
-        <a
-          :href="activeLesson.helpUrl || 'https://helpamis.misa.vn/amis-ams/'"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="button study-help-btn"
-          @click="markRead(activeLesson.id)"
+        <button
+          v-else
+          type="button"
+          class="ss-video-poster ss-preview-poster"
+          :aria-label="$t('SelfStudy.PlayVideo', { title: activeVideo.title })"
+          @click="playPreview"
         >
-          <BookOpen :size="15" />
-          <span>Đọc bài hướng dẫn</span>
-        </a>
-        <button type="button" class="button primary study-complete-btn" @click="markCompleteAndClose(activeLesson)">
-          <span>Hoàn thành</span>
+          <span class="ss-play-icon" aria-hidden="true"><Play :size="20" fill="currentColor" /></span>
         </button>
-      </div>
-    </dialog>
-
-    <dialog v-if="activeArticle" ref="articleDialogRef" class="study-preview-dialog" @close="activeArticle = null">
-      <div class="dialog-head study-preview-head">
-        <h2>Xem phim hướng dẫn</h2>
-        <button type="button" class="icon-button" aria-label="Đóng" @click="activeArticle = null">
-          <X :size="18" />
-        </button>
-      </div>
-      <div class="study-preview-body">
-        <div v-if="activeArticle.embedUrl" class="vimeo-player-frame">
-          <iframe
-            :src="activeArticle.embedUrl"
-            :title="activeArticle.title"
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowfullscreen
-          />
+        <div class="ss-preview-meta">
+          <h3>{{ activeVideo.title }}</h3>
+          <div class="ss-video-actions">
+            <span class="ss-video-status" :class="{ watched: readSet.has(activeVideo.id) }">
+              {{ $t(readSet.has(activeVideo.id) ? 'SelfStudy.Watched' : 'SelfStudy.Unwatched') }}
+            </span>
+            <a
+              v-if="activeVideo.externalUrl"
+              :href="activeVideo.externalUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="use-now-btn"
+            >
+              <span>Sử dụng ngay</span><ArrowRight :size="13" />
+            </a>
+            <button v-else-if="activeVideo.stepId" type="button" class="use-now-btn" @click="useLesson(activeVideo)">
+              <span>Sử dụng ngay</span><ArrowRight :size="13" />
+            </button>
+          </div>
         </div>
-        <VideoUpdatingIllustration v-else />
-        <div class="study-preview-caption">{{ activeArticle.title }}</div>
       </div>
-      <div class="dialog-actions study-preview-foot">
+
+      <div class="ss-preview-footer">
         <a
-          v-if="activeArticle.helpUrl"
-          :href="activeArticle.helpUrl"
+          v-if="activeVideo.stepId || activeVideo.helpUrl"
+          :href="activeVideo.helpUrl || defaultHelpUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="button study-help-btn"
-        >
-          <BookOpen :size="15" />
-          <span>Đọc bài hướng dẫn</span>
-        </a>
+          class="ss-preview-button"
+          @click="markRead(activeVideo.id)"
+        >Đọc bài hướng dẫn</a>
         <a
-          v-if="activeArticle.videoUrl"
-          :href="activeArticle.videoUrl"
+          v-else-if="activeVideo.videoUrl"
+          :href="activeVideo.videoUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="button study-help-btn"
-        >
-          <ExternalLink :size="15" />
-          <span>Mở video trên Vimeo</span>
-        </a>
-        <button type="button" class="button primary study-complete-btn" @click="activeArticle = null">
-          Đóng
-        </button>
+          class="ss-preview-button"
+          @click="markRead(activeVideo.id)"
+        >Mở video trên Vimeo</a>
+        <button
+          v-if="activeVideo.stepId"
+          type="button"
+          class="ss-preview-button primary"
+          @click="markCompleteAndClose(activeVideo)"
+        >Hoàn thành</button>
+        <button v-else type="button" class="ss-preview-button primary" @click="activeVideo = null">Đóng</button>
       </div>
     </dialog>
 
@@ -324,6 +302,7 @@
       ref="libraryDialogRef"
       class="study-library-dialog"
       aria-labelledby="ss-library-title"
+      @cancel.prevent="libraryOpen = false"
       @close="libraryOpen = false"
     >
       <div class="dialog-head library-modal-head">
@@ -374,44 +353,30 @@
           <div v-for="item in filteredLibraryItems" :key="item.id" class="library-video-card">
             <button
               type="button"
-              class="image-step-btn"
-              :aria-label="`Xem phim hướng dẫn ${item.title}`"
-              @click="openLibraryItem(item)"
+              class="ss-video-poster"
+              :aria-label="$t('SelfStudy.PlayVideo', { title: item.title })"
+              @click="activeVideo = item"
             >
-              <img
-                v-if="'thumbnailUrl' in item && item.thumbnailUrl && !failedThumbs[item.id]"
-                :src="item.thumbnailUrl"
-                alt=""
-                class="overview-thumb-img"
-                @error="failedThumbs = { ...failedThumbs, [item.id]: true }"
-              />
-              <GreenThumbnail v-else :variant="item.thumbnailVariant" />
-              <span class="action-hover-image" />
-              <span class="action-open-video">
-                <Play :size="19" fill="currentColor" />
-              </span>
-              <span v-if="readSet.has(item.id)" class="status-viewed">Đã xem</span>
+              <span class="ss-play-icon" aria-hidden="true"><Play :size="20" fill="currentColor" /></span>
             </button>
             <div class="library-card-title">{{ item.title }}</div>
-            <a
-              v-if="'stepId' in item && item.externalUrl"
-              :href="item.externalUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="use-now-btn"
-            >
-              <span>Sử dụng ngay</span>
-              <ArrowRight :size="13" />
-            </a>
-            <button
-              v-else-if="'stepId' in item"
-              type="button"
-              class="use-now-btn"
-              @click="libraryOpen = false; $emit('useFeature', item.routeKey, item)"
-            >
-              <span>Sử dụng ngay</span>
-              <ArrowRight :size="13" />
-            </button>
+            <div class="ss-video-actions">
+              <span class="ss-video-status" :class="{ watched: readSet.has(item.id) }">
+                {{ $t(readSet.has(item.id) ? 'SelfStudy.Watched' : 'SelfStudy.Unwatched') }}
+              </span>
+              <a
+                v-if="item.externalUrl"
+                :href="item.externalUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="use-now-btn"
+              >
+                <span>Sử dụng ngay</span><ArrowRight :size="13" />
+              </a>
+              <button v-else-if="item.stepId" type="button" class="use-now-btn" @click="useLesson(item)">
+                <span>Sử dụng ngay</span><ArrowRight :size="13" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -432,9 +397,7 @@ import {
   Box,
   Check,
   ChevronDown,
-  ExternalLink,
   Folder,
-  GraduationCap,
   MapPin,
   Maximize2,
   MessageCircle,
@@ -448,8 +411,6 @@ import {
   Video,
   X,
 } from 'lucide-vue-next'
-import GreenThumbnail from './GreenThumbnail.vue'
-import VideoUpdatingIllustration from './VideoUpdatingIllustration.vue'
 import {
   introArticles,
   loadSelfStudyProgress,
@@ -474,9 +435,7 @@ export default {
     Box,
     Check,
     ChevronDown,
-    ExternalLink,
     Folder,
-    GraduationCap,
     MapPin,
     Maximize2,
     MessageCircle,
@@ -489,8 +448,6 @@ export default {
     Tag,
     Video,
     X,
-    GreenThumbnail,
-    VideoUpdatingIllustration,
   },
   emits: ['close', 'useFeature', 'openAi', 'progressChange'],
   data() {
@@ -499,12 +456,12 @@ export default {
       introArticles,
       stepMeta: STEP_META,
       defaultIcon: Box,
-      expandedSteps: {},
+      defaultHelpUrl: 'https://helpamis.misa.vn/amis-ams/',
+      expandedSteps: { 'step-1': true },
       progress: loadSelfStudyProgress(),
-      activeLesson: null,
-      guideMaximized: false,
-      activeArticle: null,
-      failedThumbs: {},
+      activeVideo: null,
+      previewSrc: '',
+      previewMaximized: false,
       libraryOpen: false,
       librarySearch: '',
       libraryStatus: 'all',
@@ -523,13 +480,14 @@ export default {
       return this.onboardingSteps.flatMap(step => step.lessons)
     },
     libraryItems() {
-      return [...this.allLessons, ...this.introArticles]
+      const organizationLesson = this.allLessons.filter(lesson => lesson.id === 'lesson-0-1')
+      return [...this.introArticles, ...organizationLesson].filter(item => item.videoUrl || item.embedUrl)
     },
     viewedCount() {
       return this.libraryItems.filter(item => this.readSet.has(item.id)).length
     },
     viewedPercent() {
-      return Math.round((this.viewedCount / this.libraryItems.length) * 100)
+      return this.libraryItems.length ? Math.round((this.viewedCount / this.libraryItems.length) * 100) : 0
     },
     completedLessonsCount() {
       return this.allLessons.filter(l => this.completedSet.has(l.id)).length
@@ -555,22 +513,10 @@ export default {
         this.notice = ''
       }, 3200)
     },
-    activeLesson(val) {
-      if (val) {
-        this.guideMaximized = false
-        if (val.videoUrl) this.markRead(val.id)
-        this.$nextTick(() => {
-          if (this.$refs.guideDialogRef && !this.$refs.guideDialogRef.open) this.$refs.guideDialogRef.showModal()
-        })
-      }
-    },
-    activeArticle(val) {
-      if (val) {
-        if (val.embedUrl) this.markRead(val.id)
-        this.$nextTick(() => {
-          if (this.$refs.articleDialogRef && !this.$refs.articleDialogRef.open) this.$refs.articleDialogRef.showModal()
-        })
-      }
+    activeVideo(video) {
+      this.previewSrc = ''
+      this.previewMaximized = false
+      if (video) this.$nextTick(() => this.$refs.previewDialog?.showModal())
     },
     libraryOpen(val) {
       if (val) {
@@ -589,9 +535,12 @@ export default {
   },
   methods: {
     onKeyDown(event) {
-      if (event.key === 'Escape' && !this.activeLesson && !this.activeArticle && !this.libraryOpen) {
-        this.$emit('close')
-      }
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      event.preventDefault()
+
+      if (this.activeVideo) this.activeVideo = null
+      else if (this.libraryOpen) this.libraryOpen = false
+      else this.$emit('close')
     },
     updateProgress(updater) {
       const next = updater(this.progress)
@@ -610,7 +559,7 @@ export default {
         completedIds: current.completedIds.includes(lesson.id) ? current.completedIds : [...current.completedIds, lesson.id],
         readIds: current.readIds.includes(lesson.id) ? current.readIds : [...current.readIds, lesson.id],
       }))
-      this.activeLesson = null
+      this.activeVideo = null
       this.notice = `Đã hoàn thành "${lesson.title}".`
     },
     toggleLessonComplete(lessonId) {
@@ -629,9 +578,18 @@ export default {
         }
       })
     },
-    openLibraryItem(item) {
-      if ('stepId' in item) this.activeLesson = item
-      else this.activeArticle = item
+    playPreview() {
+      const video = this.activeVideo
+      const url = new URL(video.embedUrl || video.videoUrl)
+      url.searchParams.set('autoplay', '1')
+      this.previewSrc = url.href
+      this.markRead(video.id)
+      this.$nextTick(() => this.$refs.previewDialog?.querySelector('iframe')?.focus())
+    },
+    useLesson(lesson) {
+      this.activeVideo = null
+      this.libraryOpen = false
+      this.$emit('useFeature', lesson.routeKey, lesson)
     },
   },
 }

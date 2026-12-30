@@ -1,4 +1,15 @@
 export default {
+  SelfStudy: {
+    PlayVideo: 'Phát video {title}',
+    Watched: 'Đã xem',
+    Unwatched: 'Chưa xem',
+    ReadGuide: 'Đọc hướng dẫn',
+    CompleteLesson: 'Hoàn thành {title}',
+    Intro: {
+      'intro-1': 'Giới thiệu tổng quan AMIS Tài sản',
+      'intro-2': 'Kết nối AMIS Quy trình để xây dựng nhanh quy trình cấp phát, thu hồi tài sản',
+    },
+  },
   Common: {
     Close: 'Đóng',
     Save: 'Lưu',

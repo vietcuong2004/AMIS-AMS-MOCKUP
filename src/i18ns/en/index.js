@@ -1,4 +1,15 @@
 export default {
+  SelfStudy: {
+    PlayVideo: 'Play video: {title}',
+    Watched: 'Watched',
+    Unwatched: 'Unwatched',
+    ReadGuide: 'Read guide',
+    CompleteLesson: 'Complete {title}',
+    Intro: {
+      'intro-1': 'Overview of AMIS Assets',
+      'intro-2': 'Connect with AMIS Process to quickly build allocation and recall workflows',
+    },
+  },
   Common: {
     Close: 'Close',
     Save: 'Save',

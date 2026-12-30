@@ -215,7 +215,7 @@ export const VI_TO_EN = {
   'Tự nhập liệu tài sản': 'Manual asset entry',
   'AI thêm mới tài sản': 'AI create asset',
   'Thêm hàng loạt tài sản theo mã': 'Batch add assets by code',
-  'Giới thiệu tổng quan Quản lý Tài Sản': 'Overview of Asset Management',
+  'Giới thiệu tổng quan AMIS Tài sản': 'Overview of AMIS Assets',
   'Kết nối với AMIS quy trình để xây dựng nhanh quy trình cấp phát, thu hồi tài sản': 'Connect with AMIS Process to quickly build allocation and recall workflows',
   'Kết nối giữa AMIS Tài sản với các ứng dụng khác': 'Integrate AMIS Assets with other applications',
 

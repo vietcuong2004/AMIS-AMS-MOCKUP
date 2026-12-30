@@ -646,7 +646,7 @@ export const onboardingSteps = [
 export const introArticles = [
     {
         id: 'intro-1',
-        title: 'Giới thiệu tổng quan Quản lý Tài Sản',
+        title: 'Giới thiệu tổng quan AMIS Tài sản',
         category: 'AMIS TÀI SẢN',
         videoUrl: 'https://vimeo.com/528255691',
         embedUrl: 'https://player.vimeo.com/video/528255691',
@@ -663,16 +663,6 @@ export const introArticles = [
         thumbnailUrl: 'https://helpamis.misa.vn/amis-ams/wp-content/uploads/2026/08/ts2.png',
         thumbnailVariant: 'ecosystem',
         description: 'Hướng dẫn kết nối AMIS Tài sản với AMIS Quy trình để tự động hóa quy trình cấp phát, thu hồi tài sản trong doanh nghiệp.'
-    },
-    {
-        id: 'intro-3',
-        title: 'Kết nối giữa AMIS Tài sản với các ứng dụng khác',
-        category: 'KẾT NỐI HỆ SINH THÁI',
-        videoUrl: '',
-        embedUrl: '',
-        helpUrl: 'https://helpamis.misa.vn/amis-ams/kb/ket-noi-voi-cac-ung-dung-misa-amis',
-        thumbnailVariant: 'ecosystem',
-        description: 'Hướng dẫn kết nối AMIS Tài sản với các ứng dụng trong hệ sinh thái MISA AMIS (Kế toán, Nhân sự, Quy trình, Văn phòng số...).'
     }
 ];
 export const videoLibraryTopics = [
@@ -699,8 +689,8 @@ export function loadSelfStudyProgress() {
         };
         const parsed = JSON.parse(raw);
         return {
-            readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
-            completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+            readIds: Array.isArray(parsed.readIds) ? parsed.readIds : (Array.isArray(parsed.read) ? parsed.read : []),
+            completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : (Array.isArray(parsed.done) ? parsed.done : []),
             dismissedHints: Array.isArray(parsed.dismissedHints) ? parsed.dismissedHints : [],
             badgeDismissed: Boolean(parsed.badgeDismissed)
         };

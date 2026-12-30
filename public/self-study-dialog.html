@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bắt đầu sử dụng — AMIS Tài sản</title>
   <link rel="stylesheet" href="./assets/typography.css" />
+  <link rel="stylesheet" href="./assets/self-study-modal.css" />
   <style>
     :root {
       color: #101828;
@@ -162,6 +163,7 @@
       background: transparent;
       color: #101828;
       text-align: left;
+      text-decoration: none;
       font-weight: 500;
       white-space: nowrap;
     }
@@ -296,7 +298,7 @@
     .mock-card.span-2 { grid-column: span 2; }
     .mock-card.span-3 { grid-column: span 3; }
     .mock-card h3 { font-weight: 700; color: #101828; margin-bottom: 10px; }
-    .mock-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .mock-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .mock-kpi {
       background: #f8fafc;
       border: 1px solid #eef0f4;
@@ -311,261 +313,6 @@
     /* ================================================================
        MODAL DIALOG "BẮT ĐẦU SỬ DỤNG" — AMIS Tài sản (#0e9a62)
        ================================================================ */
-    .self-study-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(16, 24, 40, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 22px;
-      animation: ssFadeIn 0.16s ease-out;
-    }
-    .self-study-backdrop[hidden] { display: none; }
-
-    @keyframes ssFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    .self-study-modal {
-      width: clamp(920px, 68vw, 1280px);
-      max-width: calc(100vw - 40px);
-      height: calc(100svh - 44px);
-      max-height: 960px;
-      background: #f4f6f9;
-      border-radius: 12px;
-      box-shadow: 0 24px 60px rgba(16, 24, 40, 0.24);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      color: #101828;
-    }
-
-    .ss-modal-header {
-      flex: none;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 22px 28px 18px;
-      background: #fff;
-      border-bottom: 1px solid #eef0f3;
-    }
-
-    .ss-modal-header h1 {
-      font-weight: 700;
-      color: #101828;
-      line-height: 1.35;
-    }
-
-    .ss-modal-header p {
-      margin-top: 4px;
-      color: #667085;
-      line-height: 1.45;
-    }
-
-    .ss-close-btn {
-      display: inline-grid;
-      place-items: center;
-      width: 32px;
-      height: 32px;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: #667085;
-      padding: 0;
-      flex: none;
-    }
-    .ss-close-btn:hover { background: #f2f4f7; color: #101828; }
-
-    /* 2-Column Body */
-    .ss-modal-body {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: minmax(0, 1.88fr) minmax(320px, 1fr);
-      gap: 18px;
-      padding: 20px 24px 24px;
-      overflow: hidden;
-    }
-
-    .ss-left-card {
-      background: #fff;
-      border-radius: 10px;
-      border: 1px solid #eaecef;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .ss-left-top {
-      flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 18px 12px;
-    }
-    .ss-left-top h2 { font-weight: 700; color: #101828; }
-
-    .ss-overall-progress {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      color: #344054;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ss-progress-bar {
-      width: 82px;
-      height: 6px;
-      border-radius: 999px;
-      background: #e6e8ec;
-      overflow: hidden;
-    }
-
-    .ss-progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: #0e9a62;
-      transition: width 0.24s ease;
-    }
-
-    .ss-steps-scroll {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 2px 18px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      scrollbar-width: thin;
-      scrollbar-color: #d0d5dd transparent;
-    }
-
-    .ss-step-card {
-      border: 1px solid #e4e7ec;
-      border-radius: 10px;
-      background: #fff;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .ss-step-card.open {
-      border-color: #0e9a62;
-      box-shadow: 0 2px 10px rgba(14, 154, 98, 0.08);
-    }
-
-    .ss-step-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      width: 100%;
-      padding: 13px 14px;
-      border: 0;
-      background: transparent;
-      text-align: left;
-      border-radius: 10px;
-    }
-    .ss-step-head:hover { background: #f8fcfa; }
-
-    .ss-step-head-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .ss-step-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: #eaf7f0;
-      color: #0e9a62;
-      display: inline-grid;
-      place-items: center;
-      flex: none;
-    }
-
-    .ss-step-title {
-      font-weight: 600;
-      color: #101828;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .ss-step-card.open .ss-step-title { color: #0b7d52; }
-
-    .ss-step-head-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      flex: none;
-    }
-
-    .ss-mini-bar {
-      width: 58px;
-      height: 5px;
-      border-radius: 999px;
-      background: #e6e8ec;
-      overflow: hidden;
-    }
-
-    .ss-mini-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: #0e9a62;
-      transition: width 0.24s ease;
-    }
-
-    .ss-step-ratio {
-      font-weight: 600;
-      color: #475467;
-      min-width: 24px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ss-chevron { color: #667085; transition: transform 0.16s ease; }
-
-    .ss-step-lessons {
-      padding: 4px 14px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .ss-lesson-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 9px 10px 9px 38px;
-      border-radius: 8px;
-      transition: background 0.14s ease;
-    }
-    .ss-lesson-row:hover { background: #f4faf7; }
-
-    .ss-lesson-info {
-      min-width: 0;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .ss-lesson-title {
-      font-weight: 500;
-      color: #1f2937;
-      line-height: 1.4;
-    }
-    .ss-lesson-row.done .ss-lesson-title { color: #475467; }
-
     .use-now-btn {
       display: inline-flex;
       align-items: center;
@@ -581,205 +328,6 @@
     }
     .use-now-btn:hover { color: #097349; text-decoration: underline; }
 
-    .ss-lesson-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      flex: none;
-    }
-
-    /* Compact 66x40 preview thumbnail */
-    .ss-mini-thumb {
-      position: relative;
-      width: 66px;
-      height: 40px;
-      border: 0;
-      padding: 0;
-      border-radius: 6px;
-      overflow: hidden;
-      background: #0c8f5b;
-      cursor: pointer;
-      display: block;
-      box-shadow: 0 1px 4px rgba(14, 154, 98, 0.18);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-    .ss-mini-thumb:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 3px 10px rgba(14, 154, 98, 0.28);
-    }
-
-    .green-thumb-svg { width: 100%; height: 100%; display: block; }
-
-    .ss-thumb-play {
-      position: absolute;
-      inset: 0;
-      margin: auto;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.94);
-      color: #0e9a62;
-      display: inline-grid;
-      place-items: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-    }
-
-    /* Circle completion checkbox */
-    .status-check-circle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border: 1.75px solid #98a2b3;
-      border-radius: 50%;
-      background: #fff;
-      color: transparent;
-      padding: 0;
-      flex: none;
-      cursor: pointer;
-      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
-    }
-    .status-check-circle:hover { border-color: #0e9a62; }
-    .status-check-circle.checked {
-      background: #0e9a62;
-      border-color: #0e9a62;
-      color: #fff;
-    }
-
-    /* Right Column (3 compact cards) */
-    .ss-right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-height: 0;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: #d0d5dd transparent;
-    }
-
-    .ss-right-card {
-      background: #fff;
-      border: 1px solid #eaecef;
-      border-radius: 10px;
-      padding: 16px 18px;
-      flex: none;
-    }
-    .ss-right-card h3 { font-weight: 700; color: #101828; margin-bottom: 12px; }
-
-    .ss-overview-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .ss-overview-item {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      width: 100%;
-      padding: 4px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      text-align: left;
-      transition: background 0.14s ease;
-    }
-    .ss-overview-item:hover { background: #f4faf7; }
-
-    .ss-overview-thumb {
-      position: relative;
-      width: 68px;
-      height: 42px;
-      border-radius: 6px;
-      overflow: hidden;
-      flex: none;
-      background: #0c8f5b;
-    }
-
-    .action-open-video {
-      position: absolute;
-      inset: 0;
-      margin: auto;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.94);
-      color: #0e9a62;
-      display: inline-grid;
-      place-items: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-    }
-
-    .overview-thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .ss-overview-title {
-      font-weight: 450;
-      color: #1f2937;
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .ss-link-list { display: flex; flex-direction: column; gap: 4px; }
-
-    .ss-link-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      width: 100%;
-      padding: 8px 6px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: #1f2937;
-      font-weight: 450;
-      text-align: left;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background 0.14s ease, color 0.14s ease;
-    }
-    .ss-link-row:hover { background: #f4faf7; color: #0e9a62; }
-
-    .ss-link-row-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .ss-row-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      display: inline-grid;
-      place-items: center;
-      flex: none;
-    }
-    .ss-row-icon.purple { background: #f4ebff; color: #7c3aed; }
-    .ss-row-icon.orange { background: #fff4ed; color: #ef6820; }
-    .ss-row-icon.green  { background: #eaf7f0; color: #0e9a62; }
-    .ss-row-icon.teal   { background: #ecfdf3; color: #079455; }
-    .ss-row-icon.slate  { background: #f2f4f7; color: #344054; }
-    .ss-row-icon.blue   { background: #eff8ff; color: #1570ef; }
-
-    .ss-ava-thumb {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex: none;
-      border: 1px solid #d0e7dc;
-    }
-
-    .ss-inline-progress {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      color: #475467;
-      font-variant-numeric: tabular-nums;
-      flex: none;
-    }
 
     /* ================================================================
        SECONDARY DIALOG: XEM PHIM HƯỚNG DẪN
@@ -806,15 +354,6 @@
       flex-direction: column;
       overflow: hidden;
       color: #101828;
-    }
-
-    .study-preview-dialog {
-      width: min(820px, calc(100vw - 32px));
-      max-height: calc(100svh - 32px);
-    }
-    .study-preview-dialog.maximized {
-      width: min(1240px, 96vw);
-      max-height: 94svh;
     }
 
     .dialog-head {
@@ -849,50 +388,6 @@
     }
     .icon-button:hover { background: #f2f4f7; color: #101828; }
 
-    .study-preview-body {
-      padding: 16px 20px;
-      background: #f8faf9;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-    }
-
-    .vimeo-player-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #0b2419;
-      border: 1px solid #dce6e1;
-    }
-    .vimeo-player-frame iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-    }
-
-    .video-updating-canvas {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      min-height: 290px;
-      border-radius: 8px;
-      background: #f6f8fb;
-      border: 1px solid #eaecf0;
-      padding: 24px;
-      text-align: center;
-    }
-    .video-updating-svg { width: min(290px, 75%); height: auto; display: block; }
-    .video-updating-text { font-weight: 500; color: #1f1f20; margin: 0; }
-
     .dialog-actions {
       padding: 14px 20px;
       border-top: 1px solid var(--border);
@@ -925,8 +420,6 @@
     .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .button.primary:hover { background: var(--accent-dark); }
 
-    .study-help-btn { border-color: #cfe0d8; color: #1f332c; }
-    .study-help-btn:hover { background: #edf7f2; border-color: #0e9a62; color: #0e9a62; }
     .study-complete-btn { min-width: 112px; }
 
     /* ================================================================
@@ -948,33 +441,6 @@
     .library-progress { display: inline-flex; align-items: center; gap: 10px; color: #667085; }
     .library-head-bar { width: 120px; height: 8px; border-radius: 999px; background: #e8eaed; overflow: hidden; }
     .library-head-fill { height: 100%; border-radius: 999px; background: #0e9a62; transition: width 0.25s ease; }
-
-    .library-tabs {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 20px;
-      height: 42px;
-      border-bottom: 1px solid #e4e7ec;
-      background: rgba(14, 154, 98, 0.05);
-      overflow-x: auto;
-      flex: none;
-    }
-
-    .library-tab {
-      height: 100%;
-      border: 0;
-      border-bottom: 2px solid transparent;
-      background: transparent;
-      color: #667085;
-      padding: 0 10px;
-      white-space: nowrap;
-    }
-    .library-tab.active {
-      color: #0e9a62;
-      font-weight: 600;
-      border-bottom-color: #0e9a62;
-    }
 
     .library-toolbar {
       display: flex;
@@ -1053,64 +519,12 @@
 
     .library-video-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px 18px;
     }
 
-    .library-video-card {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .image-step-btn {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      border: 0;
-      border-radius: 8px;
-      overflow: hidden;
-      padding: 0;
-      background: #0c8f5b;
-      cursor: pointer;
-      display: block;
-      box-shadow: 0 2px 8px rgba(14, 154, 98, 0.18);
-    }
-
-    .action-hover-image {
-      position: absolute;
-      inset: 0;
-      background: rgba(11, 34, 24, 0.16);
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-    .image-step-btn:hover .action-hover-image { opacity: 1; }
-
-    .image-step-btn .action-open-video {
-      width: 30px;
-      height: 30px;
-    }
-
-    .status-viewed {
-      position: absolute;
-      right: 7px;
-      bottom: 7px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: rgba(16, 24, 40, 0.72);
-      color: #fff;
-      font-weight: 500;
-      line-height: 1.4;
-    }
-
-    .library-card-title {
-      font-weight: 500;
-      color: #1f1f20;
-      line-height: 1.35;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
+    @media (max-width: 680px) {
+      .library-video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .library-no-results {
@@ -1360,11 +774,6 @@
     }
 
     @media (max-width: 860px) {
-      .ss-modal-body {
-        grid-template-columns: 1fr;
-        overflow-y: auto;
-      }
-      .ss-left-card, .ss-right-col { overflow: visible; }
       .rail { display: none; }
       .app-shell { margin-left: 0; }
     }
@@ -1424,7 +833,7 @@
         <button type="button" class="rail-button"><span class="rail-label">Bảo dưỡng</span><span class="rail-chevron">›</span></button>
         <button type="button" class="rail-button"><span class="rail-label">Mất - Hủy - Thanh lý</span><span class="rail-chevron">›</span></button>
         <button type="button" class="rail-button"><span class="rail-label">Việc cần làm</span><span class="rail-badge">27</span></button>
-        <button type="button" class="rail-button"><span class="rail-label">Kiểm kê</span></button>
+        <a class="rail-button" href="/ams/audit/audit-by-detail"><span class="rail-label">Kiểm kê</span></a>
         <button type="button" class="rail-button"><span class="rail-label">Kiểm đếm</span></button>
         <button type="button" class="rail-button"><span class="rail-label">Kiểm tra hàng ngày</span></button>
         <button type="button" class="rail-button"><span class="rail-label">Khấu hao - Phân bổ</span><span class="rail-chevron">›</span></button>
@@ -1497,7 +906,7 @@
     <div class="self-study-modal" id="selfStudyModal">
       <header class="ss-modal-header">
         <div>
-          <h1>Xin chào, Nguyễn Vân Anh ADMIN 👋</h1>
+          <h1>Xin chào, Nguyễn Thị Linh 👋</h1>
           <p>Để có thể bắt đầu sử dụng phần mềm AMIS Tài sản, bạn vui lòng thực hiện theo các bước sau</p>
         </div>
         <button type="button" class="ss-close-btn" id="mainCloseBtn" aria-label="Đóng">
@@ -1532,38 +941,29 @@
           <section class="ss-right-card">
             <h3>Hướng dẫn sử dụng AMIS Tài sản</h3>
             <div class="ss-link-list">
-              <button type="button" class="ss-link-row" id="openLibraryBtn">
+              <button type="button" class="ss-link-row ss-video-link" id="openLibraryBtn">
                 <span class="ss-link-row-left">
-                  <span class="ss-row-icon purple">
+                  <span class="ss-row-icon video">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><polygon points="22 8 16 12 22 16 22 8"/></svg>
                   </span>
                   <span>Xem phim hướng dẫn</span>
                 </span>
-                <span class="ss-inline-progress">
-                  <span class="ss-mini-bar" aria-hidden="true">
-                    <span class="ss-mini-fill" id="rightViewedFill" style="width:0%"></span>
+                <span class="ss-film-progress">
+                  <span class="ss-film-progress-track" aria-hidden="true">
+                    <span class="ss-film-progress-fill" id="rightViewedFill" style="width:0%"></span>
                   </span>
-                  <span id="rightViewedText">0/9</span>
+                  <span id="rightViewedText">0/3</span>
                 </span>
               </button>
 
               <a href="https://helpamis.misa.vn/amis-ams/" target="_blank" rel="noopener noreferrer" class="ss-link-row">
                 <span class="ss-link-row-left">
-                  <span class="ss-row-icon orange">
+                  <span class="ss-row-icon book">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
                   </span>
                   <span>Xem bài viết hướng dẫn</span>
                 </span>
               </a>
-
-              <button type="button" class="ss-link-row" id="trainerBtn">
-                <span class="ss-link-row-left">
-                  <span class="ss-row-icon green">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                  </span>
-                  <span>Học với giảng viên MISA</span>
-                </span>
-              </button>
             </div>
           </section>
 
@@ -1573,37 +973,19 @@
             <div class="ss-link-list">
               <button type="button" class="ss-link-row" id="openAvaBtn">
                 <span class="ss-link-row-left">
-                  <img src="data:image/webp;base64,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" alt="AVA Tài sản" class="ss-ava-thumb" />
-                  <span>Trợ lý số MISA AVA</span>
+                  <img class="ss-row-ava" src="./assets/icon-agent-ams.webp" alt="" />
+                  <span class="ss-agent-label">Chat với Agent Tài sản</span>
                 </span>
               </button>
 
               <button type="button" class="ss-link-row" id="supportChatBtn">
                 <span class="ss-link-row-left">
-                  <span class="ss-row-icon teal">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                  <span class="ss-row-icon chat">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
                   </span>
                   <span>Chat với nhân viên hỗ trợ</span>
                 </span>
               </button>
-
-              <a href="https://forum.misa.vn/" target="_blank" rel="noopener noreferrer" class="ss-link-row">
-                <span class="ss-link-row-left">
-                  <span class="ss-row-icon slate">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                  </span>
-                  <span>Diễn đàn MISA</span>
-                </span>
-              </a>
-
-              <a href="https://www.facebook.com/groups/hotroamis/" target="_blank" rel="noopener noreferrer" class="ss-link-row">
-                <span class="ss-link-row-left">
-                  <span class="ss-row-icon blue">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  </span>
-                  <span>Cộng đồng hỗ trợ MISA AMIS</span>
-                </span>
-              </a>
             </div>
           </section>
         </aside>
@@ -1615,23 +997,20 @@
        SECONDARY DIALOG: "XEM PHIM HƯỚNG DẪN"
        ================================================================ -->
   <div class="dialog-backdrop" id="previewBackdrop" hidden role="dialog" aria-modal="true" aria-label="Xem phim hướng dẫn">
-    <div class="study-modal-box study-preview-dialog" id="previewDialog">
-      <div class="dialog-head">
-        <div>
-          <h2>Xem phim hướng dẫn</h2>
-          <p id="previewSubtitle"></p>
-        </div>
-        <div class="preview-head-actions">
-          <button type="button" class="icon-button" id="previewMaxBtn" aria-label="Phóng to" title="Phóng to"></button>
-          <button type="button" class="icon-button" id="previewCloseBtn" aria-label="Đóng">
+    <div class="study-modal-box ss-media-preview" id="previewDialog">
+      <div class="ss-preview-header">
+        <h2>Xem phim hướng dẫn</h2>
+        <div class="ss-preview-header-actions">
+          <button type="button" class="ss-preview-icon" id="previewMaxBtn" aria-label="Phóng to" title="Phóng to"></button>
+          <button type="button" class="ss-preview-icon" id="previewCloseBtn" aria-label="Đóng">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
       </div>
 
-      <div class="study-preview-body" id="previewBody"></div>
+      <div class="ss-preview-body" id="previewBody"></div>
 
-      <div class="dialog-actions" id="previewActions"></div>
+      <div class="ss-preview-footer" id="previewActions"></div>
     </div>
   </div>
 
@@ -1644,7 +1023,7 @@
         <div class="library-head-left">
           <h2>Phim hướng dẫn sử dụng</h2>
           <div class="library-progress">
-            <span id="libraryViewedText">Đã xem 0/9 phim</span>
+            <span id="libraryViewedText">Đã xem 0/3 phim</span>
             <div class="library-head-bar">
               <div class="library-head-fill" id="libraryViewedFill" style="width:0%"></div>
             </div>
@@ -1657,8 +1036,6 @@
           </button>
         </div>
       </div>
-
-      <div class="library-tabs" role="tablist" id="libraryTabs"></div>
 
       <div class="library-toolbar">
         <div class="library-search">
@@ -1852,7 +1229,7 @@
           id: 'step-5',
           stepNumber: 5,
           title: 'Bước 5: Tạo tài sản',
-          icon: 'package',
+          icon: 'plus',
           lessons: [
             {
               id: 'lesson-4-1',
@@ -1888,7 +1265,7 @@
       const introArticles = [
         {
           id: 'intro-1',
-          title: 'Giới thiệu tổng quan Quản lý Tài Sản',
+          title: 'Giới thiệu tổng quan AMIS Tài sản',
           videoUrl: 'https://vimeo.com/528255691',
           embedUrl: 'https://player.vimeo.com/video/528255691',
           thumbnailUrl: 'https://helpamis.misa.vn/amis-ams/wp-content/uploads/2026/08/ts1.png',
@@ -1899,18 +1276,15 @@
           videoUrl: 'https://vimeo.com/836409877',
           embedUrl: 'https://player.vimeo.com/video/836409877',
           thumbnailUrl: 'https://helpamis.misa.vn/amis-ams/wp-content/uploads/2026/08/ts2.png',
-        },
-        {
-          id: 'intro-3',
-          title: 'Kết nối giữa AMIS Tài sản với các ứng dụng khác',
-          videoUrl: '',
-          embedUrl: '',
-          helpUrl: 'https://helpamis.misa.vn/amis-ams/kb/ket-noi-voi-cac-ung-dung-misa-amis',
-        },
+        }
       ];
 
       const allLessons = onboardingSteps.flatMap(step => step.lessons.map(lesson => ({ ...lesson, stepId: step.id })));
-      const lessonById = new Map(allLessons.map(l => [l.id, l]));
+      const lessonById = new Map(allLessons.map(lesson => [lesson.id, lesson]));
+      const libraryItems = [
+        ...introArticles,
+        ...allLessons.filter(lesson => lesson.id === 'lesson-0-1'),
+      ].filter(item => item.videoUrl || item.embedUrl);
 
       // State
       const state = {
@@ -1922,29 +1296,20 @@
         previewMaximized: false,
         libraryOpen: false,
         libraryMaximized: false,
-        libraryTab: 'all',
         libraryQuery: '',
         libraryStatus: 'all',
         avaOpen: false,
         avaMessages: [],
       };
 
-      // Persistence matching React STORAGE_KEY
+      let savedProgress = {};
       function loadProgress() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.done)) {
-            parsed.done.forEach(id => {
-              if (lessonById.has(id)) state.doneSet.add(id);
-            });
-          }
-          if (Array.isArray(parsed.read)) {
-            parsed.read.forEach(id => {
-              if (lessonById.has(id)) state.readSet.add(id);
-            });
-          }
+          savedProgress = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+          const completedIds = savedProgress.completedIds ?? savedProgress.done;
+          const readIds = savedProgress.readIds ?? savedProgress.read;
+          state.doneSet = new Set(Array.isArray(completedIds) ? completedIds : []);
+          state.readSet = new Set(Array.isArray(readIds) ? readIds : []);
         } catch {
           // ignore corrupted storage
         }
@@ -1953,8 +1318,9 @@
       function saveProgress() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            done: Array.from(state.doneSet),
-            read: Array.from(state.readSet),
+            ...savedProgress,
+            completedIds: Array.from(state.doneSet),
+            readIds: Array.from(state.readSet),
           }));
         } catch {
           // ignore storage quota
@@ -1980,84 +1346,11 @@
             return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
           case 'pin':
             return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+          case 'plus':
+            return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M4 12h16"/></svg>';
           default:
             return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>';
         }
-      }
-
-      function greenThumbnailSvg(variant) {
-        let inner = '';
-        if (variant === 'setup') {
-          inner = '<rect x="18" y="34" width="44" height="72" rx="4" fill="#d9f2e6"/>' +
-            '<rect x="70" y="34" width="122" height="18" rx="4" fill="#eef9f3"/>' +
-            '<rect x="70" y="58" width="56" height="48" rx="5" fill="#f7fcfa"/>' +
-            '<rect x="134" y="58" width="58" height="48" rx="5" fill="#f7fcfa"/>' +
-            '<rect x="80" y="70" width="36" height="6" rx="3" fill="#0e9a62" opacity="0.45"/>' +
-            '<rect x="144" y="70" width="38" height="6" rx="3" fill="#0e9a62" opacity="0.45"/>';
-        } else if (variant === 'users') {
-          inner = '<rect x="20" y="36" width="172" height="22" rx="4" fill="#eef9f3"/>' +
-            '<circle cx="48" cy="80" r="15" fill="#c7eedc"/>' +
-            '<rect x="72" y="70" width="70" height="7" rx="3.5" fill="#173e38" opacity="0.25"/>' +
-            '<rect x="72" y="83" width="46" height="6" rx="3" fill="#0e9a62" opacity="0.45"/>' +
-            '<rect x="148" y="72" width="36" height="16" rx="8" fill="#0e9a62"/>';
-        } else if (variant === 'ai') {
-          inner = '<rect x="22" y="36" width="90" height="68" rx="6" fill="#edf9f3" stroke="#b5e7cf" stroke-dasharray="4 3"/>' +
-            '<circle cx="67" cy="64" r="14" fill="#0e9a62" opacity="0.18"/>' +
-            '<path d="M67 52l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#0e9a62"/>' +
-            '<rect x="122" y="42" width="68" height="10" rx="4" fill="#e6f4ed"/>' +
-            '<rect x="122" y="60" width="68" height="10" rx="4" fill="#e6f4ed"/>' +
-            '<rect x="122" y="78" width="48" height="14" rx="5" fill="#0e9a62"/>';
-        } else if (variant === 'batch') {
-          inner = '<rect x="20" y="38" width="172" height="14" rx="3" fill="#0e9a62" opacity="0.15"/>' +
-            '<rect x="20" y="58" width="172" height="12" rx="3" fill="#f1f5f4"/>' +
-            '<rect x="20" y="76" width="172" height="12" rx="3" fill="#f1f5f4"/>' +
-            '<rect x="20" y="94" width="112" height="12" rx="3" fill="#f1f5f4"/>' +
-            '<rect x="144" y="92" width="48" height="14" rx="5" fill="#0e9a62"/>';
-        } else if (variant === 'location') {
-          inner = '<rect x="20" y="38" width="76" height="68" rx="5" fill="#eef9f3"/>' +
-            '<rect x="30" y="50" width="52" height="7" rx="3" fill="#0e9a62" opacity="0.45"/>' +
-            '<rect x="38" y="65" width="44" height="6" rx="3" fill="#0e9a62" opacity="0.3"/>' +
-            '<rect x="38" y="79" width="44" height="6" rx="3" fill="#0e9a62" opacity="0.3"/>' +
-            '<rect x="104" y="38" width="88" height="68" rx="5" fill="#f6fbf8"/>' +
-            '<circle cx="148" cy="68" r="14" fill="#0e9a62" opacity="0.22"/>';
-        } else {
-          inner = '<rect x="20" y="38" width="172" height="14" rx="3" fill="#eef9f3"/>' +
-            '<rect x="20" y="58" width="82" height="46" rx="5" fill="#f4faf7"/>' +
-            '<rect x="110" y="58" width="82" height="46" rx="5" fill="#f4faf7"/>' +
-            '<rect x="30" y="70" width="46" height="6" rx="3" fill="#0e9a62" opacity="0.4"/>' +
-            '<rect x="120" y="70" width="52" height="6" rx="3" fill="#0e9a62" opacity="0.4"/>';
-        }
-        return (
-          '<svg viewBox="0 0 212 132" class="green-thumb-svg" aria-hidden="true">' +
-          '<defs><linearGradient id="ssThumbBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#17b26a"/><stop offset="100%" stop-color="#077a4d"/></linearGradient></defs>' +
-          '<rect width="212" height="132" fill="url(#ssThumbBg)"/>' +
-          '<rect x="12" y="16" width="188" height="100" rx="8" fill="#ffffff" fill-opacity="0.96"/>' +
-          '<rect x="12" y="16" width="188" height="12" rx="4" fill="#e6f7ef"/>' +
-          '<circle cx="22" cy="22" r="2.2" fill="#0e9a62"/><circle cx="30" cy="22" r="2.2" fill="#6ce9a6"/><circle cx="38" cy="22" r="2.2" fill="#a6f4c5"/>' +
-          inner +
-          '</svg>'
-        );
-      }
-
-      function videoUpdatingIllustrationSvg() {
-        return '<svg viewBox="0 0 360 220" class="video-updating-svg" aria-hidden="true">' +
-          '<ellipse cx="180" cy="196" rx="140" ry="12" fill="#d9eefb"/>' +
-          '<path d="M58 190 Q70 158 84 190 M66 190 Q76 146 92 190" stroke="#7dc7a4" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-          '<circle cx="272" cy="118" r="36" fill="#d6eef8"/>' +
-          '<rect x="270" y="138" width="4" height="58" rx="2" fill="#5e6b78"/>' +
-          '<rect x="92" y="150" width="136" height="8" rx="4" fill="#9bc9e2"/>' +
-          '<rect x="92" y="161" width="136" height="8" rx="4" fill="#9bc9e2"/>' +
-          '<rect x="108" y="140" width="10" height="56" rx="3" fill="#4f5d6b"/>' +
-          '<rect x="202" y="140" width="10" height="56" rx="3" fill="#4f5d6b"/>' +
-          '<circle cx="174" cy="96" r="14" fill="#f7c8a8"/>' +
-          '<path d="M160 94 Q174 74 188 94 Q182 82 164 84 Z" fill="#176d4f"/>' +
-          '<rect x="155" y="112" width="38" height="44" rx="12" fill="#0e9a62"/>' +
-          '<rect x="148" y="152" width="20" height="42" rx="7" fill="#1d3247"/>' +
-          '<rect x="172" y="152" width="20" height="42" rx="7" fill="#1d3247"/>' +
-          '<rect x="138" y="122" width="26" height="18" rx="3" fill="#e6f5ee" stroke="#0e9a62" stroke-width="2" transform="rotate(-12 151 131)"/>' +
-          '<circle cx="72" cy="64" r="16" fill="#e7f3fa"/>' +
-          '<circle cx="290" cy="58" r="14" fill="#e7f3fa"/>' +
-          '</svg>';
       }
 
       function maximizeIconSvg(isMax) {
@@ -2124,16 +1417,16 @@
       // Render Functions
       function renderProgress() {
         const doneCount = allLessons.filter(l => state.doneSet.has(l.id)).length;
-        const viewedCount = allLessons.filter(l => state.readSet.has(l.id)).length;
-        const total = allLessons.length;
-        const overallPct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-        const viewedPct = total > 0 ? Math.round((viewedCount / total) * 100) : 0;
+        const viewedCount = libraryItems.filter(item => state.readSet.has(item.id)).length;
+        const videoCount = libraryItems.length;
+        const overallPct = allLessons.length ? Math.round((doneCount / allLessons.length) * 100) : 0;
+        const viewedPct = videoCount ? Math.round((viewedCount / videoCount) * 100) : 0;
 
         document.getElementById('overallProgressFill').style.width = overallPct + '%';
         document.getElementById('overallProgressPct').textContent = overallPct + '%';
         document.getElementById('rightViewedFill').style.width = viewedPct + '%';
-        document.getElementById('rightViewedText').textContent = viewedCount + '/' + total;
-        document.getElementById('libraryViewedText').textContent = 'Đã xem ' + viewedCount + '/' + total + ' phim';
+        document.getElementById('rightViewedText').textContent = viewedCount + '/' + videoCount;
+        document.getElementById('libraryViewedText').textContent = 'Đã xem ' + viewedCount + '/' + videoCount + ' phim';
         document.getElementById('libraryViewedFill').style.width = viewedPct + '%';
       }
 
@@ -2146,48 +1439,45 @@
           const stepPct = stepTotal > 0 ? Math.round((stepDone / stepTotal) * 100) : 0;
 
           const lessonsHtml = isOpen ? (
-            '<div class="ss-step-lessons">' +
-            step.lessons.map(lesson => {
+            '<div class="ss-lesson-list">' +
+            step.lessons.map((lesson, index) => {
               const isDone = state.doneSet.has(lesson.id);
               const actionHtml = lesson.externalUrl
                 ? '<a href="' + escapeHtml(lesson.externalUrl) + '" target="_blank" rel="noopener noreferrer" class="use-now-btn"><span>Sử dụng ngay</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>'
                 : '<button type="button" class="use-now-btn" data-use-lesson="' + escapeHtml(lesson.id) + '"><span>Sử dụng ngay</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>';
 
               return (
-                '<div class="ss-lesson-row' + (isDone ? ' done' : '') + '">' +
+                '<div class="ss-lesson-row' + (step.id === 'step-1' && index === 1 ? ' ss-lesson-highlight' : '') + '">' +
+                  '<button type="button" class="status-check-circle' + (isDone ? ' checked' : '') + '" data-toggle-lesson="' + escapeHtml(lesson.id) + '" aria-label="' + (isDone ? 'Bỏ đánh dấu hoàn thành ' : 'Đánh dấu hoàn thành ') + escapeHtml(lesson.title) + '" aria-pressed="' + isDone + '">' +
+                    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' +
+                  '</button>' +
                   '<div class="ss-lesson-info">' +
-                    '<div class="ss-lesson-title">' + escapeHtml(lesson.title) + '</div>' +
+                    '<span>' + escapeHtml(lesson.title) + '</span>' +
                     actionHtml +
                   '</div>' +
-                  '<div class="ss-lesson-actions">' +
-                    '<button type="button" class="ss-mini-thumb" data-preview-lesson="' + escapeHtml(lesson.id) + '" aria-label="Xem phim hướng dẫn ' + escapeHtml(lesson.title) + '" title="Xem phim hướng dẫn">' +
-                      greenThumbnailSvg(lesson.thumbnailVariant) +
-                      '<span class="ss-thumb-play"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" style="margin-left:1px"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>' +
-                    '</button>' +
-                    '<button type="button" class="status-check-circle' + (isDone ? ' checked' : '') + '" data-toggle-lesson="' + escapeHtml(lesson.id) + '" aria-label="' + (isDone ? 'Bỏ đánh dấu hoàn thành ' : 'Đánh dấu hoàn thành ') + escapeHtml(lesson.title) + '" aria-pressed="' + isDone + '">' +
-                      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' +
-                    '</button>' +
-                  '</div>' +
+                  (lesson.videoUrl
+                    ? '<button type="button" class="ss-mini-thumb" data-preview-lesson="' + escapeHtml(lesson.id) + '" aria-label="Xem phim hướng dẫn ' + escapeHtml(lesson.title) + '" title="Xem phim hướng dẫn">' +
+                    playIcon +
+                  '</button>'
+                    : readGuideLink(lesson)) +
                 '</div>'
               );
             }).join('') +
             '</div>'
           ) : '';
 
-          const chevron = isOpen
-            ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ss-chevron"><polyline points="18 15 12 9 6 15"/></svg>'
-            : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ss-chevron"><polyline points="6 9 12 15 18 9"/></svg>';
+          const chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ss-step-chevron' + (isOpen ? ' open' : '') + '" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
 
           return (
             '<div class="ss-step-card' + (isOpen ? ' open' : '') + '">' +
               '<button type="button" class="ss-step-head" data-toggle-step="' + escapeHtml(step.id) + '" aria-expanded="' + isOpen + '">' +
                 '<div class="ss-step-head-left">' +
                   '<span class="ss-step-icon">' + stepIconSvg(step.icon) + '</span>' +
-                  '<span class="ss-step-title">' + step.stepNumber + '. ' + escapeHtml(step.title) + '</span>' +
+                  '<span class="ss-step-title">' + step.stepNumber + '. ' + escapeHtml(step.title.replace(/^Bước \d+: /, '')) + '</span>' +
                 '</div>' +
                 '<div class="ss-step-head-right">' +
-                  '<div class="ss-mini-bar" aria-hidden="true"><div class="ss-mini-fill" style="width:' + stepPct + '%"></div></div>' +
-                  '<span class="ss-step-ratio">' + stepDone + '/' + stepTotal + '</span>' +
+                  '<div class="ss-step-mini-bar" aria-hidden="true"><div class="ss-step-mini-fill' + (stepPct === 100 ? ' complete' : '') + '" style="width:' + stepPct + '%"></div></div>' +
+                  '<span class="ss-step-count">' + stepDone + '/' + stepTotal + '</span>' +
                   chevron +
                 '</div>' +
               '</button>' +
@@ -2197,38 +1487,50 @@
         }).join('');
       }
 
+      const playIcon = '<span class="ss-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>';
+
+      function readGuideLink(lesson) {
+        return '<a href="' + escapeHtml(lesson.helpUrl || DEFAULT_HELP_URL) + '" target="_blank" rel="noopener noreferrer" class="ss-read-guide" data-read-guide="' + escapeHtml(lesson.id) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14M3 4h4a5 5 0 0 1 5 3 5 5 0 0 1 5-3h4v14h-4a5 5 0 0 0-5 3 5 5 0 0 0-5-3H3z"/></svg>' +
+          '<span>Đọc hướng dẫn</span></a>';
+      }
+
       function renderOverviewList() {
         const list = document.getElementById('overviewList');
-        list.innerHTML = introArticles.map(article => {
-          const thumbHtml = article.thumbnailUrl
-            ? '<img src="' + escapeHtml(article.thumbnailUrl) + '" alt="' + escapeHtml(article.title) + '" class="overview-thumb-img" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';" /><span style="display:none;width:100%;height:100%">' + greenThumbnailSvg('setup') + '</span>'
-            : greenThumbnailSvg('batch');
-
-          return (
-            '<button type="button" class="ss-overview-item" data-overview-id="' + escapeHtml(article.id) + '">' +
-              '<span class="ss-overview-thumb">' +
-                thumbHtml +
-                '<span class="action-open-video"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" style="margin-left:1px"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>' +
-              '</span>' +
-              '<span class="ss-overview-title">' + escapeHtml(article.title) + '</span>' +
-            '</button>'
-          );
-        }).join('');
+        list.innerHTML = introArticles.map(article => (
+          '<button type="button" class="ss-overview-item" data-overview-id="' + escapeHtml(article.id) + '">' +
+            '<span class="ss-overview-title">' + escapeHtml(article.title) + '</span>' +
+            '<span class="ss-overview-thumb" aria-hidden="true">' + playIcon + '</span>' +
+          '</button>'
+        )).join('');
       }
 
       // Preview Modal ("Xem phim hướng dẫn")
       const previewBackdrop = document.getElementById('previewBackdrop');
       const previewDialog = document.getElementById('previewDialog');
-      const previewSubtitle = document.getElementById('previewSubtitle');
       const previewBody = document.getElementById('previewBody');
       const previewActions = document.getElementById('previewActions');
       const previewMaxBtn = document.getElementById('previewMaxBtn');
+
+      function videoStatus(id) {
+        return state.readSet.has(id)
+          ? '<span class="ss-video-status watched">Đã xem</span>'
+          : '<span class="ss-video-status">Chưa xem</span>';
+      }
+
+      function videoUseAction(video) {
+        if (!video.stepId) return '';
+        const content = '<span>Sử dụng ngay</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+        if (video.externalUrl) {
+          return '<a href="' + escapeHtml(video.externalUrl) + '" target="_blank" rel="noopener noreferrer" class="use-now-btn">' + content + '</a>';
+        }
+        return '<button type="button" class="use-now-btn" data-use-video="' + escapeHtml(video.id) + '">' + content + '</button>';
+      }
 
       function openLessonPreview(lesson) {
         state.activeOverview = null;
         state.activeLesson = lesson;
         state.previewMaximized = false;
-        markRead(lesson.id);
         renderPreviewModal();
       }
 
@@ -2242,62 +1544,59 @@
       function closePreview() {
         state.activeLesson = null;
         state.activeOverview = null;
-        previewBody.innerHTML = ''; // stop active YouTube/Vimeo playback
+        previewBody.innerHTML = '';
         previewBackdrop.hidden = true;
       }
 
-      function renderPreviewModal() {
-        const lesson = state.activeLesson;
-        const overview = state.activeOverview;
-        if (!lesson && !overview) {
-          previewBackdrop.hidden = true;
-          return;
-        }
-        previewBackdrop.hidden = false;
+      function syncPreviewHeader() {
         previewDialog.classList.toggle('maximized', state.previewMaximized);
         previewMaxBtn.innerHTML = maximizeIconSvg(state.previewMaximized);
         previewMaxBtn.title = state.previewMaximized ? 'Thu nhỏ' : 'Phóng to';
         previewMaxBtn.setAttribute('aria-label', previewMaxBtn.title);
+      }
 
-        if (lesson) {
-          previewSubtitle.textContent = lesson.title;
-          if (lesson.videoUrl) {
-            previewBody.innerHTML = '<div class="vimeo-player-frame"><iframe src="' + escapeHtml(lesson.videoUrl) + '" title="' + escapeHtml(lesson.title) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>';
-          } else {
-            previewBody.innerHTML = '<div class="video-updating-canvas">' + videoUpdatingIllustrationSvg() + '<p class="video-updating-text">Phim đang được cập nhật</p></div>';
-          }
-          const helpHref = lesson.helpUrl || DEFAULT_HELP_URL;
-          previewActions.innerHTML =
-            '<a href="' + escapeHtml(helpHref) + '" target="_blank" rel="noopener noreferrer" class="button study-help-btn" id="previewReadGuideLink">' +
-              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>' +
-              '<span>Đọc bài hướng dẫn</span>' +
-            '</a>' +
-            '<button type="button" class="button primary study-complete-btn" id="previewCompleteBtn">Hoàn thành</button>';
+      function renderPreviewModal() {
+        const lesson = state.activeLesson;
+        const video = lesson || state.activeOverview;
+        const title = escapeHtml(video.title);
+        previewBackdrop.hidden = false;
+        syncPreviewHeader();
+        previewBody.innerHTML =
+          '<button type="button" class="ss-video-poster ss-preview-poster" id="previewPlayBtn" aria-label="Phát video ' + title + '">' + playIcon + '</button>' +
+          '<div class="ss-preview-meta"><h3>' + title + '</h3><div class="ss-video-actions">' +
+          videoStatus(video.id) + videoUseAction(video) + '</div></div>';
 
-          document.getElementById('previewReadGuideLink').addEventListener('click', () => markRead(lesson.id));
-          document.getElementById('previewCompleteBtn').addEventListener('click', () => completeLesson(lesson));
-        } else if (overview) {
-          previewSubtitle.textContent = overview.title;
-          if (overview.embedUrl) {
-            previewBody.innerHTML = '<div class="vimeo-player-frame"><iframe src="' + escapeHtml(overview.embedUrl) + '" title="' + escapeHtml(overview.title) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>';
-          } else {
-            previewBody.innerHTML = '<div class="video-updating-canvas">' + videoUpdatingIllustrationSvg() + '<p class="video-updating-text">Phim đang được cập nhật</p></div>';
-          }
+        const play = document.getElementById('previewPlayBtn');
+        play.addEventListener('click', () => {
+          const url = new URL(video.embedUrl || video.videoUrl);
+          url.searchParams.set('autoplay', '1');
+          const frame = document.createElement('div');
+          frame.className = 'ss-preview-player';
+          frame.innerHTML = '<iframe src="' + escapeHtml(url.href) + '" title="' + title + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+          play.replaceWith(frame);
+          markRead(video.id);
+          previewBody.querySelector('.ss-video-status').outerHTML = videoStatus(video.id);
+          frame.querySelector('iframe').focus();
+        });
+        play.focus();
 
-          const leftBtn = overview.helpUrl
-            ? '<a href="' + escapeHtml(overview.helpUrl) + '" target="_blank" rel="noopener noreferrer" class="button study-help-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Đọc bài hướng dẫn</span></a>'
-            : (overview.videoUrl
-              ? '<a href="' + escapeHtml(overview.videoUrl) + '" target="_blank" rel="noopener noreferrer" class="button study-help-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Mở video trên Vimeo</span></a>'
-              : '<span></span>');
-
-          previewActions.innerHTML = leftBtn + '<button type="button" class="button primary study-complete-btn" id="overviewCloseBtn">Đóng</button>';
-          document.getElementById('overviewCloseBtn').addEventListener('click', closePreview);
-        }
+        const helpHref = video.helpUrl || DEFAULT_HELP_URL;
+        const helpAction = lesson || video.helpUrl
+          ? '<a href="' + escapeHtml(helpHref) + '" target="_blank" rel="noopener noreferrer" class="ss-preview-button" id="previewReadLink">Đọc bài hướng dẫn</a>'
+          : '<a href="' + escapeHtml(video.videoUrl) + '" target="_blank" rel="noopener noreferrer" class="ss-preview-button" id="previewReadLink">Mở video trên Vimeo</a>';
+        previewActions.innerHTML = helpAction +
+          '<button type="button" class="ss-preview-button primary" id="previewDoneBtn">' + (lesson ? 'Hoàn thành' : 'Đóng') + '</button>';
+        document.getElementById('previewReadLink').addEventListener('click', () => {
+          markRead(video.id);
+          const badge = previewBody.querySelector('.ss-video-status');
+          if (badge) badge.outerHTML = videoStatus(video.id);
+        });
+        document.getElementById('previewDoneBtn').addEventListener('click', () => lesson ? completeLesson(lesson) : closePreview());
       }
 
       previewMaxBtn.addEventListener('click', () => {
         state.previewMaximized = !state.previewMaximized;
-        renderPreviewModal();
+        syncPreviewHeader();
       });
       document.getElementById('previewCloseBtn').addEventListener('click', closePreview);
       previewBackdrop.addEventListener('click', e => {
@@ -2307,7 +1606,6 @@
       // Library Modal ("Phim hướng dẫn sử dụng")
       const libraryBackdrop = document.getElementById('libraryBackdrop');
       const libraryDialog = document.getElementById('libraryDialog');
-      const libraryTabsEl = document.getElementById('libraryTabs');
       const libraryGridBody = document.getElementById('libraryGridBody');
       const libraryMaxBtn = document.getElementById('libraryMaxBtn');
       const librarySearchInput = document.getElementById('librarySearchInput');
@@ -2334,16 +1632,8 @@
         libraryMaxBtn.title = state.libraryMaximized ? 'Thu nhỏ' : 'Phóng to';
         libraryMaxBtn.setAttribute('aria-label', libraryMaxBtn.title);
 
-        const tabs = [{ id: 'all', label: 'Tất cả' }].concat(
-          onboardingSteps.map(s => ({ id: s.id, label: s.title }))
-        );
-        libraryTabsEl.innerHTML = tabs.map(tab =>
-          '<button type="button" role="tab" class="library-tab' + (state.libraryTab === tab.id ? ' active' : '') + '" data-library-tab="' + escapeHtml(tab.id) + '" aria-selected="' + (state.libraryTab === tab.id) + '">' + escapeHtml(tab.label) + '</button>'
-        ).join('');
-
         const q = state.libraryQuery.trim().toLowerCase();
-        const filtered = allLessons.filter(lesson => {
-          if (state.libraryTab !== 'all' && lesson.stepId !== state.libraryTab) return false;
+        const filtered = libraryItems.filter(lesson => {
           if (q && !lesson.title.toLowerCase().includes(q)) return false;
           const watched = state.readSet.has(lesson.id);
           if (state.libraryStatus === 'watched' && !watched) return false;
@@ -2358,26 +1648,16 @@
 
         libraryGridBody.innerHTML =
           '<div class="library-video-grid">' +
-          filtered.map(lesson => {
-            const watched = state.readSet.has(lesson.id);
-            const actionHtml = lesson.externalUrl
-              ? '<a href="' + escapeHtml(lesson.externalUrl) + '" target="_blank" rel="noopener noreferrer" class="use-now-btn"><span>Sử dụng ngay</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>'
-              : '<button type="button" class="use-now-btn" data-library-use="' + escapeHtml(lesson.id) + '"><span>Sử dụng ngay</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>';
-
-            return (
-              '<div class="library-video-card">' +
-                '<button type="button" class="image-step-btn" data-library-preview="' + escapeHtml(lesson.id) + '" aria-label="Xem phim hướng dẫn ' + escapeHtml(lesson.title) + '">' +
-                  greenThumbnailSvg(lesson.thumbnailVariant) +
-                  '<span class="action-hover-image"></span>' +
-                  '<span class="action-open-video"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>' +
-                  (watched ? '<span class="status-viewed">Đã xem</span>' : '') +
-                '</button>' +
-                '<div class="library-card-title" title="' + escapeHtml(lesson.title) + '">' + escapeHtml(lesson.title) + '</div>' +
-                actionHtml +
-              '</div>'
-            );
+          filtered.map(video => {
+            const title = escapeHtml(video.title);
+            return '<div class="library-video-card">' +
+              '<button type="button" class="ss-video-poster" data-library-preview="' + escapeHtml(video.id) + '" aria-label="Phát video ' + title + '">' + playIcon + '</button>' +
+              '<div class="library-card-title">' + title + '</div>' +
+              '<div class="ss-video-actions">' + videoStatus(video.id) + videoUseAction(video) + '</div>' +
+            '</div>';
           }).join('') +
           '</div>';
+
       }
 
       libraryMaxBtn.addEventListener('click', () => {
@@ -2388,12 +1668,6 @@
       document.getElementById('libraryFootCloseBtn').addEventListener('click', closeLibrary);
       libraryBackdrop.addEventListener('click', e => {
         if (e.target === libraryBackdrop) closeLibrary();
-      });
-      libraryTabsEl.addEventListener('click', e => {
-        const btn = e.target.closest('[data-library-tab]');
-        if (!btn) return;
-        state.libraryTab = btn.getAttribute('data-library-tab');
-        renderLibraryModal();
       });
       librarySearchInput.addEventListener('input', e => {
         state.libraryQuery = e.target.value;
@@ -2406,17 +1680,10 @@
       libraryGridBody.addEventListener('click', e => {
         const prevBtn = e.target.closest('[data-library-preview]');
         if (prevBtn) {
-          const lesson = lessonById.get(prevBtn.getAttribute('data-library-preview'));
-          if (lesson) openLessonPreview(lesson);
+          const item = libraryItems.find(video => video.id === prevBtn.dataset.libraryPreview);
+          if (item?.stepId) openLessonPreview(item);
+          else if (item) openOverviewPreview(item);
           return;
-        }
-        const useBtn = e.target.closest('[data-library-use]');
-        if (useBtn) {
-          const lesson = lessonById.get(useBtn.getAttribute('data-library-use'));
-          if (lesson) {
-            closeLibrary();
-            useFeature(lesson);
-          }
         }
       });
 
@@ -2570,14 +1837,26 @@
       });
 
       document.getElementById('openLibraryBtn').addEventListener('click', openLibrary);
-      document.getElementById('trainerBtn').addEventListener('click', () => {
-        showToast('Đã mở đăng ký lịch đào tạo trực tuyến với giảng viên MISA.');
-      });
       document.getElementById('supportChatBtn').addEventListener('click', () => {
         showToast('Đã kết nối kênh chat trực tuyến với nhân viên hỗ trợ MISA.');
       });
       document.getElementById('openAvaBtn').addEventListener('click', openAva);
       document.getElementById('shellAvaTabBtn').addEventListener('click', openAva);
+
+      document.addEventListener('click', event => {
+        const guide = event.target.closest('[data-read-guide]');
+        if (guide) setTimeout(() => markRead(guide.dataset.readGuide), 0);
+      });
+
+      document.addEventListener('click', event => {
+        const action = event.target.closest('[data-use-video]');
+        if (!action) return;
+        const lesson = lessonById.get(action.dataset.useVideo);
+        if (!lesson) return;
+        if (state.activeLesson) closePreview();
+        if (state.libraryOpen) closeLibrary();
+        useFeature(lesson);
+      });
 
       // Keyboard Esc layered close
       document.addEventListener('keydown', e => {
