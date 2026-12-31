@@ -1,7 +1,6 @@
 import { translateViToEn } from '@/i18ns/translations'
 
 const STORAGE_KEY = 'amis-ams-language'
-const HEADER_STORAGE_KEY = 'amis-ams-header-language'
 
 const organizations = [
   'Công Ty Thương mại Dịch vụ Đông Phong (Test G1)',
@@ -19,22 +18,11 @@ function loadInitialLanguage() {
   return 'vi'
 }
 
-function loadInitialHeaderLanguage() {
-  try {
-    const saved = localStorage.getItem(HEADER_STORAGE_KEY)
-    if (saved === 'en' || saved === 'vi') return saved
-  } catch {
-    // ignore storage errors
-  }
-  return 'vi'
-}
-
 export default {
   namespaced: true,
   state() {
     return {
       language: loadInitialLanguage(),
-      headerLanguage: loadInitialHeaderLanguage(),
       organization: organizations[0],
       organizations,
       notice: '',
@@ -54,14 +42,6 @@ export default {
       state.language = lang
       try {
         localStorage.setItem(STORAGE_KEY, lang)
-      } catch {
-        // ignore
-      }
-    },
-    SET_HEADER_LANGUAGE(state, lang) {
-      state.headerLanguage = lang
-      try {
-        localStorage.setItem(HEADER_STORAGE_KEY, lang)
       } catch {
         // ignore
       }
@@ -91,10 +71,6 @@ export default {
   actions: {
     setLanguage({ commit }, lang) {
       commit('SET_LANGUAGE', lang)
-    },
-    syncHeaderLanguage({ commit, state }, targetLang) {
-      const next = targetLang ?? (state.language === 'en' ? 'en' : 'vi')
-      commit('SET_HEADER_LANGUAGE', next)
     },
   },
 }

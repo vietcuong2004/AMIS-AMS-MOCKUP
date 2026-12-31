@@ -13,7 +13,7 @@ export function createDomTranslator() {
   let applying = false
   let observer = null
 
-  function apply(language, headerLanguage) {
+  function apply(language) {
     if (typeof document === 'undefined' || !document.body) return
     observer?.disconnect()
     observer = null
@@ -21,16 +21,6 @@ export function createDomTranslator() {
     document.documentElement.lang = language === 'en' ? 'en' : 'vi'
 
     const uiEnglish = language === 'en'
-    const theadEnglish = headerLanguage === 'en'
-
-    function shouldTranslateElement(el) {
-      if (isAlwaysSkipped(el)) return false
-      const thead = el.closest('thead')
-      if (thead && !thead.hasAttribute('data-translate-thead')) {
-        return theadEnglish
-      }
-      return uiEnglish
-    }
 
     function applyTextNode(node) {
       if (isAlwaysSkipped(node.parentElement)) return
@@ -41,7 +31,7 @@ export function createDomTranslator() {
         originalTextMap.set(node, current)
       }
       const orig = originalTextMap.get(node) ?? current
-      const target = shouldTranslateElement(node.parentElement) ? translateViToEn(orig) : orig
+      const target = uiEnglish ? translateViToEn(orig) : orig
       if (target !== current) {
         node.nodeValue = target
       }
@@ -49,7 +39,6 @@ export function createDomTranslator() {
 
     function applyElementAttrs(el) {
       if (isAlwaysSkipped(el)) return
-      const translate = shouldTranslateElement(el)
       let saved = originalAttrMap.get(el)
       for (const attr of TRANSLATABLE_ATTRS) {
         const val = el.getAttribute(attr)
@@ -62,7 +51,7 @@ export function createDomTranslator() {
           saved[attr] = val
         }
         const orig = saved[attr]
-        const target = translate ? translateViToEn(orig) : orig
+        const target = uiEnglish ? translateViToEn(orig) : orig
         if (target !== val) {
           el.setAttribute(attr, target)
         }
@@ -89,7 +78,7 @@ export function createDomTranslator() {
       applying = false
     }
 
-    if (!uiEnglish && !theadEnglish) {
+    if (!uiEnglish) {
       return
     }
 
@@ -127,7 +116,7 @@ export function createDomTranslator() {
                   originalAttrMap.set(el, saved)
                 }
                 saved[attr] = val
-                const target = shouldTranslateElement(el) ? translateViToEn(val) : val
+                const target = translateViToEn(val)
                 if (target !== val) {
                   el.setAttribute(attr, target)
                 }
@@ -136,6 +125,8 @@ export function createDomTranslator() {
           }
         }
       } finally {
+        // Ignore DOM mutations written by the translator itself.
+        observer.takeRecords()
         applying = false
       }
     })

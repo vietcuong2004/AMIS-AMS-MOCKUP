@@ -395,18 +395,13 @@ export default {
     assetAction: {
       immediate: true,
       handler(action) {
-        if (!action) return
-        if (action.kind === 'add') {
-          this.openAdd(false)
-        } else if (action.kind === 'batch') {
-          this.openAdd(true)
-        } else if (action.kind === 'ai') {
-          this.addMenuOpen = false
-          this.aiExtracted = false
-          this.aiOpen = true
-        } else if (action.kind === 'import') {
-          this.openImport(importMenuOptions[0])
-        }
+        this.openAssetAction(action?.kind)
+      },
+    },
+    '$route.query.onboardingAction': {
+      immediate: true,
+      handler(kind) {
+        if (['add', 'ai', 'batch'].includes(kind)) this.openAssetAction(kind)
       },
     },
     hasAnyMenuOpen(open) {
@@ -426,6 +421,17 @@ export default {
   methods: {
     formatMoney,
     statusClassName,
+    openAssetAction(kind) {
+      if (kind === 'add' || kind === 'batch') {
+        this.openAdd(kind === 'batch')
+      } else if (kind === 'ai') {
+        this.addMenuOpen = false
+        this.aiExtracted = false
+        this.aiOpen = true
+      } else if (kind === 'import') {
+        this.openImport(importMenuOptions[0])
+      }
+    },
     handleOutside(event) {
       const target = event.target
       if (!(target instanceof Node)) return

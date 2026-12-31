@@ -2,9 +2,11 @@ export default {
   SelfStudy: {
     PlayVideo: 'Play video: {title}',
     Watched: 'Watched',
+    VideoProgress: 'Video viewing progress',
     Unwatched: 'Unwatched',
     ReadGuide: 'Read guide',
     CompleteLesson: 'Complete {title}',
+    Complete: 'Complete',
     Intro: {
       'intro-1': 'Overview of AMIS Assets',
       'intro-2': 'Connect with AMIS Process to quickly build allocation and recall workflows',

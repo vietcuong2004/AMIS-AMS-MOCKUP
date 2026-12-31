@@ -340,7 +340,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
       animation: ssFadeIn 0.14s ease-out;
     }
     .dialog-backdrop[hidden] { display: none; }
@@ -425,27 +424,12 @@
     /* ================================================================
        SECONDARY DIALOG: PHIM HƯỚNG DẪN SỬ DỤNG (VIDEO LIBRARY)
        ================================================================ */
-    .study-library-dialog {
-      width: min(1140px, calc(100vw - 32px));
-      height: min(740px, calc(100svh - 32px));
-      padding: 0;
-    }
-    .study-library-dialog.maximized {
-      width: min(1360px, 97vw);
-      height: 94svh;
-    }
-
     .library-head { padding: 14px 20px; border-bottom: 1px solid #eef0f3; align-items: center; }
-    .library-head-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-width: 0; }
-    .library-head-left h2 { font-weight: 700; color: #101828; }
-    .library-progress { display: inline-flex; align-items: center; gap: 10px; color: #667085; }
-    .library-head-bar { width: 120px; height: 8px; border-radius: 999px; background: #e8eaed; overflow: hidden; }
-    .library-head-fill { height: 100%; border-radius: 999px; background: #0e9a62; transition: width 0.25s ease; }
+    .library-head h2 { font-weight: 700; color: #101828; }
 
     .library-toolbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
       padding: 14px 22px 10px;
       flex-wrap: wrap;
@@ -1020,15 +1004,7 @@
   <div class="dialog-backdrop" id="libraryBackdrop" hidden role="dialog" aria-modal="true" aria-label="Phim hướng dẫn sử dụng">
     <div class="study-modal-box study-library-dialog" id="libraryDialog">
       <div class="dialog-head library-head">
-        <div class="library-head-left">
-          <h2>Phim hướng dẫn sử dụng</h2>
-          <div class="library-progress">
-            <span id="libraryViewedText">Đã xem 0/3 phim</span>
-            <div class="library-head-bar">
-              <div class="library-head-fill" id="libraryViewedFill" style="width:0%"></div>
-            </div>
-          </div>
-        </div>
+        <h2>Phim hướng dẫn sử dụng</h2>
         <div class="preview-head-actions">
           <button type="button" class="icon-button" id="libraryMaxBtn" aria-label="Phóng to" title="Phóng to"></button>
           <button type="button" class="icon-button" id="libraryCloseBtn" aria-label="Đóng">
@@ -1050,6 +1026,12 @@
             <option value="watched">Đã xem</option>
           </select>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="library-status-caret"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="library-progress" id="libraryProgress" role="progressbar" aria-label="Tiến độ xem phim">
+          <span class="library-progress-track">
+            <span class="library-progress-fill" id="libraryViewedFill"></span>
+          </span>
+          <span id="libraryViewedText" aria-hidden="true"></span>
         </div>
       </div>
 
@@ -1154,7 +1136,8 @@
               externalUrl: 'https://amisapp.misa.vn/system/category/organization',
               routeLabel: 'Hệ thống AMIS → Cơ cấu tổ chức',
               helpUrl: 'https://helpamis.misa.vn/ac/quan-ly-thong-tin-doanh-nghiep/',
-              videoUrl: 'https://www.youtube.com/embed/l6s4kz87yvE?si=9xjEFhuY692GG8Lb',
+              videoUrl: 'https://www.youtube.com/embed/l6s4kz87yvE',
+              thumbnailUrl: 'https://i.ytimg.com/vi/l6s4kz87yvE/mqdefault.jpg',
               thumbnailVariant: 'setup',
             },
             {
@@ -1186,8 +1169,9 @@
             {
               id: 'lesson-1-1',
               title: 'Khai báo nhóm tài sản',
-              routePath: '/asset-category',
+              externalUrl: 'https://amisapp.misa.vn/ams/asset-category',
               routeLabel: 'Tài sản → Nhóm tài sản',
+              helpUrl: 'https://helpamis.misa.vn/amis-ams/kb/khai-bao-nhom-tai-san',
               videoUrl: '',
               thumbnailVariant: 'group',
             },
@@ -1202,8 +1186,9 @@
             {
               id: 'lesson-2-1',
               title: 'Khai báo loại tài sản',
-              routePath: '/ams/asset-type',
+              externalUrl: 'https://misajsc.amis.vn/ams/asset-type',
               routeLabel: 'Hệ thống → Loại tài sản',
+              helpUrl: 'https://helpamis.misa.vn/amis-ams/kb/khai-bao-loai-tai-san',
               videoUrl: '',
               thumbnailVariant: 'type',
             },
@@ -1218,8 +1203,9 @@
             {
               id: 'lesson-3-1',
               title: 'Khai báo vị trí tài sản',
-              routePath: '/ams/location-dictionary',
+              externalUrl: 'https://amisapp.misa.vn/ams/location-dictionary',
               routeLabel: 'Hệ thống → Vị trí tài sản',
+              helpUrl: 'https://helpamis.misa.vn/amis-ams/kb/vi-tri-tai-san',
               videoUrl: '',
               thumbnailVariant: 'location',
             },
@@ -1234,7 +1220,7 @@
             {
               id: 'lesson-4-1',
               title: 'Tự nhập liệu tài sản',
-              routePath: '/ams/asset',
+              routePath: '/ams/asset?onboardingAction=add',
               routeLabel: 'Tài sản → Thêm mới',
               helpUrl: 'https://helpamis.misa.vn/amis-ams/kb/khai-bao-tai-san-moi',
               videoUrl: '',
@@ -1243,7 +1229,7 @@
             {
               id: 'lesson-4-2',
               title: 'AI thêm mới tài sản',
-              routePath: '/ams/asset',
+              routePath: '/ams/asset?onboardingAction=ai',
               routeLabel: 'Tài sản → AI thêm mới',
               helpUrl: 'https://helpamis.misa.vn/amis-ams/kb/ai-them-moi-tai-san',
               videoUrl: '',
@@ -1252,7 +1238,7 @@
             {
               id: 'lesson-4-3',
               title: 'Thêm hàng loạt tài sản theo mã',
-              routePath: '/ams/asset',
+              routePath: '/ams/asset?onboardingAction=batch',
               routeLabel: 'Tài sản → Nhập khẩu / Thêm hàng loạt',
               helpUrl: 'https://helpamis.misa.vn/amis-ams/kb/them-hang-loat-tai-san-theo-ma',
               videoUrl: '',
@@ -1376,7 +1362,7 @@
 
       // Actions
       function useFeature(lesson) {
-        showToast('Điều hướng tới tính năng: ' + (lesson.routeLabel || lesson.routePath) + ' (' + lesson.routePath + ')');
+        window.location.assign(lesson.routePath);
       }
 
       function toggleDone(lessonId) {
@@ -1426,7 +1412,10 @@
         document.getElementById('overallProgressPct').textContent = overallPct + '%';
         document.getElementById('rightViewedFill').style.width = viewedPct + '%';
         document.getElementById('rightViewedText').textContent = viewedCount + '/' + videoCount;
-        document.getElementById('libraryViewedText').textContent = 'Đã xem ' + viewedCount + '/' + videoCount + ' phim';
+        const libraryProgress = document.getElementById('libraryProgress');
+        libraryProgress.setAttribute('aria-valuemax', videoCount);
+        libraryProgress.setAttribute('aria-valuenow', viewedCount);
+        document.getElementById('libraryViewedText').textContent = viewedCount + '/' + videoCount;
         document.getElementById('libraryViewedFill').style.width = viewedPct + '%';
       }
 
@@ -1456,7 +1445,7 @@
                     actionHtml +
                   '</div>' +
                   (lesson.videoUrl
-                    ? '<button type="button" class="ss-mini-thumb" data-preview-lesson="' + escapeHtml(lesson.id) + '" aria-label="Xem phim hướng dẫn ' + escapeHtml(lesson.title) + '" title="Xem phim hướng dẫn">' +
+                    ? '<button type="button" class="ss-mini-thumb"' + videoThumbnailStyle(lesson) + ' data-preview-lesson="' + escapeHtml(lesson.id) + '" aria-label="Xem phim hướng dẫn ' + escapeHtml(lesson.title) + '" title="Xem phim hướng dẫn">' +
                     playIcon +
                   '</button>'
                     : readGuideLink(lesson)) +
@@ -1489,6 +1478,10 @@
 
       const playIcon = '<span class="ss-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>';
 
+      function videoThumbnailStyle(video) {
+        return video.thumbnailUrl ? ' style="' + escapeHtml('--ss-video-thumbnail: url("' + video.thumbnailUrl + '")') + '"' : '';
+      }
+
       function readGuideLink(lesson) {
         return '<a href="' + escapeHtml(lesson.helpUrl || DEFAULT_HELP_URL) + '" target="_blank" rel="noopener noreferrer" class="ss-read-guide" data-read-guide="' + escapeHtml(lesson.id) + '">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14M3 4h4a5 5 0 0 1 5 3 5 5 0 0 1 5-3h4v14h-4a5 5 0 0 0-5 3 5 5 0 0 0-5-3H3z"/></svg>' +
@@ -1500,7 +1493,7 @@
         list.innerHTML = introArticles.map(article => (
           '<button type="button" class="ss-overview-item" data-overview-id="' + escapeHtml(article.id) + '">' +
             '<span class="ss-overview-title">' + escapeHtml(article.title) + '</span>' +
-            '<span class="ss-overview-thumb" aria-hidden="true">' + playIcon + '</span>' +
+            '<span class="ss-overview-thumb"' + videoThumbnailStyle(article) + ' aria-hidden="true">' + playIcon + '</span>' +
           '</button>'
         )).join('');
       }
@@ -1562,11 +1555,20 @@
         previewBackdrop.hidden = false;
         syncPreviewHeader();
         previewBody.innerHTML =
-          '<button type="button" class="ss-video-poster ss-preview-poster" id="previewPlayBtn" aria-label="Phát video ' + title + '">' + playIcon + '</button>' +
+          '<div class="ss-preview-media"><button type="button" class="ss-video-poster ss-preview-poster" id="previewPlayBtn" aria-label="Phát video ' + title + '">' + playIcon + '</button></div>' +
           '<div class="ss-preview-meta"><h3>' + title + '</h3><div class="ss-video-actions">' +
           videoStatus(video.id) + videoUseAction(video) + '</div></div>';
 
         const play = document.getElementById('previewPlayBtn');
+        if (video.thumbnailUrl) {
+          const thumbnail = document.createElement('img');
+          thumbnail.className = 'ss-preview-thumbnail';
+          thumbnail.alt = '';
+          thumbnail.hidden = true;
+          thumbnail.addEventListener('load', () => { thumbnail.hidden = false; }, { once: true });
+          thumbnail.src = video.thumbnailUrl;
+          play.prepend(thumbnail);
+        }
         play.addEventListener('click', () => {
           const url = new URL(video.embedUrl || video.videoUrl);
           url.searchParams.set('autoplay', '1');
@@ -1580,18 +1582,24 @@
         });
         play.focus();
 
-        const helpHref = video.helpUrl || DEFAULT_HELP_URL;
-        const helpAction = lesson || video.helpUrl
-          ? '<a href="' + escapeHtml(helpHref) + '" target="_blank" rel="noopener noreferrer" class="ss-preview-button" id="previewReadLink">Đọc bài hướng dẫn</a>'
-          : '<a href="' + escapeHtml(video.videoUrl) + '" target="_blank" rel="noopener noreferrer" class="ss-preview-button" id="previewReadLink">Mở video trên Vimeo</a>';
+        const helpAction = video.helpUrl
+          ? '<a href="' + escapeHtml(video.helpUrl) + '" target="_blank" rel="noopener noreferrer" class="ss-preview-button" id="previewReadLink">Đọc hướng dẫn</a>'
+          : '';
         previewActions.innerHTML = helpAction +
-          '<button type="button" class="ss-preview-button primary" id="previewDoneBtn">' + (lesson ? 'Hoàn thành' : 'Đóng') + '</button>';
-        document.getElementById('previewReadLink').addEventListener('click', () => {
+          '<button type="button" class="ss-preview-button primary" id="previewDoneBtn">Hoàn thành</button>';
+        document.getElementById('previewReadLink')?.addEventListener('click', () => {
           markRead(video.id);
           const badge = previewBody.querySelector('.ss-video-status');
           if (badge) badge.outerHTML = videoStatus(video.id);
         });
-        document.getElementById('previewDoneBtn').addEventListener('click', () => lesson ? completeLesson(lesson) : closePreview());
+        document.getElementById('previewDoneBtn').addEventListener('click', () => {
+          if (lesson) {
+            completeLesson(lesson);
+          } else {
+            markRead(video.id);
+            closePreview();
+          }
+        });
       }
 
       previewMaxBtn.addEventListener('click', () => {
@@ -1651,7 +1659,7 @@
           filtered.map(video => {
             const title = escapeHtml(video.title);
             return '<div class="library-video-card">' +
-              '<button type="button" class="ss-video-poster" data-library-preview="' + escapeHtml(video.id) + '" aria-label="Phát video ' + title + '">' + playIcon + '</button>' +
+              '<button type="button" class="ss-video-poster"' + videoThumbnailStyle(video) + ' data-library-preview="' + escapeHtml(video.id) + '" aria-label="Phát video ' + title + '">' + playIcon + '</button>' +
               '<div class="library-card-title">' + title + '</div>' +
               '<div class="ss-video-actions">' + videoStatus(video.id) + videoUseAction(video) + '</div>' +
             '</div>';

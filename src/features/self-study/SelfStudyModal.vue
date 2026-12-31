@@ -100,6 +100,7 @@
                     v-if="lesson.videoUrl"
                     type="button"
                     class="ss-mini-thumb"
+                    :style="videoThumbnailStyle(lesson)"
                     :aria-label="`Xem phim hướng dẫn ${lesson.title}`"
                     title="Xem phim hướng dẫn"
                     @click="activeVideo = lesson"
@@ -135,7 +136,7 @@
                 @click="activeVideo = article"
               >
                 <span class="ss-overview-title">{{ $t(`SelfStudy.Intro.${article.id}`) }}</span>
-                <span class="ss-overview-thumb" aria-hidden="true">
+                <span class="ss-overview-thumb" :style="videoThumbnailStyle(article)" aria-hidden="true">
                   <span class="ss-play-icon"><Play :size="12" fill="currentColor" /></span>
                 </span>
               </button>
@@ -230,24 +231,35 @@
       </div>
 
       <div class="ss-preview-body">
-        <div v-if="previewSrc" class="ss-preview-player">
-          <iframe
-            :src="previewSrc"
-            :title="activeVideo.title"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          />
+        <div class="ss-preview-media">
+          <div v-if="previewSrc" class="ss-preview-player">
+            <iframe
+              :src="previewSrc"
+              :title="activeVideo.title"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            />
+          </div>
+          <button
+            v-else
+            type="button"
+            class="ss-video-poster ss-preview-poster"
+            :aria-label="$t('SelfStudy.PlayVideo', { title: activeVideo.title })"
+            @click="playPreview"
+          >
+            <img
+              v-if="activeVideo.thumbnailUrl"
+              :key="activeVideo.thumbnailUrl"
+              :src="activeVideo.thumbnailUrl"
+              class="ss-preview-thumbnail"
+              alt=""
+              hidden
+              @load="$event.currentTarget.hidden = false"
+            />
+            <span class="ss-play-icon" aria-hidden="true"><Play :size="20" fill="currentColor" /></span>
+          </button>
         </div>
-        <button
-          v-else
-          type="button"
-          class="ss-video-poster ss-preview-poster"
-          :aria-label="$t('SelfStudy.PlayVideo', { title: activeVideo.title })"
-          @click="playPreview"
-        >
-          <span class="ss-play-icon" aria-hidden="true"><Play :size="20" fill="currentColor" /></span>
-        </button>
         <div class="ss-preview-meta">
           <h3>{{ activeVideo.title }}</h3>
           <div class="ss-video-actions">
@@ -272,28 +284,18 @@
 
       <div class="ss-preview-footer">
         <a
-          v-if="activeVideo.stepId || activeVideo.helpUrl"
-          :href="activeVideo.helpUrl || defaultHelpUrl"
+          v-if="activeVideo.helpUrl"
+          :href="activeVideo.helpUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="ss-preview-button"
           @click="markRead(activeVideo.id)"
-        >Đọc bài hướng dẫn</a>
-        <a
-          v-else-if="activeVideo.videoUrl"
-          :href="activeVideo.videoUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="ss-preview-button"
-          @click="markRead(activeVideo.id)"
-        >Mở video trên Vimeo</a>
+        >{{ $t('SelfStudy.ReadGuide') }}</a>
         <button
-          v-if="activeVideo.stepId"
           type="button"
           class="ss-preview-button primary"
           @click="markCompleteAndClose(activeVideo)"
-        >Hoàn thành</button>
-        <button v-else type="button" class="ss-preview-button primary" @click="activeVideo = null">Đóng</button>
+        >{{ $t('SelfStudy.Complete') }}</button>
       </div>
     </dialog>
 
@@ -307,18 +309,6 @@
     >
       <div class="dialog-head library-modal-head">
         <h2 id="ss-library-title">Phim hướng dẫn sử dụng</h2>
-        <div class="library-head-progress">
-          <div
-            class="library-head-track"
-            role="progressbar"
-            aria-label="Tiến độ xem phim"
-            :aria-valuemax="libraryItems.length"
-            :aria-valuenow="viewedCount"
-          >
-            <div class="library-head-fill" :style="{ width: `${viewedPercent}%` }" />
-          </div>
-          <span>{{ viewedCount }}/{{ libraryItems.length }}</span>
-        </div>
         <button type="button" class="icon-button" aria-label="Đóng" @click="libraryOpen = false">
           <X :size="18" />
         </button>
@@ -343,6 +333,18 @@
           </select>
           <ChevronDown :size="15" class="library-status-caret" />
         </label>
+        <div
+          class="library-progress"
+          role="progressbar"
+          :aria-label="$t('SelfStudy.VideoProgress')"
+          :aria-valuemax="libraryItems.length"
+          :aria-valuenow="viewedCount"
+        >
+          <span class="library-progress-track">
+            <span class="library-progress-fill" :style="{ width: `${viewedPercent}%` }" />
+          </span>
+          <span aria-hidden="true">{{ viewedCount }}/{{ libraryItems.length }}</span>
+        </div>
       </div>
 
       <div class="library-grid-body">
@@ -354,6 +356,7 @@
             <button
               type="button"
               class="ss-video-poster"
+              :style="videoThumbnailStyle(item)"
               :aria-label="$t('SelfStudy.PlayVideo', { title: item.title })"
               @click="activeVideo = item"
             >
@@ -553,14 +556,18 @@ export default {
         current.readIds.includes(lessonId) ? current : { ...current, readIds: [...current.readIds, lessonId] },
       )
     },
-    markCompleteAndClose(lesson) {
-      this.updateProgress(current => ({
-        ...current,
-        completedIds: current.completedIds.includes(lesson.id) ? current.completedIds : [...current.completedIds, lesson.id],
-        readIds: current.readIds.includes(lesson.id) ? current.readIds : [...current.readIds, lesson.id],
-      }))
+    markCompleteAndClose(video) {
+      if (video.stepId) {
+        this.updateProgress(current => ({
+          ...current,
+          completedIds: current.completedIds.includes(video.id) ? current.completedIds : [...current.completedIds, video.id],
+          readIds: current.readIds.includes(video.id) ? current.readIds : [...current.readIds, video.id],
+        }))
+      } else {
+        this.markRead(video.id)
+      }
       this.activeVideo = null
-      this.notice = `Đã hoàn thành "${lesson.title}".`
+      this.notice = `Đã hoàn thành "${video.title}".`
     },
     toggleLessonComplete(lessonId) {
       this.updateProgress(current => {
@@ -577,6 +584,9 @@ export default {
           readIds: current.readIds.includes(lessonId) ? current.readIds : [...current.readIds, lessonId],
         }
       })
+    },
+    videoThumbnailStyle(video) {
+      return video.thumbnailUrl ? { '--ss-video-thumbnail': `url("${video.thumbnailUrl}")` } : null
     },
     playPreview() {
       const video = this.activeVideo

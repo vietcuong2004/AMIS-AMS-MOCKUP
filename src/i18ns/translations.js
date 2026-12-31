@@ -1,7 +1,5 @@
 /**
  * Comprehensive Vietnamese -> English dictionary & pattern translator for AMIS Tài sản.
- * Note: Table column headers inside <thead> are intentionally preserved in Vietnamese
- * by DomTranslator (skipping <thead> elements).
  */
 
 export const VI_TO_EN = {
@@ -95,10 +93,22 @@ export const VI_TO_EN = {
   'Quản lý người dùng': 'User Management',
   'Vai trò': 'Roles',
   'Nhật ký truy cập': 'Access Logs',
+  'Người dùng': 'User',
+  'Ngày giờ': 'Date and Time',
+  'Hành động': 'Action',
+  'Tham chiếu': 'Reference',
+  'Địa chỉ IP': 'IP Address',
   'Kết nối': 'Integrations',
   'Thông tin tùy chỉnh': 'Custom Information',
   'Tùy chọn': 'Preferences',
   'Tùy chỉnh luồng đặt xe': 'Customize Vehicle Booking Flow',
+  'Tên quy trình': 'Workflow Name',
+  'Phiên bản': 'Version',
+  'Nhóm': 'Group',
+  'Ngày tạo': 'Created Date',
+  'Người tạo': 'Created By',
+  'Số lượt chạy': 'Run Count',
+  'Sửa đổi lần cuối': 'Last Modified',
 
   'Menu ứng dụng': 'App Menu',
   'Chọn đơn vị': 'Select Organization',
@@ -300,6 +310,8 @@ export const VI_TO_EN = {
   'Nhập khẩu': 'Import',
   'Tùy chỉnh cột': 'Customize Columns',
   'Thao tác': 'Actions',
+  'Trạng thái': 'Status',
+  'Kết quả': 'Result',
   'Chi tiết': 'Details',
   'Nhân bản': 'Duplicate',
   'Ngừng theo dõi': 'Stop Tracking',
@@ -381,11 +393,32 @@ export const VI_TO_EN = {
   'Cái': 'Piece',
   'Tháng': 'Month',
   'Năm': 'Year',
+  'Cột trên phần mềm': 'Application Column',
+  'Cột trên tệp Excel': 'Excel Column',
+  'Trường thông tin': 'Field',
+  'Giá trị AI đề xuất': 'AI-Suggested Value',
+  'Ngày đánh giá': 'Valuation Date',
+  'Điều chỉnh GTCL': 'Residual Value Adjustment',
+  'GTCL sau điều chỉnh': 'Adjusted Residual Value',
+  'Điều chỉnh TGCL': 'Remaining Useful Life Adjustment',
+  'TGCL sau điều chỉnh': 'Adjusted Remaining Useful Life',
+  'Điều chỉnh HMLK': 'Accumulated Depreciation Adjustment',
+  'HMLK sau điều chỉnh': 'Adjusted Accumulated Depreciation',
+  'Giá trị KH tháng sau điều chỉnh': 'Adjusted Monthly Depreciation',
+  'Tháng khấu hao': 'Depreciation Month',
+  'Năm khấu hao': 'Depreciation Year',
+  'Thời gian còn lại': 'Remaining Time',
+  'Khấu hao': 'Depreciation',
+  'KH lũy kế': 'Accumulated Depreciation',
+  'Giá trị còn lại': 'Residual Value',
 
   // === Asset Type Page ===
   'Tìm kiếm theo mã, tên loại tài sản...': 'Search by asset type code, name...',
   'Thêm mới loại tài sản': 'Add New Asset Type',
   'Chỉnh sửa loại tài sản': 'Edit Asset Type',
+  'Cách quản lý': 'Management Method',
+  'Sửa chữa bảo dưỡng': 'Repair and Maintenance',
+  'Hỏng': 'Damaged',
   'Mã loại tài sản': 'Asset Type Code',
   'Tên loại tài sản': 'Asset Type Name',
   'Quản lý theo số lượng': 'Manage by Quantity',
@@ -402,6 +435,8 @@ export const VI_TO_EN = {
   'Chỉnh sửa vị trí tài sản': 'Edit Asset Location',
   'Mã vị trí': 'Location Code',
   'Tên vị trí': 'Location Name',
+  'Quản lý': 'Management',
+  'Thuộc': 'Parent Location',
   'Thuộc vị trí cha': 'Parent Location',
   '(Không thuộc vị trí cha)': '(No parent location)',
 
@@ -422,6 +457,13 @@ export const VI_TO_EN = {
   'Duyệt': 'Approve',
   'Chuyển vị trí': 'Transfer',
   'Tuần': 'Week',
+  'Thứ Hai': 'Monday',
+  'Thứ Ba': 'Tuesday',
+  'Thứ Tư': 'Wednesday',
+  'Thứ Năm': 'Thursday',
+  'Thứ Sáu': 'Friday',
+  'Thứ Bảy': 'Saturday',
+  'Chủ Nhật': 'Sunday',
   'Phương tiện': 'Vehicle',
 };
 

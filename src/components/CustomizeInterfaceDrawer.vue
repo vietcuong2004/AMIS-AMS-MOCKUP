@@ -40,7 +40,7 @@
 
             <div class="cid-table-wrap">
               <table class="cid-table">
-                <thead data-translate-thead="true">
+                <thead>
                   <tr>
                     <th :style="{ width: '28px' }" aria-label="Sắp xếp" />
                     <th class="center" :style="{ width: '34px' }">
@@ -287,7 +287,6 @@ export default {
       } catch {
         // ignore storage errors
       }
-      this.$store.dispatch('app/syncHeaderLanguage')
     },
     handleSave() {
       try {

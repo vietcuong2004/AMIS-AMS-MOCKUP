@@ -392,12 +392,6 @@
 
     <AvaDrawer :open="avaDrawerOpen" @close="setAvaDrawerOpen(false)" />
     <CustomizeInterfaceDrawer :open="settingsOpen" @close="settingsOpen = false" @saved="setNotice" />
-    <LanguageHeaderGuideDialog
-      :open="langGuideDialog !== null"
-      :dialog-lang="langGuideDialog || 'vi'"
-      @reset-default-now="handleResetDefaultNow"
-      @close="handleCloseLangGuide"
-    />
 
     <div v-if="notice" class="toast" role="status">
       {{ notice }}
@@ -455,12 +449,9 @@ import {
 } from 'lucide-vue-next'
 import AvaDrawer from '@/components/AvaDrawer.vue'
 import CustomizeInterfaceDrawer from '@/components/CustomizeInterfaceDrawer.vue'
-import LanguageHeaderGuideDialog from '@/components/LanguageHeaderGuideDialog.vue'
 import MessageBoxDialog from '@/components/MessageBoxDialog.vue'
 import SelfStudyModal from '@/features/self-study/SelfStudyModal.vue'
 import { createDomTranslator } from '@/services/domTranslator'
-
-const HIDE_LANG_HEADER_GUIDE_KEY = 'amis-ams-hide-lang-header-guide'
 
 const SECTIONS = [
   ['Tổng quan', Grid2X2, false, 0],
@@ -585,7 +576,6 @@ export default {
     X,
     AvaDrawer,
     CustomizeInterfaceDrawer,
-    LanguageHeaderGuideDialog,
     MessageBoxDialog,
     SelfStudyModal,
   },
@@ -604,7 +594,6 @@ export default {
       settingsOpen: false,
       accountOpen: false,
       languageMenuOpen: false,
-      langGuideDialog: null,
       orgMenuOpen: false,
       carMenuTop: null,
       assetMenuTop: null,
@@ -619,7 +608,6 @@ export default {
   computed: {
     ...mapState('app', [
       'language',
-      'headerLanguage',
       'organization',
       'organizations',
       'notice',
@@ -648,11 +636,8 @@ export default {
       immediate: true,
       handler(val) {
         this.$i18n.locale = val === 'en' ? 'en' : 'vi'
-        this.$nextTick(() => this.domTranslator.apply(this.language, this.headerLanguage))
+        this.$nextTick(() => this.domTranslator.apply(this.language))
       },
-    },
-    headerLanguage() {
-      this.$nextTick(() => this.domTranslator.apply(this.language, this.headerLanguage))
     },
     notice(val) {
       window.clearTimeout(this.noticeTimer)
@@ -672,7 +657,7 @@ export default {
     document.addEventListener('keydown', this.onDocKeyDown)
     window.addEventListener('resize', this.onWinResize)
     this.fetchCarState()
-    this.domTranslator.apply(this.language, this.headerLanguage)
+    this.domTranslator.apply(this.language)
   },
   beforeUnmount() {
     window.clearTimeout(this.noticeTimer)
@@ -690,7 +675,7 @@ export default {
       setProcessAction: 'SET_PROCESS_ACTION',
       setAssetAction: 'SET_ASSET_ACTION',
     }),
-    ...mapActions('app', ['setLanguage', 'syncHeaderLanguage']),
+    ...mapActions('app', ['setLanguage']),
     ...mapActions('car', {
       fetchCarState: 'fetchState',
     }),
@@ -867,55 +852,14 @@ export default {
       this.carMenuTrigger?.focus()
     },
     selectLanguage(opt) {
-      const prevLang = this.language
       this.setLanguage(opt.id)
       this.languageMenuOpen = false
       if (opt.id === 'other') {
         this.setNotice(this.tText('Hiện tại hệ thống hỗ trợ chuyển đổi Tiếng Việt và English.'))
         return
       }
-      if ((prevLang === 'vi' && opt.id === 'en') || (prevLang === 'en' && opt.id === 'vi')) {
-        let hidden = false
-        try {
-          hidden = localStorage.getItem(HIDE_LANG_HEADER_GUIDE_KEY) === 'true'
-        } catch {
-          // ignore
-        }
-        if (!hidden) {
-          this.accountOpen = false
-          this.langGuideDialog = prevLang === 'vi' ? 'vi' : 'en'
-        }
-      }
+      this.accountOpen = false
       this.setNotice(opt.id === 'en' ? 'Switched language to: English' : `Đã chuyển ngôn ngữ sang: ${opt.label}`)
-    },
-    handleResetDefaultNow(dontShowAgain) {
-      if (dontShowAgain) {
-        try {
-          localStorage.setItem(HIDE_LANG_HEADER_GUIDE_KEY, 'true')
-        } catch {
-          // ignore
-        }
-      }
-      try {
-        localStorage.removeItem('amis-ams-interface-columns:v1')
-      } catch {
-        // ignore
-      }
-      this.syncHeaderLanguage()
-      this.langGuideDialog = null
-      this.setNotice(
-        this.language === 'en' ? 'Default layout restored in the new language.' : 'Đã lấy mẫu ngầm định theo ngôn ngữ mới.',
-      )
-    },
-    handleCloseLangGuide(dontShowAgain) {
-      if (dontShowAgain) {
-        try {
-          localStorage.setItem(HIDE_LANG_HEADER_GUIDE_KEY, 'true')
-        } catch {
-          // ignore
-        }
-      }
-      this.langGuideDialog = null
     },
     handleSelfStudyFeature(routeKey, lesson) {
       this.setSelfStudyOpen(false)

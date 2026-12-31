@@ -2,8 +2,10 @@ export default {
   SelfStudy: {
     PlayVideo: 'Phát video {title}',
     Watched: 'Đã xem',
+    VideoProgress: 'Tiến độ xem phim',
     Unwatched: 'Chưa xem',
     ReadGuide: 'Đọc hướng dẫn',
+    Complete: 'Hoàn thành',
     CompleteLesson: 'Hoàn thành {title}',
     Intro: {
       'intro-1': 'Giới thiệu tổng quan AMIS Tài sản',
